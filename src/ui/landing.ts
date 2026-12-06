@@ -1,4 +1,4 @@
-import { BRAND } from "../brand";
+import { BRAND, ISSUES_URL } from "../brand";
 import { byId, catalog } from "../catalog";
 import { clear, h } from "../dom";
 import { SceneViewer } from "../viewer/viewer";
@@ -160,6 +160,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     { class: "site-footer" },
     h("div", {}, h("strong", {}, BRAND), " · open source under the MIT licence · built with three.js"),
     h("div", { class: "muted" }, "No ads, no analytics, no cookies. Explanations are written for general readers; check anything you rely on for work or study against a textbook."),
+    h("div", {}, "Found a mistake or something broken? ", h("a", { href: ISSUES_URL, target: "_blank", rel: "noopener" }, "Tell us on GitHub"), "."),
   );
 
   host.append(nav, h("main", {}, heroSection, how, gallery, askSection, who), footer);

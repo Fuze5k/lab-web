@@ -33,14 +33,26 @@ Repo: this folder is its own git repo (branch `main`, MIT), no remote yet. Nothi
 - Fact-check sources were web-search summaries, primary pages not opened; nobody outside this project has read the texts.
 - Accessibility beyond labels and keyboard steps; no screen-reader pass.
 - Bundle is 633 KB (161 KB gzip) in one chunk; load time on a slow phone not measured.
+- The deploy workflow has not run (no remote yet), so the Pages build on GitHub is untested; the same commands (`npm ci`, `npm test`, `npm run build`) pass locally.
 - No analytics, so "does anyone open it" cannot be answered yet (see LAUNCH.md, hosting and measuring).
 
-## Needs from the user
+## Needs from the orchestrator
 
-Nothing now. To go live, see "Hosting" in `LAUNCH.md`: one decision (GitHub Pages first) and a yes to create the public repo `Fuze5k/lab-web`; no sign-in is needed for that path.
+Decision taken 2026-12-06: GitHub Pages, name Cutaway. The workflow `.github/workflows/pages.yml`, `og.png`, the Issues support link and the README are in the repo. Two commands remain (not run; the `gh api` call is untested because the repo does not exist yet; the user is signed in to `gh` as Fuze5k). Run them in this folder, in this order, so the first workflow run finds Pages enabled:
+
+1. Create the public repo (no push yet):
+```bash
+cd ~/Projects/earn/products/lab-web && gh repo create Fuze5k/lab-web --public --source . --remote origin --description "Interactive 3D explainers you open with a link: step through a heat pump, an engine or a lock. Static site, no tracking, optional bring-your-own-key generation."
+```
+2. Enable Pages with source "GitHub Actions", then push (the push starts the first deploy):
+```bash
+gh api -X POST repos/Fuze5k/lab-web/pages -f build_type=workflow && git push -u origin main
+```
+If the `gh api` call fails, the same switch is in the repo on github.com: Settings → Pages → Build and deployment → Source: GitHub Actions; then re-run the workflow (`gh workflow run pages.yml`).
+After the deploy, check `https://fuze5k.github.io/lab-web/` (landing, one scene URL, the og image URL) and tick the result here.
 
 ## Next steps
 
-1. Orchestrator: decide hosting, create the public repo, publish (GitHub Pages workflow), then add `og:image` and the final name.
+1. Orchestrator: run the two commands above, check the live URL, then settle the final name.
 2. After the first month: read the numbers, write keep / change / stop here and in `TRACKER.md`.
 3. Product work, in order of value: a real generation test with the user's key (via `secret run`), more scenes (a few per week from the Ask flow, each reviewed), scene share-by-URL for generated scenes (compress JSON into the hash), a lighter hero for slow phones.

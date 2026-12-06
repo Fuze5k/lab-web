@@ -5,6 +5,8 @@ Open a link, orbit the model, step through it, tap a part for its card. An optio
 visitor paste their own Anthropic API key and generate a new explainer; the key stays in memory and the browser
 calls the API directly.
 
+Live (after the first deploy): https://fuze5k.github.io/lab-web/ · Problems and mistakes in an explanation: [GitHub Issues](https://github.com/Fuze5k/lab-web/issues).
+
 Web port of [Concept Lab](https://github.com/Fuze5k/concept-lab) (a PICO/Android XR app). Same scene format
 (`spec/FORMAT.md`, `conceptlab/1`), same six scenes, same validator rules and the same 24 broken-scene fixtures.
 MIT, see `LICENSE` (the Concept Lab authors' notice is kept).
@@ -21,6 +23,13 @@ npm run verify       # drives dist/ in headless Chrome, writes evidence/
 
 `npm run verify` needs Google Chrome installed (it uses `playwright-core` with `channel: "chrome"`).
 
+## Deploy
+
+`.github/workflows/pages.yml` runs the tests, builds and publishes `dist/` to GitHub Pages on every push to `main`
+(Settings → Pages → Source: GitHub Actions). The build uses relative paths, so it also works under any other path or
+host. `public/og.png` is the social preview image; regenerate it after a design change with `npm run build && node scripts/make-og.mjs`.
+The `og:url` and `og:image` addresses in `index.html` assume `fuze5k.github.io/lab-web`; change them if the address changes.
+
 ## Layout
 
 | Path | What |
@@ -31,6 +40,7 @@ npm run verify       # drives dist/ in headless Chrome, writes evidence/
 | `src/scenes/*.json` | the six bundled scenes (fact-checked, see `FACTCHECK.md`) |
 | `tests/` | validator fixtures and the live-flow test |
 | `scripts/verify.mjs` | end-to-end check in a real browser |
+| `scripts/make-og.mjs` | renders `public/og.png` |
 | `evidence/` | screenshots and `verify-report.json` from the last run |
 
 ## Routes

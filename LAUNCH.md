@@ -65,12 +65,16 @@ None of these starts before there is a visible interest signal. Measuring withou
 
 Recommendation: GitHub Pages first (no new account, reversible, nothing to pay); move to Cloudflare Pages only if numbers are wanted or a domain is bought.
 
-Before going live: add an `og:image` (screenshot from `evidence/`), choose the final name, set the repo description, and add the support contact line (section 6).
+Done before going live (2026-12-06): `og:image` (`public/og.png`, 1200x630), the Pages workflow, support link (GitHub Issues), README. `noindex` is not set, so search engines may list the site. Still open: the final name (the orchestrator decided to go live as Cutaway and check later; the name is one constant plus the `<title>`, the og tags and the README).
+
+Repo description (for `gh repo create`): "Interactive 3D explainers you open with a link: step through a heat pump, an engine or a lock. Static site, no tracking, optional bring-your-own-key generation." 
 
 ## 6. Support text (draft)
 
-> Something not working? It is a static site, so most problems are the browser: it needs WebGL (Chrome, Edge, Firefox and Safari all have it). Tell me the browser and device and what you saw: <contact to be chosen>.
-> The scenes are explanations for general readers. If you find a mistake, tell me which scene and step and I will fix it.
+> Something not working? It is a static site, so most problems are the browser: it needs WebGL (Chrome, Edge, Firefox and Safari all have it). Open an issue at https://github.com/Fuze5k/lab-web/issues with the browser, the device and what you saw.
+> The scenes are explanations for general readers. If you find a mistake, open an issue with the scene and step and it will be fixed.
+
+The same link is in the site footer. No personal email is published.
 
 ## 7. Privacy text (draft)
 
