@@ -1,0 +1,562 @@
+{
+ "schema": "conceptlab/1",
+ "id": "pin-tumbler-lock",
+ "title": "How a pin tumbler lock knows the right key",
+ "summary": "Five spring-loaded pin stacks block a lock until the correct key lifts every stack to exactly the same line.",
+ "parts": [
+  {
+   "id": "housing",
+   "name": "Lock housing",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.43,
+    0.0
+   ],
+   "size": [
+    0.7,
+    0.58,
+    0.22
+   ],
+   "color": "#9ca3af",
+   "opacity": 0.3,
+   "info": "The fixed outer body of the lock. It holds the driver pins and springs that press down on the pin stacks."
+  },
+  {
+   "id": "plug",
+   "name": "Plug",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    0.32,
+    0.0
+   ],
+   "size": [
+    0.36,
+    0.6,
+    0.36
+   ],
+   "color": "#d4a017",
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "opacity": 0.45,
+   "info": "The cylinder that turns when you turn the key. It can only turn if nothing crosses the line between plug and housing."
+  },
+  {
+   "id": "shear",
+   "name": "Shear line",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.6,
+    0.006,
+    0.2
+   ],
+   "color": "#ef4444",
+   "opacity": 0.8,
+   "info": "The gap between the plug and the housing. The plug turns only when every pin stack splits exactly at this line."
+  },
+  {
+   "id": "blade",
+   "name": "Key blade",
+   "shape": "box",
+   "pos": [
+    -0.32,
+    0.26,
+    0.0
+   ],
+   "size": [
+    0.32,
+    0.04,
+    0.08
+   ],
+   "color": "#cbd5e1",
+   "info": "The flat part of the key. Its cuts, the bitting, decide how high each pin stack is lifted."
+  },
+  {
+   "id": "bow",
+   "name": "Key bow",
+   "shape": "cylinder",
+   "pos": [
+    -0.53,
+    0.26,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.03,
+    0.09
+   ],
+   "color": "#cbd5e1",
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "info": "The head of the key that you hold."
+  },
+  {
+   "id": "bit1",
+   "name": "Key cut 1",
+   "shape": "box",
+   "pos": [
+    -0.42,
+    0.34,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.12,
+    0.05
+   ],
+   "color": "#94a3b8",
+   "info": "The height of the key under one pin stack. The higher the key is here, the higher it lifts that stack; the right height puts the gap between the pins on the shear line."
+  },
+  {
+   "id": "bit2",
+   "name": "Key cut 2",
+   "shape": "box",
+   "pos": [
+    -0.37,
+    0.31,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.06,
+    0.05
+   ],
+   "color": "#94a3b8",
+   "info": "The height of the key under one pin stack. The higher the key is here, the higher it lifts that stack; the right height puts the gap between the pins on the shear line."
+  },
+  {
+   "id": "bit3",
+   "name": "Key cut 3",
+   "shape": "box",
+   "pos": [
+    -0.32,
+    0.35,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.14,
+    0.05
+   ],
+   "color": "#94a3b8",
+   "info": "The height of the key under one pin stack. The higher the key is here, the higher it lifts that stack; the right height puts the gap between the pins on the shear line."
+  },
+  {
+   "id": "bit4",
+   "name": "Key cut 4",
+   "shape": "box",
+   "pos": [
+    -0.27,
+    0.32,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.08,
+    0.05
+   ],
+   "color": "#94a3b8",
+   "info": "The height of the key under one pin stack. The higher the key is here, the higher it lifts that stack; the right height puts the gap between the pins on the shear line."
+  },
+  {
+   "id": "bit5",
+   "name": "Key cut 5",
+   "shape": "box",
+   "pos": [
+    -0.22,
+    0.33,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.1,
+    0.05
+   ],
+   "color": "#94a3b8",
+   "info": "The height of the key under one pin stack. The higher the key is here, the higher it lifts that stack; the right height puts the gap between the pins on the shear line."
+  },
+  {
+   "id": "keypin1",
+   "name": "Key pin 1",
+   "shape": "cylinder",
+   "pos": [
+    -0.1,
+    0.33,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.1,
+    0.035
+   ],
+   "color": "#f59e0b",
+   "info": "The lower pin of a stack. Each one has a different length, so only the right key lifts them all to the right height."
+  },
+  {
+   "id": "keypin2",
+   "name": "Key pin 2",
+   "shape": "cylinder",
+   "pos": [
+    -0.05,
+    0.36,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.16,
+    0.035
+   ],
+   "color": "#f59e0b",
+   "info": "The lower pin of a stack. Each one has a different length, so only the right key lifts them all to the right height."
+  },
+  {
+   "id": "keypin3",
+   "name": "Key pin 3",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    0.32,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.08,
+    0.035
+   ],
+   "color": "#f59e0b",
+   "info": "The lower pin of a stack. Each one has a different length, so only the right key lifts them all to the right height."
+  },
+  {
+   "id": "keypin4",
+   "name": "Key pin 4",
+   "shape": "cylinder",
+   "pos": [
+    0.05,
+    0.35,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.14,
+    0.035
+   ],
+   "color": "#f59e0b",
+   "info": "The lower pin of a stack. Each one has a different length, so only the right key lifts them all to the right height."
+  },
+  {
+   "id": "keypin5",
+   "name": "Key pin 5",
+   "shape": "cylinder",
+   "pos": [
+    0.1,
+    0.34,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": "#f59e0b",
+   "info": "The lower pin of a stack. Each one has a different length, so only the right key lifts them all to the right height."
+  },
+  {
+   "id": "driver1",
+   "name": "Driver pin 1",
+   "shape": "cylinder",
+   "pos": [
+    -0.1,
+    0.44,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": "#3b82f6",
+   "info": "The upper pin, pushed down by a spring. Without the right key it sticks across the shear line and blocks the plug."
+  },
+  {
+   "id": "driver2",
+   "name": "Driver pin 2",
+   "shape": "cylinder",
+   "pos": [
+    -0.05,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": "#3b82f6",
+   "info": "The upper pin, pushed down by a spring. Without the right key it sticks across the shear line and blocks the plug."
+  },
+  {
+   "id": "driver3",
+   "name": "Driver pin 3",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    0.42,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": "#3b82f6",
+   "info": "The upper pin, pushed down by a spring. Without the right key it sticks across the shear line and blocks the plug."
+  },
+  {
+   "id": "driver4",
+   "name": "Driver pin 4",
+   "shape": "cylinder",
+   "pos": [
+    0.05,
+    0.48,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": "#3b82f6",
+   "info": "The upper pin, pushed down by a spring. Without the right key it sticks across the shear line and blocks the plug."
+  },
+  {
+   "id": "driver5",
+   "name": "Driver pin 5",
+   "shape": "cylinder",
+   "pos": [
+    0.1,
+    0.46,
+    0.0
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": "#3b82f6",
+   "info": "The upper pin, pushed down by a spring. Without the right key it sticks across the shear line and blocks the plug."
+  }
+ ],
+ "flows": [],
+ "steps": [
+  {
+   "title": "Locked: pins block the plug",
+   "text": "Springs push every driver pin down across the shear line, so the plug cannot turn. A wrong key cannot lift them all to the right height.",
+   "highlight": [
+    "driver1",
+    "driver2",
+    "driver3",
+    "driver4",
+    "driver5",
+    "shear"
+   ]
+  },
+  {
+   "title": "The key slides in",
+   "text": "The key enters the plug. Its five cuts line up under the five key pins.",
+   "highlight": [
+    "blade",
+    "bow",
+    "bit1",
+    "bit2",
+    "bit3",
+    "bit4",
+    "bit5"
+   ],
+   "moves": [
+    {
+     "part": "blade",
+     "pos": [
+      0.0,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "part": "bow",
+     "pos": [
+      -0.21,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "part": "bit1",
+     "pos": [
+      -0.1,
+      0.34,
+      0.0
+     ]
+    },
+    {
+     "part": "bit2",
+     "pos": [
+      -0.05,
+      0.31,
+      0.0
+     ]
+    },
+    {
+     "part": "bit3",
+     "pos": [
+      0.0,
+      0.35,
+      0.0
+     ]
+    },
+    {
+     "part": "bit4",
+     "pos": [
+      0.05,
+      0.32,
+      0.0
+     ]
+    },
+    {
+     "part": "bit5",
+     "pos": [
+      0.1,
+      0.33,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cuts lift each pin stack",
+   "text": "Each cut raises its stack by a different amount. A short key pin needs a high part of the key under it; a long key pin needs a deeper cut, so it is lifted less.",
+   "highlight": [
+    "keypin1",
+    "keypin2",
+    "keypin3",
+    "keypin4",
+    "keypin5",
+    "driver1",
+    "driver2",
+    "driver3",
+    "driver4",
+    "driver5"
+   ],
+   "moves": [
+    {
+     "part": "keypin1",
+     "pos": [
+      -0.1,
+      0.45,
+      0.0
+     ]
+    },
+    {
+     "part": "driver1",
+     "pos": [
+      -0.1,
+      0.56,
+      0.0
+     ]
+    },
+    {
+     "part": "keypin2",
+     "pos": [
+      -0.05,
+      0.42,
+      0.0
+     ]
+    },
+    {
+     "part": "driver2",
+     "pos": [
+      -0.05,
+      0.56,
+      0.0
+     ]
+    },
+    {
+     "part": "keypin3",
+     "pos": [
+      0.0,
+      0.46,
+      0.0
+     ]
+    },
+    {
+     "part": "driver3",
+     "pos": [
+      0.0,
+      0.56,
+      0.0
+     ]
+    },
+    {
+     "part": "keypin4",
+     "pos": [
+      0.05,
+      0.43,
+      0.0
+     ]
+    },
+    {
+     "part": "driver4",
+     "pos": [
+      0.05,
+      0.56,
+      0.0
+     ]
+    },
+    {
+     "part": "keypin5",
+     "pos": [
+      0.1,
+      0.44,
+      0.0
+     ]
+    },
+    {
+     "part": "driver5",
+     "pos": [
+      0.1,
+      0.56,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Every split lands on the shear line",
+   "text": "Now each gap between key pin and driver pin sits exactly on the shear line. Nothing crosses it, so the plug is free to turn. Turning it moves a cam that pulls the bolt back.",
+   "highlight": [
+    "shear",
+    "keypin1",
+    "keypin2",
+    "keypin3",
+    "keypin4",
+    "keypin5",
+    "driver1",
+    "driver2",
+    "driver3",
+    "driver4",
+    "driver5"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "schema": "conceptlab/1",
+ "id": "heat-pump",
+ "title": "How a heat pump warms a house",
+ "summary": "A loop of refrigerant carries heat from cold outside air into the house, using far less electricity than direct heating.",
+ "parts": [],
+ "flows": [
+  {
+   "id": "hot_side",
+   "label": "Hot, high-pressure refrigerant",
+   "color": "#ef4444",
+   "points": [
+    [
+     -0.08,
+     0.85,
+     0.0
+    ],
+    [
+     -0.38,
+     0.85,
+     0.0
+    ],
+    [
+     -0.38,
+     0.15,
+     0.0
+    ],
+    [
+     -0.06,
+     0.15,
+     0.0
+    ]
+   ],
+   "speed": 0.2,
+   "dots": 6
+  },
+  {
+   "id": "cold_side",
+   "label": "Cold, low-pressure refrigerant",
+   "color": "#38bdf8",
+   "points": [
+    [
+     0.06,
+     0.15,
+     0.0
+    ],
+    [
+     0.3,
+     0.15,
+     0.0
+    ],
+    [
+     0.3,
+     0.85,
+     0.0
+    ],
+    [
+     0.08,
+     0.85,
+     0.0
+    ]
+   ],
+   "speed": 0.2,
+   "dots": 6
+  }
+ ],
+ "steps": [
+  {
+   "title": "Heat hides in cold air",
+   "text": "Even winter air holds heat. A fan pulls it across the outdoor coil, where cold liquid refrigerant boils and soaks the heat up.",
+   "highlight": [
+    "evaporator",
+    "fan"
+   ],
+   "flows": [
+    "cold_side"
+   ]
+  },
+  {
+   "title": "The compressor adds pressure",
+   "text": "The compressor squeezes the gas. Squeezed gas gets hot, hotter than the air inside the house. This is where the electricity goes.",
+   "highlight": [
+    "compressor"
+   ],
+   "flows": [
+    "hot_side"
+   ]
+  },
+  {
+   "title": "The indoor coil releases heat",
+   "text": "The hot gas flows through the indoor coil and condenses to a liquid. The heat it gives up warms the room.",
+   "highlight": [
+    "condenser",
+    "room",
+    "hotpipe1",
+    "hotpipe2",
+    "hotpipe3"
+   ],
+   "flows": [
+    "hot_side"
+   ]
+  },
+  {
+   "title": "The valve drops the pressure",
+   "text": "The liquid squeezes through the expansion valve. Its pressure falls, so it turns very cold and can absorb heat from outside again.",
+   "highlight": [
+    "valve"
+   ],
+   "flows": [
+    "hot_side",
+    "cold_side"
+   ]
+  },
+  {
+   "title": "One loop, heat moved",
+   "text": "The same refrigerant circles forever. A heat pump moves heat instead of making it: typically 3 to 4 units of heat for 1 unit of electricity.",
+   "flows": [
+    "hot_side",
+    "cold_side"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "schema": "conceptlab/1",
+ "id": "four-stroke-engine",
+ "title": "How a four-stroke engine turns fuel into motion",
+ "summary": "One cylinder of a petrol (gasoline) engine and its four piston strokes: intake, compression, power and exhaust.",
+ "parts": [
+  {
+   "id": "block",
+   "name": "Engine block",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "size": [
+    0.36,
+    0.6,
+    0.22
+   ],
+   "color": "#9ca3af",
+   "opacity": 0.3,
+   "info": "The cast body with the cylinder bore the piston slides in."
+  },
+  {
+   "id": "head",
+   "name": "Cylinder head",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.95,
+    0.0
+   ],
+   "size": [
+    0.36,
+    0.1,
+    0.22
+   ],
+   "color": "#6b7280",
+   "info": "The cap on top of the cylinder. It holds the valves, the spark plug and the intake and exhaust ports."
+  },
+  {
+   "id": "intake_port",
+   "name": "Intake port",
+   "shape": "box",
+   "pos": [
+    -0.24,
+    0.95,
+    0.0
+   ],
+   "size": [
+    0.24,
+    0.06,
+    0.08
+   ],
+   "color": "#38bdf8",
+   "info": "The passage that brings fresh air and fuel to the cylinder."
+  },
+  {
+   "id": "exhaust_port",
+   "name": "Exhaust port",
+   "shape": "box",
+   "pos": [
+    0.24,
+    0.95,
+    0.0
+   ],
+   "size": [
+    0.24,
+    0.06,
+    0.08
+   ],
+   "color": "#9ca3af",
+   "info": "The passage that carries burnt gas out of the cylinder."
+  },
+  {
+   "id": "valve_in",
+   "name": "Intake valve",
+   "shape": "cylinder",
+   "pos": [
+    -0.07,
+    0.95,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.14,
+    0.03
+   ],
+   "color": "#22c55e",
+   "info": "Opens to let fresh air and fuel in, then closes. Open means pushed down."
+  },
+  {
+   "id": "valve_ex",
+   "name": "Exhaust valve",
+   "shape": "cylinder",
+   "pos": [
+    0.07,
+    0.95,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.14,
+    0.03
+   ],
+   "color": "#ef4444",
+   "info": "Opens to let burnt gas out, then closes."
+  },
+  {
+   "id": "spark",
+   "name": "Spark plug",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "size": [
+    0.04,
+    0.12,
+    0.04
+   ],
+   "color": "#fde047",
+   "info": "Makes the spark that ignites the compressed fuel and air mixture in a petrol engine. Diesel engines have no spark plug: the squeezed air gets hot enough to light the fuel."
+  },
+  {
+   "id": "piston",
+   "name": "Piston",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    0.42,
+    0.0
+   ],
+   "size": [
+    0.24,
+    0.12,
+    0.2
+   ],
+   "color": "#cbd5e1",
+   "info": "Moves up and down in the cylinder. Rising squeezes the gas, falling is pushed by the burning gas."
+  },
+  {
+   "id": "rod",
+   "name": "Connecting rod",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.21,
+    0.0
+   ],
+   "size": [
+    0.03,
+    0.3,
+    0.03
+   ],
+   "color": "#94a3b8",
+   "info": "Links the piston to the crankshaft. Shown straight here to keep the picture simple."
+  },
+  {
+   "id": "crank",
+   "name": "Crankshaft",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    0.1,
+    0.0
+   ],
+   "size": [
+    0.22,
+    0.06,
+    0.22
+   ],
+   "color": "#64748b",
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "info": "Turns the piston's up and down motion into rotation. It turns two full times for each four-stroke cycle."
+  }
+ ],
+ "flows": [
+  {
+   "id": "fresh",
+   "label": "Fresh air and fuel",
+   "color": "#38bdf8",
+   "points": [
+    [
+     -0.58,
+     0.95,
+     0.0
+    ],
+    [
+     -0.07,
+     0.95,
+     0.0
+    ],
+    [
+     -0.07,
+     0.8,
+     0.0
+    ],
+    [
+     -0.04,
+     0.5,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 6
+  },
+  {
+   "id": "burnt",
+   "label": "Burnt gas",
+   "color": "#9ca3af",
+   "points": [
+    [
+     0.04,
+     0.5,
+     0.0
+    ],
+    [
+     0.07,
+     0.8,
+     0.0
+    ],
+    [
+     0.07,
+     0.95,
+     0.0
+    ],
+    [
+     0.58,
+     0.95,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 6
+  }
+ ],
+ "steps": [
+  {
+   "title": "1. Intake",
+   "text": "The piston moves down and the intake valve opens. The falling piston draws fresh air and fuel into the cylinder.",
+   "highlight": [
+    "piston",
+    "valve_in",
+    "intake_port"
+   ],
+   "flows": [
+    "fresh"
+   ],
+   "moves": [
+    {
+     "part": "piston",
+     "pos": [
+      0.0,
+      0.42,
+      0.0
+     ]
+    },
+    {
+     "part": "rod",
+     "pos": [
+      0.0,
+      0.21,
+      0.0
+     ]
+    },
+    {
+     "part": "valve_in",
+     "pos": [
+      -0.07,
+      0.91,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2. Compression",
+   "text": "Both valves are shut and the piston rises. It squeezes the mixture into a much smaller space, which makes it hot and ready to burn.",
+   "highlight": [
+    "piston"
+   ],
+   "moves": [
+    {
+     "part": "piston",
+     "pos": [
+      0.0,
+      0.78,
+      0.0
+     ]
+    },
+    {
+     "part": "rod",
+     "pos": [
+      0.0,
+      0.57,
+      0.0
+     ]
+    },
+    {
+     "part": "valve_in",
+     "pos": [
+      -0.07,
+      0.95,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "3. Power",
+   "text": "The spark plug fires and the mixture burns. The expanding gas shoves the piston down hard. This is the only stroke that makes power.",
+   "highlight": [
+    "spark",
+    "piston"
+   ],
+   "moves": [
+    {
+     "part": "piston",
+     "pos": [
+      0.0,
+      0.42,
+      0.0
+     ]
+    },
+    {
+     "part": "rod",
+     "pos": [
+      0.0,
+      0.21,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "4. Exhaust",
+   "text": "The exhaust valve opens and the rising piston pushes the burnt gas out. Then the exhaust valve closes and the cycle starts again.",
+   "highlight": [
+    "piston",
+    "valve_ex",
+    "exhaust_port"
+   ],
+   "flows": [
+    "burnt"
+   ],
+   "moves": [
+    {
+     "part": "piston",
+     "pos": [
+      0.0,
+      0.78,
+      0.0
+     ]
+    },
+    {
+     "part": "rod",
+     "pos": [
+      0.0,
+      0.57,
+      0.0
+     ]
+    },
+    {
+     "part": "valve_ex",
+     "pos": [
+      0.07,
+      0.91,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two turns, one power stroke",
+   "text": "Four piston strokes take two full turns of the crankshaft, but only one of them delivers power. Multi-cylinder engines stagger these strokes to run smoothly.",
+   "highlight": [
+    "crank"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,854 @@
+{
+ "schema": "conceptlab/1",
+ "id": "neural-network",
+ "title": "How a neural network learns",
+ "summary": "Numbers flow forward to an answer, the error flows backward, and the weights are nudged until the answer improves.",
+ "parts": [
+  {
+   "id": "in1",
+   "name": "Input 1",
+   "shape": "sphere",
+   "pos": [
+    -0.4,
+    0.3,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#38bdf8",
+   "info": "An input neuron. It holds one number from the data, for example the brightness of one pixel."
+  },
+  {
+   "id": "in2",
+   "name": "Input 2",
+   "shape": "sphere",
+   "pos": [
+    -0.4,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#38bdf8",
+   "info": "An input neuron. It holds one number from the data, for example the brightness of one pixel."
+  },
+  {
+   "id": "in3",
+   "name": "Input 3",
+   "shape": "sphere",
+   "pos": [
+    -0.4,
+    0.7,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#38bdf8",
+   "info": "An input neuron. It holds one number from the data, for example the brightness of one pixel."
+  },
+  {
+   "id": "hid1",
+   "name": "Hidden neuron 1",
+   "shape": "sphere",
+   "pos": [
+    0.0,
+    0.2,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#a78bfa",
+   "info": "A hidden neuron. It adds up its weighted inputs and passes on a result. Together, hidden neurons learn useful patterns."
+  },
+  {
+   "id": "hid2",
+   "name": "Hidden neuron 2",
+   "shape": "sphere",
+   "pos": [
+    0.0,
+    0.4,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#a78bfa",
+   "info": "A hidden neuron. It adds up its weighted inputs and passes on a result. Together, hidden neurons learn useful patterns."
+  },
+  {
+   "id": "hid3",
+   "name": "Hidden neuron 3",
+   "shape": "sphere",
+   "pos": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#a78bfa",
+   "info": "A hidden neuron. It adds up its weighted inputs and passes on a result. Together, hidden neurons learn useful patterns."
+  },
+  {
+   "id": "hid4",
+   "name": "Hidden neuron 4",
+   "shape": "sphere",
+   "pos": [
+    0.0,
+    0.8,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#a78bfa",
+   "info": "A hidden neuron. It adds up its weighted inputs and passes on a result. Together, hidden neurons learn useful patterns."
+  },
+  {
+   "id": "out1",
+   "name": "Output 1",
+   "shape": "sphere",
+   "pos": [
+    0.4,
+    0.35,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#34d399",
+   "info": "An output neuron. Its number is the network's answer, for example how likely it is that the picture shows a cat."
+  },
+  {
+   "id": "out2",
+   "name": "Output 2",
+   "shape": "sphere",
+   "pos": [
+    0.4,
+    0.65,
+    0.0
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#34d399",
+   "info": "An output neuron. Its number is the network's answer, for example how likely it is that the picture shows a cat."
+  },
+  {
+   "id": "w1",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.25,
+    0.0
+   ],
+   "size": [
+    0.4123,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -14.0362
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w2",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.35,
+    0.0
+   ],
+   "size": [
+    0.4123,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    14.0362
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w3",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.45,
+    0.0
+   ],
+   "size": [
+    0.5,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    36.8699
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w4",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.55,
+    0.0
+   ],
+   "size": [
+    0.6403,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    51.3402
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w5",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.35,
+    0.0
+   ],
+   "size": [
+    0.5,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -36.8699
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w6",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.45,
+    0.0
+   ],
+   "size": [
+    0.4123,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -14.0362
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w7",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.55,
+    0.0
+   ],
+   "size": [
+    0.4123,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    14.0362
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w8",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.65,
+    0.0
+   ],
+   "size": [
+    0.5,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    36.8699
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w9",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.45,
+    0.0
+   ],
+   "size": [
+    0.6403,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -51.3402
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w10",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.55,
+    0.0
+   ],
+   "size": [
+    0.5,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -36.8699
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w11",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.65,
+    0.0
+   ],
+   "size": [
+    0.4123,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -14.0362
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w12",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    -0.2,
+    0.75,
+    0.0
+   ],
+   "size": [
+    0.4123,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    14.0362
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w13",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.275,
+    0.0
+   ],
+   "size": [
+    0.4272,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    20.556
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w14",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.425,
+    0.0
+   ],
+   "size": [
+    0.6021,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    48.3665
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w15",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.375,
+    0.0
+   ],
+   "size": [
+    0.4031,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -7.125
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w16",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.525,
+    0.0
+   ],
+   "size": [
+    0.4717,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    32.0054
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w17",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.475,
+    0.0
+   ],
+   "size": [
+    0.4717,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -32.0054
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w18",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.625,
+    0.0
+   ],
+   "size": [
+    0.4031,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    7.125
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w19",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.575,
+    0.0
+   ],
+   "size": [
+    0.6021,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -48.3665
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "w20",
+   "name": "Weight",
+   "shape": "box",
+   "pos": [
+    0.2,
+    0.725,
+    0.0
+   ],
+   "size": [
+    0.4272,
+    0.006,
+    0.006
+   ],
+   "color": "#94a3b8",
+   "rot": [
+    0.0,
+    0.0,
+    -20.556
+   ],
+   "opacity": 0.5,
+   "info": "A weight: a number that says how strongly one neuron influences the next. Learning means adjusting these numbers."
+  },
+  {
+   "id": "rail",
+   "name": "Loss meter",
+   "shape": "box",
+   "pos": [
+    0.55,
+    0.55,
+    0.0
+   ],
+   "size": [
+    0.02,
+    0.7,
+    0.02
+   ],
+   "color": "#64748b",
+   "info": "A scale for the loss: how wrong the answer is. High on the rail means very wrong, low means almost right."
+  },
+  {
+   "id": "loss",
+   "name": "Loss marker",
+   "shape": "sphere",
+   "pos": [
+    0.55,
+    0.88,
+    0.0
+   ],
+   "size": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "color": "#ef4444",
+   "info": "Shows the current loss. Training pushes this marker down."
+  }
+ ],
+ "flows": [
+  {
+   "id": "forward_a",
+   "label": "Signal moving forward",
+   "color": "#38bdf8",
+   "points": [
+    [
+     -0.4,
+     0.3,
+     0.0
+    ],
+    [
+     0.0,
+     0.4,
+     0.0
+    ],
+    [
+     0.4,
+     0.35,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  },
+  {
+   "id": "forward_b",
+   "label": "Signal moving forward",
+   "color": "#38bdf8",
+   "points": [
+    [
+     -0.4,
+     0.7,
+     0.0
+    ],
+    [
+     0.0,
+     0.6,
+     0.0
+    ],
+    [
+     0.4,
+     0.65,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  },
+  {
+   "id": "forward_c",
+   "label": "Signal moving forward",
+   "color": "#38bdf8",
+   "points": [
+    [
+     -0.4,
+     0.5,
+     0.0
+    ],
+    [
+     0.0,
+     0.8,
+     0.0
+    ],
+    [
+     0.4,
+     0.65,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  },
+  {
+   "id": "backward",
+   "label": "Error moving backward",
+   "color": "#ef4444",
+   "points": [
+    [
+     0.4,
+     0.35,
+     0.0
+    ],
+    [
+     0.0,
+     0.4,
+     0.0
+    ],
+    [
+     -0.4,
+     0.3,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  },
+  {
+   "id": "backward_b",
+   "label": "Error moving backward",
+   "color": "#ef4444",
+   "points": [
+    [
+     0.4,
+     0.65,
+     0.0
+    ],
+    [
+     0.0,
+     0.6,
+     0.0
+    ],
+    [
+     -0.4,
+     0.7,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  }
+ ],
+ "steps": [
+  {
+   "title": "Numbers go in",
+   "text": "A network starts with numbers: pixels of a photo, words turned into numbers, or sensor readings. Each input neuron holds one.",
+   "highlight": [
+    "in1",
+    "in2",
+    "in3"
+   ]
+  },
+  {
+   "title": "The signal moves forward",
+   "text": "Each neuron multiplies its inputs by weights, adds them up, applies a simple non-linear function and passes the result on. Layer by layer the numbers flow to the output.",
+   "highlight": [
+    "hid1",
+    "hid2",
+    "hid3",
+    "hid4",
+    "out1",
+    "out2"
+   ],
+   "flows": [
+    "forward_a",
+    "forward_b",
+    "forward_c"
+   ]
+  },
+  {
+   "title": "The answer is compared",
+   "text": "The output is compared with the correct answer. The gap is the loss. At the start the weights are random, so the loss is high.",
+   "highlight": [
+    "out1",
+    "out2",
+    "rail",
+    "loss"
+   ]
+  },
+  {
+   "title": "The error moves backward",
+   "text": "Backpropagation works out how much each weight contributed to the error and nudges every weight a little in the direction that reduces it.",
+   "highlight": [
+    "hid1",
+    "hid2",
+    "hid3",
+    "hid4",
+    "in1",
+    "in2",
+    "in3"
+   ],
+   "flows": [
+    "backward",
+    "backward_b"
+   ]
+  },
+  {
+   "title": "Repeat until it learns",
+   "text": "After thousands of examples the loss drops. The same network, with better weights, can give good answers on data it has never seen, if it learned patterns instead of memorising examples.",
+   "highlight": [
+    "rail",
+    "loss"
+   ],
+   "flows": [
+    "forward_a",
+    "forward_b"
+   ],
+   "moves": [
+    {
+     "part": "loss",
+     "pos": [
+      0.55,
+      0.28,
+      0.0
+     ]
+    }
+   ]
+  }
+ ]
+}

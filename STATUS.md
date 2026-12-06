@@ -1,0 +1,46 @@
+# lab-web: status (2026-12-06)
+
+Product #2 of the products track (P1). Browser version of Concept Lab. Working name **Cutaway** (one constant in `src/brand.ts`; name options in `LAUNCH.md`).
+Repo: this folder is its own git repo (branch `main`, MIT), no remote yet. Nothing is deployed, no domain, no account, nothing posted.
+
+## What runs (built and driven in headless Chrome on 2026-12-06)
+
+| Part | State |
+|---|---|
+| three.js viewer for `conceptlab/1` | all 40-part scenes render: boxes, spheres, cylinders, cones, rotations, opacity, spin/pulse/bob, flows with moving dots, moves that glide and reset on Back, dimming of non-highlighted parts |
+| Step panel | title, text, step counter and progress bar, flow chips, Back/Next, step dots, arrow keys, "In this step" part chips, all-parts list |
+| Part cards | click or tap a part in 3D (faint casings do not swallow clicks), or pick from the list; Esc closes |
+| Controls | mouse orbit, wheel zoom, reset view; one-finger touch orbit; tap to select (all driven in the check) |
+| Share | `#/s/<scene>/<step>` per scene and step, "Copy link" copies it, browser Back works, step past the end clamps, unknown scene shows a not-found page |
+| Landing page | own design (light, indigo accent), live auto-rotating hero cycling through a scene's steps, gallery with six thumbnails rendered from the real scenes at load, how it works, Ask section, who it is for, footer. Works at 390 px wide without horizontal scroll |
+| "Ask anything" | dialog: topic, API key (password field), model (Sonnet 5.5 default, Opus 5.5, Haiku 5.5). Browser calls `api.anthropic.com` directly, validator gate, one repair round with the exact issues, then gives up and renders nothing. Download JSON for the result. A generated scene lives in memory only |
+| Validator | TypeScript port of `tools/validate.py`; same 24 broken fixtures; on all 24 it returns exactly the same error codes and paths as the Python validator (compared once, not kept as a test) |
+| Fact check | six scenes edited, table in `FACTCHECK.md` |
+
+## What was verified, and how
+
+- `npm test`: 34 passed (24 fixtures rejected with the code in the file name, 6 scenes valid, repair-once and give-up-after-repair of the live flow).
+- `npm run verify` (`scripts/verify.mjs`, real Chrome, built `dist/` served locally): **66 passed, 0 failed**. Report: `evidence/verify-report.json`; screenshots: `evidence/` (every step of all six scenes, landing desktop and phone, part card, Ask dialog and its failure state, phone explorer).
+- What I saw in the screenshots: models read as proper 3D with soft shadows and thin edges; highlighted parts stay solid and the rest fade to a ghost; flow dots run along their paths with halos; the lock's pin stacks rise and line up on the red shear plane; the neural network hero shows blue input spheres lighting up on step 1. Weak spots I saw: primitive shapes look schematic (as the review said), some dimmed ghost parts leave odd grey shadows, and on a portrait phone the model sits in the middle of a tall stage with empty space above.
+- Ask with a **mocked** API answer: first answer invalid (`id: "Bad Id"`), second valid; the second request carried the validator's issue text; the key was sent as `x-api-key`; the key was not found in localStorage, sessionStorage, cookies, URL, page text or HTML.
+- Ask against the **real** `api.anthropic.com` with a bogus key: the browser request is not blocked by CORS and the page shows "The API key was rejected." (HTTP 401). So the browser-to-API path with our headers works.
+- Built `dist/` loads its assets from a sub-path (`/sub/path/`, HTTP 200 on JS and CSS).
+
+## Not verified
+
+- A real generation with a real key (costs money, needs the user's key): the prompt and repair loop are ported from the Kotlin app and covered by the mock, but real model answers in the browser have not been seen. Expect some topics to fail twice.
+- Safari, Firefox, real phones, real GPUs: only headless Chrome on a Mac (Metal). Touch was simulated with Chrome DevTools touch events.
+- Fact-check sources were web-search summaries, primary pages not opened; nobody outside this project has read the texts.
+- Accessibility beyond labels and keyboard steps; no screen-reader pass.
+- Bundle is 633 KB (161 KB gzip) in one chunk; load time on a slow phone not measured.
+- No analytics, so "does anyone open it" cannot be answered yet (see LAUNCH.md, hosting and measuring).
+
+## Needs from the user
+
+Nothing now. To go live, see "Hosting" in `LAUNCH.md`: one decision (GitHub Pages first) and a yes to create the public repo `Fuze5k/lab-web`; no sign-in is needed for that path.
+
+## Next steps
+
+1. Orchestrator: decide hosting, create the public repo, publish (GitHub Pages workflow), then add `og:image` and the final name.
+2. After the first month: read the numbers, write keep / change / stop here and in `TRACKER.md`.
+3. Product work, in order of value: a real generation test with the user's key (via `secret run`), more scenes (a few per week from the Ask flow, each reviewed), scene share-by-URL for generated scenes (compress JSON into the hash), a lighter hero for slow phones.

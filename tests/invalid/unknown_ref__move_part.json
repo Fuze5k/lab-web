@@ -1,0 +1,378 @@
+{
+ "schema": "conceptlab/1",
+ "id": "heat-pump",
+ "title": "How a heat pump warms a house",
+ "summary": "A loop of refrigerant carries heat from cold outside air into the house, using far less electricity than direct heating.",
+ "parts": [
+  {
+   "id": "ground",
+   "name": "Ground",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.01,
+    0.0
+   ],
+   "size": [
+    1.1,
+    0.02,
+    0.6
+   ],
+   "color": "#6b7280",
+   "info": "The ground slab the outdoor unit and the house stand on."
+  },
+  {
+   "id": "room",
+   "name": "Indoor air",
+   "shape": "box",
+   "pos": [
+    -0.38,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.26,
+    0.9,
+    0.5
+   ],
+   "color": "#ffd9a0",
+   "opacity": 0.2,
+   "info": "The air inside the house. The heat pump moves heat into it, so it warms up."
+  },
+  {
+   "id": "condenser",
+   "name": "Condenser coil (indoor)",
+   "shape": "box",
+   "pos": [
+    -0.38,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.12,
+    0.7,
+    0.3
+   ],
+   "color": "#e4572e",
+   "opacity": 0.6,
+   "info": "Hot, high-pressure refrigerant gas turns back into a liquid here and gives its heat to the indoor air."
+  },
+  {
+   "id": "evaporator",
+   "name": "Evaporator coil (outdoor)",
+   "shape": "box",
+   "pos": [
+    0.3,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.12,
+    0.7,
+    0.3
+   ],
+   "color": "#3b82f6",
+   "opacity": 0.6,
+   "info": "Cold liquid refrigerant boils here at a temperature below the outside air, so it absorbs heat even on a cold day."
+  },
+  {
+   "id": "fan",
+   "name": "Outdoor fan",
+   "shape": "cylinder",
+   "pos": [
+    0.47,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.22,
+    0.04,
+    0.22
+   ],
+   "color": "#9ca3af",
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "anim": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.2
+   },
+   "info": "The fan pushes outside air across the evaporator so more heat can be picked up."
+  },
+  {
+   "id": "compressor",
+   "name": "Compressor",
+   "shape": "cylinder",
+   "pos": [
+    0.0,
+    0.85,
+    0.0
+   ],
+   "size": [
+    0.16,
+    0.2,
+    0.16
+   ],
+   "color": "#f97316",
+   "anim": {
+    "type": "pulse",
+    "axis": "y",
+    "speed": 0.8
+   },
+   "info": "An electric pump that squeezes the refrigerant gas. Higher pressure means a higher temperature."
+  },
+  {
+   "id": "valve",
+   "name": "Expansion valve",
+   "shape": "cone",
+   "pos": [
+    0.0,
+    0.15,
+    0.0
+   ],
+   "size": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "color": "#22c55e",
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "info": "A narrow opening that drops the pressure of the liquid. The refrigerant gets very cold and is ready to absorb heat again."
+  },
+  {
+   "id": "hotpipe1",
+   "name": "Hot refrigerant line",
+   "shape": "box",
+   "pos": [
+    -0.23,
+    0.85,
+    0.0
+   ],
+   "size": [
+    0.32,
+    0.02,
+    0.02
+   ],
+   "color": "#ef4444",
+   "info": "Pipe carrying hot, compressed refrigerant from the compressor to the indoor coil and on to the valve."
+  },
+  {
+   "id": "hotpipe2",
+   "name": "Hot refrigerant line",
+   "shape": "box",
+   "pos": [
+    -0.38,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.02,
+    0.72,
+    0.02
+   ],
+   "color": "#ef4444",
+   "info": "Pipe carrying hot, compressed refrigerant from the compressor to the indoor coil and on to the valve."
+  },
+  {
+   "id": "hotpipe3",
+   "name": "Hot refrigerant line",
+   "shape": "box",
+   "pos": [
+    -0.22,
+    0.15,
+    0.0
+   ],
+   "size": [
+    0.34,
+    0.02,
+    0.02
+   ],
+   "color": "#ef4444",
+   "info": "Pipe carrying hot, compressed refrigerant from the compressor to the indoor coil and on to the valve."
+  },
+  {
+   "id": "coldpipe1",
+   "name": "Cold refrigerant line",
+   "shape": "box",
+   "pos": [
+    0.18,
+    0.15,
+    0.0
+   ],
+   "size": [
+    0.26,
+    0.02,
+    0.02
+   ],
+   "color": "#60a5fa",
+   "info": "Pipe carrying cold, low-pressure refrigerant from the valve through the outdoor coil and back to the compressor."
+  },
+  {
+   "id": "coldpipe2",
+   "name": "Cold refrigerant line",
+   "shape": "box",
+   "pos": [
+    0.3,
+    0.5,
+    0.0
+   ],
+   "size": [
+    0.02,
+    0.72,
+    0.02
+   ],
+   "color": "#60a5fa",
+   "info": "Pipe carrying cold, low-pressure refrigerant from the valve through the outdoor coil and back to the compressor."
+  },
+  {
+   "id": "coldpipe3",
+   "name": "Cold refrigerant line",
+   "shape": "box",
+   "pos": [
+    0.19,
+    0.85,
+    0.0
+   ],
+   "size": [
+    0.24,
+    0.02,
+    0.02
+   ],
+   "color": "#60a5fa",
+   "info": "Pipe carrying cold, low-pressure refrigerant from the valve through the outdoor coil and back to the compressor."
+  }
+ ],
+ "flows": [
+  {
+   "id": "hot_side",
+   "label": "Hot, high-pressure refrigerant",
+   "color": "#ef4444",
+   "points": [
+    [
+     -0.08,
+     0.85,
+     0.0
+    ],
+    [
+     -0.38,
+     0.85,
+     0.0
+    ],
+    [
+     -0.38,
+     0.15,
+     0.0
+    ],
+    [
+     -0.06,
+     0.15,
+     0.0
+    ]
+   ],
+   "speed": 0.2,
+   "dots": 6
+  },
+  {
+   "id": "cold_side",
+   "label": "Cold, low-pressure refrigerant",
+   "color": "#38bdf8",
+   "points": [
+    [
+     0.06,
+     0.15,
+     0.0
+    ],
+    [
+     0.3,
+     0.15,
+     0.0
+    ],
+    [
+     0.3,
+     0.85,
+     0.0
+    ],
+    [
+     0.08,
+     0.85,
+     0.0
+    ]
+   ],
+   "speed": 0.2,
+   "dots": 6
+  }
+ ],
+ "steps": [
+  {
+   "title": "Heat hides in cold air",
+   "text": "Even winter air holds heat. A fan pulls it across the outdoor coil, where cold liquid refrigerant boils and soaks the heat up.",
+   "highlight": [
+    "evaporator",
+    "fan"
+   ],
+   "flows": [
+    "cold_side"
+   ]
+  },
+  {
+   "title": "The compressor adds pressure",
+   "text": "The compressor squeezes the gas. Squeezed gas gets hot, hotter than the air inside the house. This is where the electricity goes.",
+   "highlight": [
+    "compressor"
+   ],
+   "flows": [
+    "hot_side"
+   ],
+   "moves": [
+    {
+     "part": "ghost",
+     "pos": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The indoor coil releases heat",
+   "text": "The hot gas flows through the indoor coil and condenses to a liquid. The heat it gives up warms the room.",
+   "highlight": [
+    "condenser",
+    "room",
+    "hotpipe1",
+    "hotpipe2",
+    "hotpipe3"
+   ],
+   "flows": [
+    "hot_side"
+   ]
+  },
+  {
+   "title": "The valve drops the pressure",
+   "text": "The liquid squeezes through the expansion valve. Its pressure falls, so it turns very cold and can absorb heat from outside again.",
+   "highlight": [
+    "valve"
+   ],
+   "flows": [
+    "hot_side",
+    "cold_side"
+   ]
+  },
+  {
+   "title": "One loop, heat moved",
+   "text": "The same refrigerant circles forever. A heat pump moves heat instead of making it: typically 3 to 4 units of heat for 1 unit of electricity.",
+   "flows": [
+    "hot_side",
+    "cold_side"
+   ]
+  }
+ ]
+}

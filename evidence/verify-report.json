@@ -1,0 +1,337 @@
+{
+  "when": "2026-12-06T00:30:45.332Z",
+  "passed": 66,
+  "failed": 0,
+  "results": [
+    {
+      "name": "landing: six gallery thumbnails rendered from the real scenes",
+      "ok": true,
+      "detail": "6/6"
+    },
+    {
+      "name": "landing: hero 3D canvas is not blank",
+      "ok": true,
+      "detail": "249 distinct colours"
+    },
+    {
+      "name": "landing: hero cycles through the steps",
+      "ok": true,
+      "detail": "Numbers go in -> The signal moves forward"
+    },
+    {
+      "name": "landing: thumbnails are images",
+      "ok": true,
+      "detail": "url(\"data:image/png;base64,iVBORw0KGgoAA"
+    },
+    {
+      "name": "gallery card opens its scene at step 1",
+      "ok": true,
+      "detail": "pin-tumbler-lock step 0 /s/pin-tumbler-lock/1"
+    },
+    {
+      "name": "scene heat-pump step 1/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Heat hides in cold air\", 410 colours, highlighted=2, flows=cold_side"
+    },
+    {
+      "name": "scene heat-pump step 2/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The compressor adds pressure\", 354 colours, highlighted=1, flows=hot_side"
+    },
+    {
+      "name": "scene heat-pump step 3/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The indoor coil releases heat\", 506 colours, highlighted=5, flows=hot_side"
+    },
+    {
+      "name": "scene heat-pump step 4/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The valve drops the pressure\", 409 colours, highlighted=1, flows=hot_side+cold_side"
+    },
+    {
+      "name": "scene heat-pump step 5/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"One loop, heat moved\", 892 colours, highlighted=0, flows=hot_side+cold_side"
+    },
+    {
+      "name": "scene four-stroke-engine step 1/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Intake\", 284 colours, highlighted=3, flows=fresh"
+    },
+    {
+      "name": "scene four-stroke-engine step 2/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Compression\", 163 colours, highlighted=1, flows=-"
+    },
+    {
+      "name": "scene four-stroke-engine step 3/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Power\", 166 colours, highlighted=2, flows=-"
+    },
+    {
+      "name": "scene four-stroke-engine step 4/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Exhaust\", 193 colours, highlighted=3, flows=burnt"
+    },
+    {
+      "name": "scene four-stroke-engine step 5/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Two turns, one power stroke\", 169 colours, highlighted=1, flows=-"
+    },
+    {
+      "name": "scene pin-tumbler-lock step 1/4 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Locked: pins block the plug\", 349 colours, highlighted=6, flows=-"
+    },
+    {
+      "name": "scene pin-tumbler-lock step 2/4 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The key slides in\", 253 colours, highlighted=7, flows=-"
+    },
+    {
+      "name": "scene pin-tumbler-lock step 3/4 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The cuts lift each pin stack\", 353 colours, highlighted=10, flows=-"
+    },
+    {
+      "name": "scene pin-tumbler-lock step 4/4 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Every split lands on the shear line\", 419 colours, highlighted=11, flows=-"
+    },
+    {
+      "name": "scene hydro-dam step 1/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Water waits up high\", 261 colours, highlighted=2, flows=-"
+    },
+    {
+      "name": "scene hydro-dam step 2/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Gravity speeds it up\", 401 colours, highlighted=2, flows=water"
+    },
+    {
+      "name": "scene hydro-dam step 3/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The turbine spins\", 350 colours, highlighted=2, flows=water"
+    },
+    {
+      "name": "scene hydro-dam step 4/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The generator makes electricity\", 319 colours, highlighted=2, flows=power"
+    },
+    {
+      "name": "scene hydro-dam step 5/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Power goes to the grid\", 392 colours, highlighted=2, flows=power+water"
+    },
+    {
+      "name": "scene greenhouse-effect step 1/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Sunlight arrives\", 260 colours, highlighted=2, flows=sunlight"
+    },
+    {
+      "name": "scene greenhouse-effect step 2/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The surface glows in infrared\", 337 colours, highlighted=1, flows=ir_up+sunlight"
+    },
+    {
+      "name": "scene greenhouse-effect step 3/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Gases catch the heat\", 299 colours, highlighted=6, flows=ir_up+ir_back"
+    },
+    {
+      "name": "scene greenhouse-effect step 4/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Some heat still escapes\", 234 colours, highlighted=1, flows=ir_out+ir_back"
+    },
+    {
+      "name": "scene greenhouse-effect step 5/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"More gas, more warming\", 286 colours, highlighted=6, flows=ir_back+ir_out"
+    },
+    {
+      "name": "scene neural-network step 1/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Numbers go in\", 254 colours, highlighted=3, flows=-"
+    },
+    {
+      "name": "scene neural-network step 2/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The signal moves forward\", 430 colours, highlighted=6, flows=forward_a+forward_b+forward_c"
+    },
+    {
+      "name": "scene neural-network step 3/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The answer is compared\", 284 colours, highlighted=4, flows=-"
+    },
+    {
+      "name": "scene neural-network step 4/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"The error moves backward\", 432 colours, highlighted=7, flows=backward+backward_b"
+    },
+    {
+      "name": "scene neural-network step 5/5 renders (URL -> scene+step, canvas has content)",
+      "ok": true,
+      "detail": "title=\"Repeat until it learns\", 327 colours, highlighted=2, flows=forward_a+forward_b"
+    },
+    {
+      "name": "step highlights the named part and dims the others",
+      "ok": true,
+      "detail": "compressor=1, valve=0.14"
+    },
+    {
+      "name": "keyboard right x2 -> step 3, URL follows, key pin lifted",
+      "ok": true,
+      "detail": "y 0.33 -> 0.45"
+    },
+    {
+      "name": "going back resets the moves",
+      "ok": true,
+      "detail": "y 0.33 -> 0.33"
+    },
+    {
+      "name": "Next button advances and updates the hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "step dot jumps to its step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "last step disables Next",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "step beyond the end clamps to the last step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown scene shows a clear not-found page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mouse drag orbits the camera",
+      "ok": true,
+      "detail": "1.026,1.153,1.466 -> -0.602,0.866,1.781"
+    },
+    {
+      "name": "reset view returns the camera",
+      "ok": true,
+      "detail": "1.026,1.153,1.466"
+    },
+    {
+      "name": "mouse wheel zooms",
+      "ok": true,
+      "detail": "2.13 -> 1.63"
+    },
+    {
+      "name": "clicking a part in the 3D view opens its card",
+      "ok": true,
+      "detail": "selected=spark card=Spark plug"
+    },
+    {
+      "name": "Escape closes the part card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "part list chip selects a part and opens its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Copy link puts the step URL on the clipboard",
+      "ok": true,
+      "detail": "http://127.0.0.1:55211/#/s/four-stroke-engine/3"
+    },
+    {
+      "name": "scene switcher loads another scene at step 1",
+      "ok": true,
+      "detail": "greenhouse-effect"
+    },
+    {
+      "name": "browser back returns to the previous scene",
+      "ok": true,
+      "detail": "four-stroke-engine"
+    },
+    {
+      "name": "Ask (mocked API): invalid scene -> one repair round -> rendered",
+      "ok": true,
+      "detail": "calls=2, scene=mock-fridge"
+    },
+    {
+      "name": "Ask: repair request carries the validator's exact issue",
+      "ok": true,
+      "detail": "The JSON broke these rules. Fix every one and reply with only the corrected JSON object:\n- $.id: id must match ^[a-z][a-"
+    },
+    {
+      "name": "Ask: request goes to api.anthropic.com with the key header and browser-access header",
+      "ok": true,
+      "detail": "model=claude-sonnet-5-5"
+    },
+    {
+      "name": "Ask: the key is not in storage, cookies, URL or page",
+      "ok": true,
+      "detail": "{\"local\":false,\"session\":false,\"cookie\":false,\"url\":false,\"text\":false,\"html\":false}"
+    },
+    {
+      "name": "generated scene shows Download JSON",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "downloaded file is the scene JSON",
+      "ok": true,
+      "detail": "mock-fridge.json"
+    },
+    {
+      "name": "generated scene does not survive a reload (memory only), page says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ask: two invalid answers -> error shown, nothing rendered",
+      "ok": true,
+      "detail": "The model could not produce a valid scene for this topic. Try rephrasing it."
+    },
+    {
+      "name": "Ask: real api.anthropic.com is reachable from the browser (CORS ok; a bogus key is rejected)",
+      "ok": true,
+      "detail": "The API key was rejected."
+    },
+    {
+      "name": "no console errors or warnings on desktop (expected 401 of the bogus-key check excluded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: landing has no horizontal scroll",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "phone: explorer has no horizontal scroll",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "phone: one-finger touch drag orbits the camera",
+      "ok": true,
+      "detail": "1.668,1.605,2.382 -> -2.787,1.605,0.83"
+    },
+    {
+      "name": "phone: tap on a part selects it and shows the card",
+      "ok": true,
+      "detail": "selected=generator"
+    },
+    {
+      "name": "no console errors or warnings on phone",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+ "schema": "conceptlab/1",
+ "id": "greenhouse-effect",
+ "title": "How the greenhouse effect keeps Earth warm",
+ "summary": "Sunlight warms the surface; greenhouse gases slow how fast that heat escapes to space.",
+ "parts": [
+  {
+   "id": "sun",
+   "name": "Sun",
+   "shape": "sphere",
+   "pos": [
+    -0.45,
+    0.9,
+    0.0
+   ],
+   "size": [
+    0.18,
+    0.18,
+    0.18
+   ],
+   "color": "#fde047",
+   "anim": {
+    "type": "pulse",
+    "axis": "y",
+    "speed": 0.3
+   },
+   "info": "Sends out light: about half its energy is visible, most of the rest is near-infrared. Not to scale: the real Sun is far bigger and farther away."
+  },
+  {
+   "id": "surface",
+   "name": "Earth's surface",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.03,
+    0.0
+   ],
+   "size": [
+    1.1,
+    0.06,
+    0.5
+   ],
+   "color": "#2f855a",
+   "info": "Land and ocean. They absorb sunlight, warm up, and then give heat back out as infrared radiation."
+  },
+  {
+   "id": "atmosphere",
+   "name": "Atmosphere with greenhouse gases",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.52,
+    0.0
+   ],
+   "size": [
+    1.1,
+    0.3,
+    0.5
+   ],
+   "color": "#60a5fa",
+   "opacity": 0.25,
+   "info": "A thin layer of air. Most of it lets sunlight through, but gases such as water vapour, carbon dioxide and methane absorb infrared heat."
+  },
+  {
+   "id": "gas1",
+   "name": "Greenhouse gas molecule",
+   "shape": "sphere",
+   "pos": [
+    -0.35,
+    0.45,
+    0.0
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": "#e5e7eb",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.4
+   },
+   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+  },
+  {
+   "id": "gas2",
+   "name": "Greenhouse gas molecule",
+   "shape": "sphere",
+   "pos": [
+    -0.1,
+    0.55,
+    0.1
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": "#e5e7eb",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.4
+   },
+   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+  },
+  {
+   "id": "gas3",
+   "name": "Greenhouse gas molecule",
+   "shape": "sphere",
+   "pos": [
+    0.1,
+    0.42,
+    -0.1
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": "#e5e7eb",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.4
+   },
+   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+  },
+  {
+   "id": "gas4",
+   "name": "Greenhouse gas molecule",
+   "shape": "sphere",
+   "pos": [
+    0.3,
+    0.55,
+    0.05
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": "#e5e7eb",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.4
+   },
+   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+  },
+  {
+   "id": "gas5",
+   "name": "Greenhouse gas molecule",
+   "shape": "sphere",
+   "pos": [
+    0.45,
+    0.45,
+    -0.05
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": "#e5e7eb",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.4
+   },
+   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+  },
+  {
+   "id": "gas6",
+   "name": "Greenhouse gas molecule",
+   "shape": "sphere",
+   "pos": [
+    0.0,
+    0.62,
+    -0.12
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": "#e5e7eb",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.4
+   },
+   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+  }
+ ],
+ "flows": [
+  {
+   "id": "sunlight",
+   "label": "Sunlight in",
+   "color": "#fde047",
+   "points": [
+    [
+     -0.4,
+     0.85,
+     0.0
+    ],
+    [
+     -0.2,
+     0.5,
+     0.0
+    ],
+    [
+     -0.05,
+     0.07,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 6
+  },
+  {
+   "id": "ir_up",
+   "label": "Infrared from the surface",
+   "color": "#fb923c",
+   "points": [
+    [
+     0.12,
+     0.07,
+     0.0
+    ],
+    [
+     0.12,
+     0.4,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  },
+  {
+   "id": "ir_back",
+   "label": "Infrared sent back down",
+   "color": "#ef4444",
+   "points": [
+    [
+     0.0,
+     0.55,
+     0.0
+    ],
+    [
+     0.15,
+     0.3,
+     0.0
+    ],
+    [
+     0.2,
+     0.07,
+     0.0
+    ]
+   ],
+   "speed": 0.25,
+   "dots": 4
+  },
+  {
+   "id": "ir_out",
+   "label": "Infrared escaping to space",
+   "color": "#f472b6",
+   "points": [
+    [
+     0.42,
+     0.07,
+     0.0
+    ],
+    [
+     0.42,
+     1.05,
+     0.0
+    ]
+   ],
+   "speed": 0.3,
+   "dots": 4
+  }
+ ],
+ "steps": [
+  {
+   "title": "Sunlight arrives",
+   "text": "Sunlight passes through the atmosphere. About 30% bounces straight back to space from clouds, ice and bright surfaces; most of the rest warms the land and ocean.",
+   "highlight": [
+    "sun",
+    "atmosphere"
+   ],
+   "flows": [
+    "sunlight"
+   ]
+  },
+  {
+   "title": "The surface glows in infrared",
+   "text": "A warm surface sends heat back up as infrared radiation, which our eyes cannot see.",
+   "highlight": [
+    "surface"
+   ],
+   "flows": [
+    "ir_up",
+    "sunlight"
+   ]
+  },
+  {
+   "title": "Gases catch the heat",
+   "text": "Greenhouse gas molecules absorb the infrared and re-emit it in every direction. Part of it goes back down and warms the surface again.",
+   "highlight": [
+    "gas1",
+    "gas2",
+    "gas3",
+    "gas4",
+    "gas5",
+    "gas6"
+   ],
+   "flows": [
+    "ir_up",
+    "ir_back"
+   ]
+  },
+  {
+   "title": "Some heat still escapes",
+   "text": "Part of the infrared passes through gaps and leaves for space. The balance between heat in and heat out sets the temperature.",
+   "highlight": [
+    "atmosphere"
+   ],
+   "flows": [
+    "ir_out",
+    "ir_back"
+   ]
+  },
+  {
+   "title": "More gas, more warming",
+   "text": "Without greenhouse gases Earth's average surface would be roughly -18 °C instead of about +15 °C (a textbook estimate). Adding more CO2 and methane traps more heat.",
+   "highlight": [
+    "gas1",
+    "gas2",
+    "gas3",
+    "gas4",
+    "gas5",
+    "gas6"
+   ],
+   "flows": [
+    "ir_back",
+    "ir_out"
+   ]
+  }
+ ]
+}
