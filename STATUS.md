@@ -56,3 +56,7 @@ After the deploy, check `https://fuze5k.github.io/lab-web/` (landing, one scene 
 1. Orchestrator: run the two commands above, check the live URL, then settle the final name.
 2. After the first month: read the numbers, write keep / change / stop here and in `TRACKER.md`.
 3. Product work, in order of value: a real generation test with the user's key (via `secret run`), more scenes (a few per week from the Ask flow, each reviewed), scene share-by-URL for generated scenes (compress JSON into the hash), a lighter hero for slow phones.
+
+## 2026-12-06 live (orchestrator)
+- Repo https://github.com/Fuze5k/lab-web (public, MIT), Pages workflow ran green, site https://fuze5k.github.io/lab-web/ returns 200, og.png 200, title "Cutaway: see how things work, step by step". Scene URL `#/s/heat-pump/2` renders (seen in the browser pane, narrow layout: step dots, copy link, Ask anything). User ran the repo command after the static malware/backdoor review (clean: no eval/exec, one outbound host api.anthropic.com, npm packages only from registry.npmjs.org, 0 audit findings; the code of the 94 packages not read).
+- Measuring: no analytics on purpose; GitHub repo stars/traffic (Insights > Traffic) are the only numbers. First check 2027-01-06.
