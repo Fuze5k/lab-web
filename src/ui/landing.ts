@@ -78,7 +78,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       { class: "hero-copy" },
       h("span", { class: "eyebrow" }, "Interactive 3D explainers"),
       h("h1", {}, "See how things ", h("em", {}, "actually"), " work."),
-      h("p", { class: "lede" }, "Open a link, turn the model with your finger or mouse, and step through a heat pump, an engine or a lock one idea at a time. No sign-up, no install, no tracking."),
+      h("p", { class: "lede" }, "Open a link, turn the model with your finger or mouse, and step through a heat pump, an engine or a lock one idea at a time. No sign-up, no install, no ads."),
       h(
         "div",
         { class: "cta-row" },
@@ -159,7 +159,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     "footer",
     { class: "site-footer" },
     h("div", {}, h("strong", {}, BRAND), " · open source under the MIT licence · built with three.js"),
-    h("div", { class: "muted" }, "No ads, no analytics, no cookies. Explanations are written for general readers; check anything you rely on for work or study against a textbook."),
+    h("div", { class: "muted" }, "No ads, no cookies. Visits are counted with Cloudflare Web Analytics, which sets no cookies and tracks no individual visitors. Explanations are written for general readers; check anything you rely on for work or study against a textbook."),
     h("div", {}, "Found a mistake or something broken? ", h("a", { href: ISSUES_URL, target: "_blank", rel: "noopener" }, "Tell us on GitHub"), "."),
   );
 

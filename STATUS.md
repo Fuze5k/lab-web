@@ -59,4 +59,4 @@ After the deploy, check `https://fuze5k.github.io/lab-web/` (landing, one scene 
 
 ## 2026-12-06 live (orchestrator)
 - Repo https://github.com/Fuze5k/lab-web (public, MIT), Pages workflow ran green, site https://fuze5k.github.io/lab-web/ returns 200, og.png 200, title "Cutaway: see how things work, step by step". Scene URL `#/s/heat-pump/2` renders (seen in the browser pane, narrow layout: step dots, copy link, Ask anything). User ran the repo command after the static malware/backdoor review (clean: no eval/exec, one outbound host api.anthropic.com, npm packages only from registry.npmjs.org, 0 audit findings; the code of the 94 packages not read).
-- Measuring: no analytics on purpose; GitHub repo stars/traffic (Insights > Traffic) are the only numbers. First check 2027-01-06.
+- Measuring (2026-12-06, user's yes): Cloudflare Web Analytics (cookieless, no individual tracking), account of the personal Gmail, site fuze5k.github.io; numbers: dash.cloudflare.com > Observability > Web analytics. Site copy changed from "no analytics" to a visit-counter line. First check 2027-01-06.

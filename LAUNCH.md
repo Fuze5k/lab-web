@@ -38,7 +38,7 @@ Existing products in the space (from search, 2026-12-06): Explain 3D (iOS/Androi
 - Ask block: Ask for something we did not build. Paste your own Anthropic API key, type a topic, and Claude assembles a new explainer in the same open format. A strict checker rejects anything malformed and sends the exact problems back once so the model can fix them.
 - Footer: open source under MIT, built with three.js; no ads, no analytics, no cookies; "check anything you rely on for work or study against a textbook".
 
-If analytics are added later, the footer line must change in the same release.
+Analytics were added 2026-12-06 (Cloudflare Web Analytics, cookieless); the footer line changed in the same release.
 
 ## 4. How it could earn later (honest, no promises)
 

@@ -1,6 +1,6 @@
 # lab-web (working name: Cutaway)
 
-Interactive 3D explainers in the browser. A static site: no backend, no ads, no tracking, no cookies.
+Interactive 3D explainers in the browser. A static site: no backend, no ads, no cookies, only an anonymous visit counter (Cloudflare Web Analytics).
 Open a link, orbit the model, step through it, tap a part for its card. An optional "Ask anything" box lets a
 visitor paste their own Anthropic API key and generate a new explainer; the key stays in memory and the browser
 calls the API directly.
