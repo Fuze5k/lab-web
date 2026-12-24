@@ -111,7 +111,7 @@
     "axis": "y",
     "speed": 0.6
    },
-   "info": "A wheel with angled blades. The pushing water spins it, turning the water's energy into rotation."
+   "info": "A wheel with angled blades. The pushing water spins it, turning the water's energy into rotation. Large modern water turbines pass on more than 90% of that energy."
   },
   {
    "id": "shaft",
@@ -155,7 +155,7 @@
     "axis": "y",
     "speed": 0.6
    },
-   "info": "Magnets on a drum, turned by the shaft. As they sweep past the coils they push electric current through the wire. Big hydropower plants turn about 90% of the water's energy into electricity."
+   "info": "Magnets on a drum, turned by the shaft. As they sweep past the coils they push electric current through the wire."
   },
   {
    "id": "coils",

@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
-import { Box3, type BufferGeometry } from "three";
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../src/core/scene";
-import { dotAt, engine, ORIGINS, POSITIONS } from "../src/models/engine";
-import { advance, CAM_Y, camRadius, ENGINE as E, FULLY_OPEN, PACE, pose, SPARK_AT, strokeOf, valveOpening } from "../src/models/engine-math";
+import { Box3, type BufferGeometry, Group, Mesh, MeshStandardMaterial } from "three";
+import { dotAt, engine } from "../src/models/engine";
+import { advance, CAM_Y, camLift, camOutline, ENGINE as E, FULLY_OPEN, PACE, pose, SHOWN, SPARK_AT, strokeOf, strokeShownAt, valveOpening } from "../src/models/engine-math";
+import { engineShapes, ORIGINS, POSITIONS } from "../src/models/engine-shapes";
 
 const scene: Scene = JSON.parse(readFileSync(new URL("../src/scenes/four-stroke-engine.json", import.meta.url), "utf8"));
 const cycle = Array.from({ length: 1440 }, (_, i) => i / 2);
@@ -44,15 +45,36 @@ describe("engine: valves and spark follow the crank", () => {
     expect(valveOpening("intake", 90)).toBeCloseTo(1, 9);
     expect(valveOpening("exhaust", 630)).toBeCloseTo(1, 9);
   });
-  it("the cam's surface touches the valve stem at every angle, at half the crank's speed", () => {
+  it("the cam touches the domed tip of the valve at every angle, and neither cuts into it nor lets go of it", () => {
+    for (const [open, which] of [[FULLY_OPEN.intake, "intakeLift"], [FULLY_OPEN.exhaust, "exhaustLift"]] as const) {
+      // As drawn: nose towards the stem when the valve is fully open, then turned with the camshaft.
+      const cam = camOutline(-90 + open / 2, 1);
+      for (let deg = 0; deg < 720; deg += 5) {
+        const p = pose(deg);
+        const [cos, sin] = [Math.cos(p.camTurn), Math.sin(p.camTurn)];
+        const dome = E.stemTop - p[which] - E.tipR;
+        const plate = E.stemTop - p[which] - E.retainer.down;
+        let gap = Infinity;
+        cam.forEach(([x, y], i) => {
+          const [x2, y2] = cam[(i + 1) % cam.length];
+          const [ax, ay] = [x * cos - y * sin, CAM_Y + x * sin + y * cos];
+          const [bx, by] = [x2 * cos - y2 * sin, CAM_Y + x2 * sin + y2 * cos];
+          // Distance from the dome's centre to this stretch of the outline.
+          const t = Math.min(1, Math.max(0, (-ax * (bx - ax) + (dome - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+          gap = Math.min(gap, Math.hypot(ax + t * (bx - ax), ay + t * (by - ay) - dome) - E.tipR);
+          // The plate the spring pushes on stays clear of the cam over its whole width.
+          if (Math.abs(ax) < E.retainer.r) expect(ay - plate, `plate at ${deg}`).toBeGreaterThan(0.001);
+        });
+        expect(Math.abs(gap), `${which} at ${deg}`).toBeLessThan(2e-4);
+      }
+    }
+  });
+  it("the cam lifts the valve by what the drawing says", () => {
     for (const deg of cycle) {
       const p = pose(deg);
       const turned = (p.camTurn * 180) / Math.PI;
-      for (const [open, lift] of [[FULLY_OPEN.intake, p.intakeLift], [FULLY_OPEN.exhaust, p.exhaustLift]] as const) {
-        const nose = -90 + open / 2;
-        const surface = CAM_Y - camRadius(-90 - turned - nose);
-        expect(surface).toBeCloseTo(E.stemTop - lift, 9);
-      }
+      expect(camLift(-turned - FULLY_OPEN.intake / 2)).toBeCloseTo(p.intakeLift, 9);
+      expect(camLift(-turned - FULLY_OPEN.exhaust / 2)).toBeCloseTo(p.exhaustLift, 9);
     }
   });
   it("an open valve never reaches the piston", () => {
@@ -101,44 +123,115 @@ describe("engine: the gas stays above the piston", () => {
 });
 
 describe("engine: playing a step", () => {
-  it("only ever turns forward, shows the step's stroke slowly, pauses at its end, and comes round again", () => {
+  const dt = 1 / 60;
+  it("a step shows its own stroke, slowly and forward, holds the end, and starts over; no other stroke is ever run through", () => {
     for (const focus of [0, 1, 2, 3] as const) {
-      let s = { deg: 0, paused: 0 };
-      let slow = 0;
-      let paused = 0;
-      let turned = 0;
-      const dt = 1 / 60;
+      const [from, to] = SHOWN[focus];
+      let s: { deg: number; paused: number; ended?: boolean } = { deg: from, paused: 0 };
+      let held = 0;
+      let rounds = 0;
       for (let i = 0; i < 60 * 20; i++) {
         const next = advance(s.deg, dt, focus, s.paused);
-        const step = (next.deg - s.deg + 720) % 720;
-        expect(step).toBeLessThan(20);
-        turned += step;
-        if (next.paused > 0) paused += dt;
-        else if (step < 2) slow += dt;
+        expect(next.deg).toBeGreaterThanOrEqual(from);
+        expect(next.deg).toBeLessThan(to);
+        if (next.ended) {
+          rounds++;
+          expect(next.deg).toBe(from);
+        } else expect(next.deg - s.deg).toBeGreaterThanOrEqual(0);
+        expect(next.deg - s.deg).toBeLessThan(2);
+        if (next.paused > 0) held += dt;
         s = next;
       }
-      expect(turned).toBeGreaterThan(720 * 2.5);
-      expect(paused).toBeGreaterThan(2);
-      expect(slow).toBeGreaterThan(6);
+      expect(rounds).toBeGreaterThanOrEqual(4);
+      expect(held / rounds).toBeGreaterThan(PACE.pause - 0.1);
     }
   });
-  it("survives a long frame and an even run", () => {
-    expect(advance(170, 30, 0, 0).deg).toBeLessThan(720);
-    expect(advance(0, PACE.steady, null, 0).deg).toBeCloseTo(180, 6);
+  it("coming from the stroke before, the crank runs on forward to where the stroke begins", () => {
+    let s = { deg: 60, paused: 0 };
+    for (let i = 0; i < 30; i++) {
+      const next = advance(s.deg, dt, 1, s.paused);
+      expect(next.deg).toBeGreaterThan(s.deg);
+      s = next;
+    }
+    expect(strokeShownAt(s.deg)).toBe(1);
+  });
+  it("only the last step runs the whole cycle, evenly, and says when it is through", () => {
+    expect(advance(0, PACE.steady, null, 0)).toEqual({ deg: 180, paused: 0, ended: false });
+    expect(advance(715, 0.1, null, 0).ended).toBe(true);
+    const long = advance(170, 30, 0, 0).deg;
+    expect(long).toBeLessThan(180);
+  });
+});
+
+describe("engine: the bar, the text and the machine say the same", () => {
+  const machine = () => engine.rig!(new Map(scene.parts.map((p) => [p.id, new Mesh(engineShapes[p.id](), new MeshStandardMaterial())])), new Group());
+  it("every place on the bar belongs to the step about its stroke; the last step fits them all", () => {
+    const t = machine().timeline!;
+    for (let deg = 1; deg < 720; deg += 7) {
+      for (const step of [0, 1, 2, 3]) {
+        const fits = t.stepAt(deg / 720, step);
+        expect(deg >= SHOWN[fits][0] && deg < SHOWN[fits][1], `${deg}`).toBe(true);
+      }
+      expect(t.stepAt(deg / 720, 4)).toBe(4);
+    }
+  });
+  it("turning it by hand to another stroke changes the step but leaves the crank and the pause alone", () => {
+    const rig = machine();
+    rig.setStep(0, "jump");
+    rig.timeline!.setPlaying(false);
+    rig.timeline!.seek(450 / 720);
+    rig.setStep(2, "hand");
+    rig.update(1);
+    expect(rig.timeline!.position() * 720).toBeCloseTo(450, 6);
+    expect(rig.timeline!.playing()).toBe(false);
+  });
+  it("announces a jump, so that the old picture can fade, instead of racing through the other strokes", () => {
+    const rig = machine();
+    let cuts = 0;
+    rig.onCut = () => cuts++;
+    rig.setStep(3, "jump");
+    let before = rig.timeline!.position() * 720;
+    for (let i = 0; i < 60 * 6; i++) {
+      const seen = cuts;
+      rig.update(1 / 60);
+      const now = rig.timeline!.position() * 720;
+      if (cuts === seen) expect(Math.abs(now - before)).toBeLessThan(2);
+      before = now;
+    }
+    expect(cuts).toBe(1);
+    rig.setStep(0, "glide");
+    expect(rig.timeline!.position() * 720).toBeGreaterThan(530);
+    rig.setStep(3, "glide");
+    expect(cuts).toBe(1);
+    rig.setStep(1, "glide");
+    expect(cuts).toBe(2);
+  });
+  it("the page can turn when a step has been shown once", () => {
+    const rig = machine();
+    rig.setStep(0, "jump");
+    let turned = 0;
+    rig.timeline!.onEnd = () => {
+      turned++;
+      rig.setStep(1, "glide");
+      return true;
+    };
+    for (let i = 0; i < 60 * (PACE.slow + PACE.pause + 0.2) && !turned; i++) rig.update(1 / 60);
+    expect(turned).toBe(1);
+    expect(rig.timeline!.position() * 720).toBeGreaterThan(178);
   });
 });
 
 describe("engine: the scene file and the drawing agree", () => {
   const part = (id: string) => scene.parts.find((p) => p.id === id)!;
   it("every part has a drawn shape, and its origin is where the file says", () => {
-    expect(Object.keys(engine.shapes!).sort()).toEqual(scene.parts.map((p) => p.id).sort());
+    expect(Object.keys(engineShapes).sort()).toEqual(scene.parts.map((p) => p.id).sort());
     for (const p of scene.parts) p.pos.forEach((v, i) => expect(v).toBeCloseTo(POSITIONS[p.id][i], 4));
     expect(part("piston").pos[1]).toBeCloseTo(ORIGINS.piston[1], 6);
   });
   it("each origin lies inside its drawn shape, and nothing is drawn outside the model space", () => {
     // The gas is one unit tall: the rig stretches it from the piston to the roof.
     for (const p of scene.parts.filter((q) => q.id !== "gas")) {
-      const g: BufferGeometry = engine.shapes![p.id]();
+      const g: BufferGeometry = engineShapes[p.id]();
       const box = new Box3().setFromBufferAttribute(g.getAttribute("position") as never).expandByScalar(0.001);
       expect(box.containsPoint({ x: 0, y: 0, z: 0 } as never), p.id).toBe(true);
       expect(box.max.y + p.pos[1], p.id).toBeLessThan(1.101);

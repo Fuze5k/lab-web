@@ -87,7 +87,7 @@
     0.09
    ],
    "color": "#0ea5e9",
-   "info": "A plug on a stem. Its cam pushes it down to open the intake port; its spring pulls it back up to seal it."
+   "info": "A plug on a stem. Its cam pushes it down to open the intake port; its spring pushes it back up to seal it."
   },
   {
    "id": "valve_ex",
@@ -121,7 +121,7 @@
     0.035
    ],
    "color": "#94a3b8",
-   "info": "Pulls the valve shut again as soon as the cam's bump has passed."
+   "info": "Pushes the valve shut again as soon as the cam's bump has passed."
   },
   {
    "id": "spring_ex",
@@ -138,7 +138,7 @@
     0.035
    ],
    "color": "#94a3b8",
-   "info": "Pulls the valve shut again as soon as the cam's bump has passed."
+   "info": "Pushes the valve shut again as soon as the cam's bump has passed."
   },
   {
    "id": "cam_in",
@@ -146,12 +146,12 @@
    "shape": "cylinder",
    "pos": [
     -0.07,
-    1.009,
+    1.021,
     0
    ],
    "size": [
     0.06,
-    0.17,
+    0.155,
     0.06
    ],
    "color": "#0b6fa4",
@@ -168,12 +168,12 @@
    "shape": "cylinder",
    "pos": [
     0.07,
-    1.009,
+    1.021,
     0
    ],
    "size": [
     0.06,
-    0.17,
+    0.155,
     0.06
    ],
    "color": "#b4232a",
@@ -290,7 +290,7 @@
     0.0,
     0.0
    ],
-   "info": "Turns the piston's up and down motion into rotation. The heavy side balances the piston and rod. In a real engine there is a second arm in front; it is left out here so you can see the pin."
+   "info": "Turns the piston's up and down motion into rotation. The heavy side helps balance the piston and rod. In a real engine there is a second arm in front; it is left out here so you can see the pin."
   }
  ],
  "steps": [
@@ -439,7 +439,7 @@
   },
   {
    "title": "Two turns, one power stroke",
-   "text": "Four strokes take two full turns of the crankshaft, and only one of them delivers power; a heavy flywheel (not drawn) carries the crank through the other three. Engines with more cylinders take turns, so they run smoothly.",
+   "text": "Four strokes take two full turns of the crankshaft, and only one of them delivers power; a heavy flywheel (not drawn) carries the crank through the other three. In engines with more cylinders the cylinders take turns, so the engine runs smoothly.",
    "highlight": [
     "crank",
     "rod",

@@ -619,7 +619,7 @@
   },
   {
    "id": "rail",
-   "name": "Loss meter",
+   "name": "Error meter (loss)",
    "shape": "box",
    "pos": [
     0.55,
@@ -632,11 +632,11 @@
     0.02
    ],
    "color": "#64748b",
-   "info": "A scale for the loss: how wrong the answer is. High on the rail means very wrong, low means almost right."
+   "info": "A scale for the error, also called the loss: how wrong the answer is. High on the rail means very wrong, low means almost right."
   },
   {
    "id": "loss",
-   "name": "Loss marker",
+   "name": "Error marker",
    "shape": "sphere",
    "pos": [
     0.55,
@@ -649,7 +649,7 @@
     0.07
    ],
    "color": "#ef4444",
-   "info": "Shows the current loss. Training pushes this marker down."
+   "info": "Shows how large the error is now. Training pushes this marker down."
   }
  ],
  "flows": [
@@ -803,7 +803,7 @@
   },
   {
    "title": "The answer is compared",
-   "text": "The output is compared with the correct answer. The gap is the loss. At the start the weights are random, so the loss is high.",
+   "text": "The output is compared with the correct answer. The gap is the error, also called the loss. At the start the weights are random, so the error is high.",
    "highlight": [
     "out1",
     "out2",
@@ -830,8 +830,10 @@
   },
   {
    "title": "Repeat until it learns",
-   "text": "After thousands of examples the loss drops. The same network, with better weights, can give good answers on data it has never seen, if it learned patterns instead of memorising examples.",
+   "text": "After thousands of examples the error drops. The same network, with better weights, can give good answers on data it has never seen, if it learned patterns instead of memorising examples.",
    "highlight": [
+    "out1",
+    "out2",
     "rail",
     "loss"
    ],

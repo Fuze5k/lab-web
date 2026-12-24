@@ -1,9 +1,11 @@
-// Small helpers for drawing real shapes: everything is built in scene coordinates and then moved to its part's origin.
+// Small helpers for drawing real shapes (used when the site is built, see pack.ts): everything is built in scene coordinates and then moved to its part's origin.
 import { BufferAttribute, type BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Path, type Shape, TubeGeometry, Vector2, Vector3 } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
+import type { P3 } from "./types";
+
 export type P2 = [number, number];
-export type P3 = [number, number, number];
+export type { P3 };
 
 /** Give every vertex a colour; `pick` can choose it from the vertex position and the direction its face looks in. */
 export function paint(g: BufferGeometry, color: string | ((p: Vector3, n: Vector3) => string)): BufferGeometry {

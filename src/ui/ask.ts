@@ -43,7 +43,7 @@ export function openAsk(onScene: (scene: Scene) => void) {
     chips,
     h("label", { for: "ask-key" }, "Your Anthropic API key"),
     key,
-    h("p", { class: "ask-note" }, "The key stays in this tab’s memory and is sent only to api.anthropic.com, straight from your browser. There is no server here. Close the tab and it is gone. Anthropic bills your account: about 15 cents per scene on Sonnet is our estimate, not a quote."),
+    h("p", { class: "ask-note" }, "The key stays in this tab’s memory and is sent only to api.anthropic.com, straight from your browser. There is no server here. Close the tab and it is gone. Anthropic bills your account. Our estimate, not measured: a few cents per explainer on Sonnet, at most about 20 cents if the first answer has to be repaired."),
     h("label", { for: "ask-model" }, "Model"),
     model,
     status,

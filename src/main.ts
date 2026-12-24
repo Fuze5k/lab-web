@@ -4,9 +4,9 @@ import { byId, catalog } from "./catalog";
 import type { Scene } from "./core/scene";
 import { h } from "./dom";
 import { openAsk } from "./ui/ask";
-import { load3d } from "./viewer/lazy";
+import { askForShapes, load3d } from "./viewer/lazy";
 import { type Explorer, mountExplorer } from "./ui/explorer";
-import { type Landing, mountLanding } from "./ui/landing";
+import { HERO_ID, type Landing, mountLanding } from "./ui/landing";
 
 type Route =
   | { kind: "home"; section?: string }
@@ -25,8 +25,12 @@ export function parseRoute(hash: string): Route {
   return { kind: "home" };
 }
 
-// Fetch the 3D part alongside the first drawing of the page, not after it.
+// Fetch the 3D part and the shapes of the first model alongside the first drawing of the page, not after it.
 void load3d().catch(() => {});
+{
+  const route = parseRoute(location.hash);
+  if (route.kind !== "custom") askForShapes(route.kind === "scene" ? route.id : HERO_ID);
+}
 
 const app = document.getElementById("app")!;
 let landing: Landing | null = null;

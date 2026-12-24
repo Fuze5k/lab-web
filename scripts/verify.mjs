@@ -1,5 +1,7 @@
 // End-to-end check in a real (headless) Chrome against the built site in dist/.
-// Usage: npm run build && npm run verify      Writes screenshots to evidence/v2/verify/ (not in git) and evidence/verify-report.json.
+// Usage: npm run build && npm run verify [-- --part pages|framing|machines|ask|phone]
+// Without --part everything runs (about ten minutes). Writes screenshots to evidence/v2/verify/ (not in git) and
+// evidence/verify-report.json; a run of one part replaces only that part of the report.
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
@@ -21,12 +23,18 @@ const server = createServer((req, res) => {
   res.end(readFileSync(file));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+const root0 = `http://127.0.0.1:${server.address().port}/`;
+// Full quality: the checks must not depend on how busy this machine is.
+const base = `${root0}?quality=full`;
+const PARTS = ["pages", "framing", "machines", "ask", "phone"];
+const asked = process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1].split(",") : PARTS;
+if (asked.some((p) => !PARTS.includes(p))) throw new Error(`parts: ${PARTS.join(", ")}`);
+let part = "pages";
 
 const results = [];
 const problems = [];
 function check(name, ok, detail = "") {
-  results.push({ name, ok: !!ok, detail });
+  results.push({ part, name, ok: !!ok, detail });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  -> " + detail : ""}`);
   if (!ok) problems.push(name);
 }
@@ -77,6 +85,20 @@ async function drawGallery(page) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 const settle = (page, ms = 1500) => page.waitForTimeout(ms);
+/** Open a scene from scratch and wait for its first picture. */
+async function openScene(page, id, step, ms = 700) {
+  await page.goto("about:blank");
+  await page.goto(`${base}#/s/${id}/${step}`);
+  await page.waitForFunction(() => window.__lab && document.querySelector(".stage-wait")?.hidden, null, { timeout: 30000 });
+  await settle(page, ms);
+}
+const least = ({ free, insets }) => Math.min(free.left, free.right, free.top - insets.top, free.bottom - insets.bottom);
+async function drag(page, dx, dy, x = 200, y = 300) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 6 });
+  await page.mouse.up();
+}
 
 try {
   // ---------- desktop ----------
@@ -86,6 +108,8 @@ try {
   const errors = [];
   watch(page, errors);
 
+  let d;
+  if (asked.includes("pages")) {
   await page.goto(base);
   await drawGallery(page);
   await settle(page, 800);
@@ -97,7 +121,7 @@ try {
   await page.screenshot({ path: join(evidence, "landing-desktop.png") });
   await page.screenshot({ path: join(evidence, "landing-desktop-full.png"), fullPage: true });
   const heroCaption1 = await page.locator(".hero-caption .cap-title").textContent();
-  await page.waitForTimeout(4600);
+  await page.waitForTimeout(5600);
   const heroCaption2 = await page.locator(".hero-caption .cap-title").textContent();
   check("landing: hero cycles through the steps", heroCaption1 !== heroCaption2, `${heroCaption1} -> ${heroCaption2}`);
   const thumbUrl = await page.locator(".thumb[data-ready]").first().evaluate((el) => getComputedStyle(el).backgroundImage.slice(0, 40));
@@ -114,16 +138,13 @@ try {
   // gallery link opens the right scene and step 1
   await page.locator(".gcard").nth(2).click();
   await settle(page);
-  let d = await dbg(page);
+  d = await dbg(page);
   check("gallery card opens its scene at step 1", d.scene === "pin-tumbler-lock" && d.step === 0 && page.url().endsWith("#/s/pin-tumbler-lock/1"), `${d.scene} step ${d.step} ${page.url().split("#")[1]}`);
 
   // ---------- every scene, every step ----------
   for (const [id, n] of Object.entries(SCENES)) {
     for (let s = 1; s <= n; s++) {
-      await page.goto(`${base}#/s/${id}/${s}`);
-      await page.reload();
-      await page.waitForSelector(".viewer-canvas");
-      await settle(page, 1700);
+      await openScene(page, id, s, 900);
       d = await dbg(page);
       const shot = await page.locator(".stage").screenshot({ path: join(evidence, `${id}-step${s}.png`) });
       const richStage = await pixelRichness(page, shot);
@@ -135,51 +156,71 @@ try {
   }
 
   // ---------- dimming and highlight on a known step ----------
-  await page.goto(`${base}#/s/heat-pump/2`);
-  await page.reload();
-  await settle(page, 1800);
+  await openScene(page, "heat-pump", 2, 1200);
   d = await dbg(page);
-  check("step highlights the named part and dims the others", d.highlighted.join() === "compressor" && !d.faded.includes("compressor") && ["valve", "fan", "house", "coldpipe"].every((p) => d.faded.includes(p)), `faded: ${d.faded.join(", ")}`);
+  check("step highlights the named parts and dims the others", d.highlighted.sort().join() === "compressor,hotpipe" && !d.faded.includes("compressor") && !d.faded.includes("hotpipe") && ["valve", "fan", "house", "coldpipe"].every((p) => d.faded.includes(p)), `faded: ${d.faded.join(", ")}`);
 
-  // ---------- framing: every scene, whole and clear of the buttons, at every window size ----------
+  for (const [id, first, extra] of [["greenhouse-effect", 3, "gas7"], ["neural-network", 1, "loss"]]) {
+    await openScene(page, id, first);
+    const early = (await dbg(page)).hidden;
+    await openScene(page, id, 5);
+    const late = (await dbg(page)).hidden;
+    check(`${id}: a part that comes later is not there before its step`, early.includes(extra) && late.length === 0, `step ${first}: ${early.join(", ")} hidden; step 5: ${late.length} hidden`);
+  }
+  }
+
+  // ---------- framing: every step, whole and clear of the buttons, at every window size ----------
+  if (asked.includes("framing")) {
+  part = "framing";
   const SIZES = [[1440, 900], [1920, 1080], [2560, 1080], [1366, 768], [1024, 768], [768, 1024], [844, 390], [430, 932], [390, 844], [360, 640], [320, 568]];
   for (const [id, n] of Object.entries(SCENES)) {
     let worst = Infinity;
     let at = "";
     const bad = [];
-    for (const step of [1, n]) {
-      await page.goto(`${base}#/s/${id}/${step}`);
-      for (const [w, hgt] of SIZES) {
-        await page.setViewportSize({ width: w, height: hgt });
-        await settle(page, 260);
-        const { free, insets } = await dbg(page);
-        const room = Math.min(free.left, free.right, free.top - insets.top, free.bottom - insets.bottom);
+    await openScene(page, id, 1);
+    for (const [w, hgt] of SIZES) {
+      await page.setViewportSize({ width: w, height: hgt });
+      for (let step = 1; step <= n; step++) {
+        await page.goto(`${base}#/s/${id}/${step}`);
+        await settle(page, 230);
+        const seen = await dbg(page);
+        const room = least(seen);
         if (room < worst) [worst, at] = [room, `${w}x${hgt} step ${step}`];
-        if (room < 6) bad.push(`${w}x${hgt} step ${step}: ${JSON.stringify(free)}`);
+        if (room < 6 || seen.step !== step - 1) bad.push(`${w}x${hgt} step ${step}: ${JSON.stringify(seen.free)}`);
       }
     }
-    check(`framing: ${id} is whole at ${SIZES.length} window sizes, first and last step`, bad.length === 0, bad.length ? bad.join(" | ") : `least room ${worst}px at ${at}`);
+    check(`framing: ${id} is whole at ${SIZES.length} window sizes, every step`, bad.length === 0, bad.length ? bad.join(" | ") : `least room ${worst}px at ${at}`);
+  }
+  for (const [w, hgt] of [[1360, 860], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: hgt });
+    for (const id of Object.keys(SCENES)) {
+      await openScene(page, id, 1, 300);
+      const seen = [];
+      for (const [dx, dy] of [[160, 0], [160, 40], [160, -80], [160, 130], [160, -40]]) {
+        await drag(page, dx, dy, 110, 260);
+        await settle(page, 500);
+        seen.push(least(await dbg(page)));
+      }
+      check(`framing: ${id} stays whole while it is turned all the way round, ${w}x${hgt}`, Math.min(...seen) > 0, `least room ${Math.min(...seen)}px`);
+    }
   }
   await page.setViewportSize({ width: 1360, height: 860 });
-  for (const id of Object.keys(SCENES)) {
-    await page.goto(`${base}#/s/${id}/1`);
-    await settle(page, 500);
-    const seen = [];
-    for (const [dx, dy] of [[260, 0], [260, 40], [260, -80], [260, 160], [260, -40]]) {
-      await page.mouse.move(300, 420);
-      await page.mouse.down();
-      await page.mouse.move(300 + dx, 420 + dy, { steps: 6 });
-      await page.mouse.up();
-      await settle(page, 550);
-      const { free, insets } = await dbg(page);
-      seen.push(Math.min(free.left, free.right, free.top - insets.top, free.bottom - insets.bottom));
-    }
-    check(`framing: ${id} stays whole while it is turned all the way round`, Math.min(...seen) > 0, `least room ${Math.min(...seen)}px`);
+  // Cut-open bodies must not hide the inside when a model is turned round.
+  for (const [id, step, body] of [["four-stroke-engine", 3, "block"], ["pin-tumbler-lock", 3, "housing"], ["heat-pump", 3, "house"], ["hydro-dam", 4, "powerhouse"]]) {
+    await openScene(page, id, step);
+    const before = (await dbg(page)).glass;
+    await drag(page, 430, 30);
+    await settle(page, 900);
+    const { glass, camera } = await dbg(page);
+    check(`${id}: seen from behind, the body turns to glass and shows the inside`, before.length === 0 && glass.includes(body) && camera[2] < 0, `front: ${before.length} glass; behind: ${glass.join(", ")}`);
+    await page.locator(".stage").screenshot({ path: join(evidence, `${id}-behind.png`) });
+  }
   }
 
+  if (asked.includes("machines")) {
+  part = "machines";
   // ---------- engine: linked in the running page, not only in the maths ----------
-  await page.goto(`${base}#/s/four-stroke-engine/5`);
-  await settle(page, 700);
+  await openScene(page, "four-stroke-engine", 5);
   const seenAngles = [];
   let linkError = 0;
   for (let i = 0; i < 12; i++) {
@@ -207,31 +248,48 @@ try {
   check("engine: at 90 degrees only the intake valve is open, at 270 none, at 630 only the exhaust valve", intake.positions.valve_in[1] < rest.valve_in[1] - 0.03 && intake.positions.valve_ex[1] === rest.valve_ex[1] && exhaust.positions.valve_ex[1] < rest.valve_ex[1] - 0.03 && exhaust.positions.valve_in[1] === rest.valve_in[1], `${intake.machine.status} | ${exhaust.machine.status}`);
   check("engine: the spark is reported just before the top", /spark/.test((await turnTo(354)).machine.status) && !/spark/.test((await turnTo(340)).machine.status));
   await page.screenshot({ path: join(evidence, "engine-by-hand.png") });
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   await settle(page, 500);
   check("engine: Play starts it again", (await dbg(page)).machine.playing === true);
-  await page.goto(`${base}#/s/four-stroke-engine/1`);
-  await page.reload();
-  await settle(page, 1200);
+  check("engine: the last step is about all four strokes, so the bar does not leave it", (await dbg(page)).step === 4);
+  await openScene(page, "four-stroke-engine", 1);
+  const told = [];
+  for (const deg of [90, 270, 450, 630, 100]) {
+    await turnTo(deg);
+    const { step, machine } = await dbg(page);
+    told.push(`${Math.round(machine.at * 720)}: ${await page.locator(".step-title").textContent()} (step ${step + 1}, ${page.url().split("/").at(-1)})`);
+  }
+  check("engine: dragging the bar brings up the text of the stroke it is in, and the crank stays there", /^90: Intake.*step 1, 1/.test(told[0]) && /^270: Compression.*step 2, 2/.test(told[1]) && /^450: Power.*step 3, 3/.test(told[2]) && /^630: Exhaust.*step 4, 4/.test(told[3]) && /^100: Intake/.test(told[4]), told.join(" | "));
+  await openScene(page, "four-stroke-engine", 2, 100);
+  const shown = [];
+  for (let i = 0; i < 70; i++) {
+    shown.push((await dbg(page)).machine.at * 720);
+    await page.waitForTimeout(110);
+  }
+  check("engine: a step repeats its own stroke and never runs through the others", Math.min(...shown) >= 179.9 && Math.max(...shown) <= 345.1 && shown.some((v, i) => i && v < shown[i - 1] - 100), `crank between ${Math.round(Math.min(...shown))} and ${Math.round(Math.max(...shown))} for ${Math.round((shown.length * 110) / 1000)} s and more`);
+  await openScene(page, "four-stroke-engine", 1);
   await page.keyboard.press("ArrowRight");
   await settle(page, 400);
   const mid = (await dbg(page)).machine;
   check("engine: Next runs on into the next stroke without a jump", mid.at * 720 > 60 && mid.at * 720 < 330, `crank at ${Math.round(mid.at * 720)}`);
 
   // ---------- lock: blocked until the key is in ----------
-  await page.goto(`${base}#/s/pin-tumbler-lock/1`);
-  await settle(page, 500);
+  await openScene(page, "pin-tumbler-lock", 1);
   const blocked = await dbg(page);
   await bar.evaluate((el) => { el.value = "1000"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await settle(page, 250);
   const open = await dbg(page);
-  check("lock: 0 of 5 splits on the line without the key, 5 of 5 and turned with it", /^0 of 5.*blocked/.test(blocked.machine.status) && /All 5.*turned 60/.test(open.machine.status), `${blocked.machine.status} | ${open.machine.status}`);
+  check("lock: 0 of 5 splits on the line without the key, 5 of 5 and turned with it", /^0 of 5.*blocked/.test(blocked.machine.status) && /All 5.*turned 60/.test(open.machine.status) && open.step === 3, `${blocked.machine.status} | ${open.machine.status}`);
   check("lock: the key pins turn with the plug, the driver pins stay in the housing", open.positions.keypin1[2] > 0.05 && [1, 2, 3, 4, 5].every((i) => open.positions[`driver${i}`][2] === 0 && Math.abs(open.positions[`driver${i}`][1] - 0.585) < 0.002));
 
+  await openScene(page, "pin-tumbler-lock", 1);
+  await page.getByRole("button", { name: "Play the next step" }).click();
+  await settle(page, 900);
+  const slid = await dbg(page);
+  check("lock: in step 1 nothing moves, so the play button goes to step 2 and the key slides in", slid.step === 1 && slid.machine.playing && slid.machine.at > 0.01, `step ${slid.step + 1}, bar at ${slid.machine.at}`);
+
   // ---------- moves accumulate forward and reset when going back ----------
-  await page.goto(`${base}#/s/pin-tumbler-lock/1`);
-  await page.reload();
-  await settle(page, 1200);
+  await openScene(page, "pin-tumbler-lock", 1);
   const y1 = (await dbg(page)).positions.keypin1;
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
@@ -252,12 +310,17 @@ try {
   await page.getByRole("tab", { name: /Step 4/ }).click();
   await settle(page, 400);
   check("step dot jumps to its step", (await dbg(page)).step === 3 && page.url().endsWith("/4"));
-  check("last step disables Next", await page.getByRole("button", { name: "Done" }).isDisabled());
+  await page.getByRole("button", { name: "Next: Hydro dam" }).click();
+  await settle(page, 1200);
+  d = await dbg(page);
+  check("the last step leads on to the next explainer", d.scene === "hydro-dam" && d.step === 0 && page.url().endsWith("#/s/hydro-dam/1"), `${d.scene} step ${d.step + 1}`);
+  await openScene(page, "neural-network", 5);
+  await page.getByRole("button", { name: "Next: Heat pump" }).click();
+  await settle(page, 900);
+  check("after the last explainer comes the first", (await dbg(page)).scene === "heat-pump");
 
   // ---------- clamping and bad routes ----------
-  await page.goto(`${base}#/s/hydro-dam/99`);
-  await page.reload();
-  await settle(page, 1200);
+  await openScene(page, "hydro-dam", 99);
   check("step beyond the end clamps to the last step", (await dbg(page)).step === 4);
   await page.goto(`${base}#/s/no-such-thing/1`);
   await page.reload();
@@ -266,9 +329,7 @@ try {
   await page.screenshot({ path: join(evidence, "not-found.png") });
 
   // ---------- orbit and click-to-select with the mouse ----------
-  await page.goto(`${base}#/s/four-stroke-engine/3`);
-  await page.reload();
-  await settle(page, 1800);
+  await openScene(page, "four-stroke-engine", 3, 1200);
   const cam0 = (await dbg(page)).camera;
   await page.mouse.move(400, 450);
   await page.mouse.down();
@@ -328,6 +389,10 @@ try {
   await settle(page, 1500);
   check("browser back returns to the previous scene", (await dbg(page)).scene === "four-stroke-engine", `${(await dbg(page)).scene}`);
 
+  }
+
+  if (asked.includes("ask")) {
+  part = "ask";
   // ---------- Ask anything: mocked API (invalid -> repaired) ----------
   const FAKE_KEY = "sk-ant-test-key-1234567890";
   const heatPump = JSON.parse(readFileSync(join(root, "src/core/example-scene.json"), "utf8"));
@@ -408,11 +473,14 @@ try {
   check("Ask: real api.anthropic.com is reachable from the browser (CORS ok; a bogus key is rejected)", realOk, realDetail);
   await page.screenshot({ path: join(evidence, "ask-real-endpoint-bogus-key.png") });
 
+  }
   // The 401 from the deliberate bogus-key request is expected; anything else is a real problem.
   const unexpected = errors.filter((e) => !/status of 401/.test(e));
-  check("no console errors or warnings on desktop (expected 401 of the bogus-key check excluded)", unexpected.length === 0, unexpected.slice(0, 3).join(" | "));
+  check(`no console errors or warnings on desktop (${asked.filter((p) => p !== "phone").join(", ")}; the expected 401 of the bogus-key check left out)`, unexpected.length === 0, unexpected.slice(0, 3).join(" | "));
   await ctx.close();
 
+  if (asked.includes("phone")) {
+  part = "phone";
   // ---------- phone: touch orbit, tap-to-select, layout ----------
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await uncounted(mctx);
@@ -427,18 +495,40 @@ try {
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check("phone: landing has no horizontal scroll", overflow <= 1, `overflow ${overflow}px`);
 
-  await mp.goto(`${base}#/s/four-stroke-engine/3`);
-  await mp.waitForSelector(".viewer-canvas");
-  await mp.waitForTimeout(1500);
+  await openScene(mp, "four-stroke-engine", 3, 1000);
   const first = await mp.evaluate(() => [".step-title", ".step-text", ".step-nav", ".tl-range"].map((s) => document.querySelector(s).getBoundingClientRect().bottom <= window.innerHeight + 1));
   check("phone: model, bar, step text and Back/Next are all on the first screen", first.every(Boolean), first.join(","));
   check("phone: no button covers the model before it is turned", !(await mp.locator(".reset").isVisible()));
+  check("phone: a hint says what to do", (await mp.locator(".stage-hint").innerText()) === "Drag to turn · tap a part");
   await mp.screenshot({ path: join(evidence, "engine-phone.png") });
 
-  await mp.goto(`${base}#/s/hydro-dam/4`);
-  await mp.reload();
-  await mp.waitForSelector(".viewer-canvas");
-  await mp.waitForTimeout(1800);
+  for (const [w, hgt] of [[430, 932], [390, 844], [360, 740]]) {
+    await mp.setViewportSize({ width: w, height: hgt });
+    const covered = [];
+    const jumps = [];
+    let high = Infinity;
+    for (const [id, n] of Object.entries(SCENES)) {
+      await openScene(mp, id, 1, 200);
+      const tops = new Set();
+      for (let step = 1; step <= n; step++) {
+        await mp.goto(`${base}#/s/${id}/${step}`);
+        await mp.waitForTimeout(120);
+        const at = await mp.evaluate(() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect();
+          const last = [...document.querySelectorAll(".panel > .step-block .step-text, .panel > .step-block .flow-chip")].at(-1);
+          return { words: last.getBoundingClientRect().bottom, nav: box(".step-nav").top, end: box(".step-nav").bottom, wide: [...document.querySelectorAll(".step-nav .btn")].at(-1).getBoundingClientRect().right, stage: box(".stage").height, window: innerHeight, across: innerWidth };
+        });
+        tops.add(Math.round(at.nav));
+        high = Math.min(high, Math.round(at.stage));
+        if (at.words > at.nav + 1 || at.end > at.window + 1 || at.wide > at.across) covered.push(`${id} ${step}`);
+      }
+      if (tops.size > 1) jumps.push(id);
+    }
+    check(`phone ${w}x${hgt}: in every step the whole text, every chip and Back/Next are on the first screen, none covered`, covered.length === 0, covered.join(", ") || `the model gets at least ${high}px`);
+    check(`phone ${w}x${hgt}: Back and Next keep their place from step to step`, jumps.length === 0, jumps.join(", "));
+  }
+  await mp.setViewportSize({ width: 390, height: 844 });
+  await openScene(mp, "hydro-dam", 4, 1200);
   await mp.screenshot({ path: join(evidence, "explorer-phone.png") });
   await mp.screenshot({ path: join(evidence, "explorer-phone-full.png"), fullPage: true });
   const overflow2 = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -461,16 +551,27 @@ try {
   await mp.waitForTimeout(500);
   const md = await mp.evaluate(() => window.__lab.debug());
   check("phone: tap on a part selects it and shows the card", md.selected === "generator" && (await mp.locator(".part-card").isVisible()), `selected=${md.selected}`);
+  const cardAt = await mp.evaluate(() => [".part-card", ".stage", ".step-nav"].map((s) => document.querySelector(s).getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+  check("phone: the card stands below the model, in place of the step's text, above Back/Next", cardAt[0][0] >= cardAt[1][1] - 1 && cardAt[0][1] <= cardAt[2][0] + 1 && !(await mp.locator(".panel > .step-block .step-text").isVisible()), `model ends at ${Math.round(cardAt[1][1])}, card ${Math.round(cardAt[0][0])} to ${Math.round(cardAt[0][1])}`);
+  check("phone: the hint is gone after the first touch", await mp.locator(".stage-hint").evaluate((e) => e.classList.contains("read")));
   await mp.screenshot({ path: join(evidence, "part-card-phone.png") });
+  await mp.getByRole("button", { name: "Next →" }).click();
+  await mp.waitForTimeout(500);
+  check("phone: the next step closes the card and shows its text", (await mp.locator(".part-card").isHidden()) && (await mp.locator(".panel > .step-block .step-text").first().isVisible()));
   check("no console errors or warnings on phone", merrors.length === 0, merrors.slice(0, 3).join(" | "));
   await mctx.close();
+  }
 } catch (e) {
   check("script ran to the end without throwing", false, String(e.stack ?? e).slice(0, 400));
 } finally {
   await browser.close();
   server.close();
   const failed = results.filter((r) => !r.ok);
-  writeFileSync(join(root, "evidence", "verify-report.json"), JSON.stringify({ when: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 2));
+  const file = join(root, "evidence", "verify-report.json");
+  const before = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).results.filter((r) => r.part && !asked.includes(r.part)) : [];
+  const all = [...before, ...results].sort((a, b) => PARTS.indexOf(a.part) - PARTS.indexOf(b.part));
+  const bad = all.filter((r) => !r.ok).length;
+  writeFileSync(file, JSON.stringify({ when: new Date().toISOString(), passed: all.length - bad, failed: bad, results: all }, null, 2));
   console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
   process.exit(failed.length ? 1 : 0);
 }

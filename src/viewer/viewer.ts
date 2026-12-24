@@ -1,5 +1,7 @@
 import {
+  BackSide,
   BoxGeometry,
+  BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   Color,
@@ -9,6 +11,7 @@ import {
   DirectionalLight,
   Euler,
   Group,
+  InstancedMesh,
   LineBasicMaterial,
   LineCurve3,
   LineSegments,
@@ -20,29 +23,32 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   Quaternion,
   Raycaster,
   Scene as ThreeScene,
   ShadowMaterial,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
   SRGBColorSpace,
-  Texture,
+  type Texture,
   TubeGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import light from "virtual:room-light";
 import type { Flow, Part, Scene } from "../core/scene";
 import { pointAt, positionsAt } from "../core/steps";
-import type { Arrival, Rig, SceneModel, Timeline } from "../models/types";
+import type { Arrival, Label, Rig, SceneModel, Shapes, Timeline } from "../models/types";
 import { type Drawn, drawn, release } from "./drawn";
 import { centreOf, type Direction, type Fit, fitView, type Insets, NO_INSETS, outline, sphereDirections, towards, type XYZ } from "./framing";
-import { studioPanorama } from "./room-light";
+import { Pace, QUALITY } from "./pace";
+import { studioLight } from "./studio-light";
 
-/** Opacity of a part that is not in this step but surrounds one that is. */
-const GHOST = 0.16;
+/** Opacity of a part that is not in this step but stands in front of what is. */
+const GHOST = 0.13;
 const DEFAULT_VIEW: Direction = { az: 33, el: 20 };
 const FOV = 28;
 const AXIS: Record<string, Vector3> = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) };
@@ -82,12 +88,28 @@ interface PartView {
   driven: boolean;
   /** Faded parts that wrap a highlighted one turn to glass instead of hiding it. */
   wraps: Set<string>;
+  /** Cut open to the front: glass when seen from further than this many degrees away from there. */
+  glassFrom: number;
+  /** Is it glass now, because of the side it is seen from? */
+  glass: boolean;
+  /** First step in which the part is there. */
+  from: number;
 }
 
 interface FlowView {
   flow: Flow;
+  /** Steps that show it. */
+  steps: Set<number>;
   group: Group;
-  arrows: Mesh[];
+  arrows: InstancedMesh;
+  /** The same arrowheads a little larger, inside out and white: an outline that sets them off from a pipe of their own colour. */
+  rims: InstancedMesh;
+}
+
+interface LabelView {
+  label: Label;
+  sprite: Sprite;
+  size: Vector2;
 }
 
 /** Soft round floor: solid in the middle, fading to nothing, so it has no edge that a window could cut. */
@@ -106,6 +128,37 @@ function floorTexture(): CanvasTexture {
   return tex;
 }
 
+/** A word on a small transparent picture, with a white edge so that it can be read on anything. */
+function writeLabel(label: Label): LabelView {
+  const px = 56;
+  const font = `700 ${px}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const c = document.createElement("canvas");
+  let g = c.getContext("2d")!;
+  g.font = font;
+  c.width = Math.ceil(g.measureText(label.text).width) + 20;
+  c.height = px + 24;
+  g = c.getContext("2d")!;
+  g.font = font;
+  g.textBaseline = "middle";
+  g.lineJoin = "round";
+  g.lineWidth = 12;
+  g.strokeStyle = "#ffffff";
+  g.strokeText(label.text, 10, c.height / 2);
+  g.fillStyle = label.color;
+  g.fillText(label.text, 10, c.height / 2);
+  const map = new CanvasTexture(c);
+  map.colorSpace = SRGBColorSpace;
+  const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+  const size = new Vector2((label.size * c.width) / px, (label.size * c.height) / px);
+  sprite.scale.set(size.x, size.y, 1);
+  sprite.position.set(...label.at);
+  sprite.renderOrder = 6;
+  return { label, sprite, size };
+}
+
+/** An arrowhead pointing along y; `grow` makes the larger one behind it. */
+const arrowhead = (scale: number, grow = 0) => new ConeGeometry(0.0175 * scale + 1.35 * grow, 0.047 * scale + 3.6 * grow, 18).translate(0, 0.9 * grow, 0);
+
 function geometryFor(shape: Part["shape"]): BufferGeometry {
   switch (shape) {
     case "box":
@@ -122,11 +175,13 @@ function geometryFor(shape: Part["shape"]): BufferGeometry {
 /** Standard material that can be washed towards a pale blue-grey: how a part steps back without turning into a ghost. */
 function partMaterial(color: Color, vertexColors: boolean, metalness: number, roughness: number, fade: { value: number }): MeshStandardMaterial {
   const mat = new MeshStandardMaterial({ color: vertexColors ? 0xffffff : color, vertexColors, roughness, metalness, transparent: true });
+  // `transparent` is switched off for parts that are solid at the moment (see update); the shader must work for both.
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uFade = fade;
     shader.uniforms.uFadeTo = { value: FADE_TO };
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform float uFade;\nuniform vec3 uFadeTo;")
+      .replace("#include <opaque_fragment>", "gl_FragColor = vec4( outgoingLight, diffuseColor.a );")
       .replace(
         "#include <color_fragment>",
         "#include <color_fragment>\nfloat fadeLum = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( fadeLum ), uFadeTo, 0.8 ), uFade );",
@@ -164,6 +219,8 @@ export class SceneViewer {
   private flows: FlowView[] = [];
   private scene: Scene | null = null;
   private model: SceneModel = {};
+  private shapes: Shapes = {};
+  private labels: LabelView[] = [];
   private rig: Rig | null = null;
   private step = 0;
   private selected: string | null = null;
@@ -175,6 +232,13 @@ export class SceneViewer {
   private disposed = false;
   private ready = false;
   private warming = 0;
+  private dragging = false;
+  private frames = 0;
+  /** Nothing of this scene has been drawn yet. */
+  private fresh = true;
+  private readonly pace: Pace;
+  /** The picture before a jump, fading out over the new one. */
+  private before: HTMLCanvasElement | null = null;
 
   // Framing: the outline of the model through all its steps, the point the camera looks at, and how far to stand.
   private points: Float32Array = new Float32Array([0, 0, 0, 0, 1, 0]);
@@ -194,8 +258,14 @@ export class SceneViewer {
   ) {
     this.calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(opts.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 2));
+    this.pace = new Pace((level) => this.setQuality(level));
+    // `?quality=full` keeps the best picture however slow the machine is: for stills and checks.
+    if (opts.pixelRatio || /[?&]quality=full\b/.test(location.search)) this.pace.stop();
+    this.setQuality(0);
+    // Solid parts nearest first: what they cover is then never painted.
+    this.renderer.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z);
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.02;
@@ -208,11 +278,7 @@ export class SceneViewer {
 
     // Reading back compile errors makes the browser wait for every shader; the built site has none to report.
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
-    const panorama = studioPanorama();
-    const pmrem = new PMREMGenerator(this.renderer);
-    this.environment = pmrem.fromEquirectangular(panorama).texture;
-    pmrem.dispose();
-    panorama.dispose();
+    this.environment = studioLight(light);
     this.scene3.environment = this.environment;
     this.scene3.environmentIntensity = 0.62;
 
@@ -232,7 +298,9 @@ export class SceneViewer {
     this.controls.addEventListener("start", () => {
       this.camAnim = null;
       this.swaying = false;
+      this.dragging = true;
     });
+    this.controls.addEventListener("end", () => (this.dragging = false));
 
     if (opts.interactive !== false) {
       canvas.addEventListener("pointerdown", this.onPointerDown);
@@ -251,14 +319,43 @@ export class SceneViewer {
     this.visibility.observe(container);
     this.resize();
     this.look(this.home, 1);
+    this.startShaders();
     this.renderer.setAnimationLoop(() => this.frame());
+  }
+
+  /** Hand the shaders to the graphics driver at once: it builds them in the background while the shapes are being set up. */
+  private startShaders() {
+    const g = new BufferGeometry();
+    for (const [name, size] of [["position", 3], ["normal", 3], ["color", 3], ["uv", 2]] as const) g.setAttribute(name, new BufferAttribute(new Float32Array(3 * size), size));
+    const plain = g.clone().deleteAttribute("color");
+    const some = new Group();
+    some.add(
+      new Mesh(g, partMaterial(new Color(), true, 0, 1, { value: 0 })),
+      new Mesh(plain, partMaterial(new Color(), false, 0, 1, { value: 0 })),
+      new LineSegments(plain, new LineBasicMaterial({ transparent: true, toneMapped: false })),
+      new Mesh(plain, new MeshBasicMaterial({ transparent: true, toneMapped: false })),
+      new InstancedMesh(plain, new MeshBasicMaterial({ transparent: true, toneMapped: false }), 1),
+    );
+    this.scene3.add(some);
+    this.renderer.compile(this.scene3, this.camera);
+    this.scene3.remove(some);
+  }
+
+  /** Lower levels draw fewer points and refresh the shadow less often. */
+  private setQuality(level: number) {
+    const q = QUALITY[level];
+    this.renderer.setPixelRatio(this.opts.pixelRatio ?? Math.min(window.devicePixelRatio || 1, q.pixels));
+    const shadow = this.key.shadow;
+    shadow.mapSize.set(q.shadow, q.shadow);
+    shadow.map?.dispose();
+    shadow.map = null;
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   private buildStage() {
     const key = this.key;
     key.position.set(1.0, 2.5, 1.9);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.left = -1.1;
     key.shadow.camera.right = 1.1;
     key.shadow.camera.top = 1.1;
@@ -286,18 +383,27 @@ export class SceneViewer {
     this.scene3.add(this.floor);
   }
 
-  /** `model` holds the drawn shapes of a bundled scene; generated scenes have none and use the plain shapes in their file. */
-  load(scene: Scene, model: SceneModel = {}) {
+  /** `model` and `shapes` say how a bundled scene is drawn; generated scenes have none and use the plain shapes in their file. */
+  load(scene: Scene, { model, shapes }: { model: SceneModel; shapes: Shapes } = { model: {}, shapes: {} }) {
     this.clearScene();
+    this.fresh = true;
     this.scene = scene;
     this.model = model;
+    this.shapes = shapes;
     this.step = 0;
     this.selected = null;
     for (const part of scene.parts) this.parts.push(this.buildPart(part));
-    for (const flow of scene.flows ?? []) this.flows.push(this.buildFlow(flow));
+    for (const flow of scene.flows ?? []) this.flows.push(this.buildFlow(flow, new Set(scene.steps.flatMap((s, i) => (s.flows?.includes(flow.id) ? [i] : [])))));
+    for (const { flow, steps } of model.flows ?? []) this.flows.push(this.buildFlow(flow, new Set(steps)));
+    for (const label of model.labels ?? []) {
+      const view = writeLabel(label);
+      this.labels.push(view);
+      this.root.add(view.sprite);
+    }
     if (this.model.rig) {
       this.rig = this.model.rig(new Map(this.parts.map((p) => [p.part.id, p.mesh])), this.extras);
       for (const pv of this.parts) pv.driven = this.rig.driven.has(pv.part.id);
+      this.rig.onCut = () => this.fadeOver();
       if (this.calm) this.rig.timeline?.setPlaying(false);
     }
     this.findWraps();
@@ -308,6 +414,7 @@ export class SceneViewer {
     this.homeFit = NO_FIT;
     this.look(this.home, 1);
     if (this.opts.interactive !== false) void this.warmUp();
+    else this.renderer.compile(this.scene3, this.camera);
   }
 
   get timeline(): Timeline | null {
@@ -336,19 +443,26 @@ export class SceneViewer {
         if (o instanceof Mesh) {
           o.geometry.dispose();
           (o.material as MeshBasicMaterial).dispose();
+          if (o instanceof InstancedMesh) o.dispose();
         }
       });
       this.root.remove(fv.group);
     }
+    for (const { sprite } of this.labels) {
+      sprite.material.map?.dispose();
+      sprite.material.dispose();
+      this.root.remove(sprite);
+    }
     this.extras.clear();
     this.parts = [];
     this.flows = [];
+    this.labels = [];
   }
 
   private buildPart(part: Part): PartView {
-    const shape = this.model.shapes?.[part.id];
+    const shape = this.shapes[part.id];
     const finish = this.model.finish?.[part.id];
-    const look = drawn(shape ?? part.shape, shape ?? (() => geometryFor(part.shape)), finish?.edges ?? part.shape !== "sphere");
+    const look = shape ?? drawn(part.shape, () => geometryFor(part.shape), part.shape !== "sphere");
     const geom = look.geometry;
     const color = new Color(part.color);
     const fadeUniform = { value: 0 };
@@ -393,11 +507,14 @@ export class SceneViewer {
       glow: 0,
       driven: false,
       wraps: new Set(),
+      glassFrom: finish?.glassFrom ?? 360,
+      glass: false,
+      from: finish?.from ?? 0,
     };
   }
 
   /** A path is a thin tube with arrowheads travelling along it: the direction can be read even from a still picture. */
-  private buildFlow(flow: Flow): FlowView {
+  private buildFlow(flow: Flow, steps: Set<number>): FlowView {
     const color = new Color(flow.color);
     const pts = flow.points.map((p) => new Vector3(...p));
     const path = new CurvePath<Vector3>();
@@ -408,17 +525,21 @@ export class SceneViewer {
       line.renderOrder = 3;
       g.add(line);
     }
-    const arrows: Mesh[] = [];
     const n = flow.dots ?? 5;
-    for (let i = 0; i < n; i++) {
-      const arrow = new Mesh(new ConeGeometry(0.0165, 0.045, 18), new MeshBasicMaterial({ color, transparent: true, toneMapped: false }));
-      arrow.renderOrder = 4;
-      g.add(arrow);
-      arrows.push(arrow);
-    }
+    const size = this.arrowSize;
+    const arrows = new InstancedMesh(arrowhead(size), new MeshBasicMaterial({ color, transparent: true, toneMapped: false }), n);
+    const rims = new InstancedMesh(arrowhead(size, 0.003 * size), new MeshBasicMaterial({ color: 0xffffff, side: BackSide, transparent: true, depthWrite: false, toneMapped: false }), n);
+    rims.renderOrder = 4;
+    arrows.renderOrder = 5;
+    arrows.frustumCulled = rims.frustumCulled = false;
+    g.add(rims, arrows);
     g.visible = false;
     this.root.add(g);
-    return { flow, group: g, arrows };
+    return { flow, steps, group: g, arrows, rims };
+  }
+
+  private get arrowSize() {
+    return this.model.arrows ?? 1;
   }
 
   /** Which parts wrap which others: a faded casing must not hide the highlighted part inside it. */
@@ -431,7 +552,7 @@ export class SceneViewer {
     const boxes = this.parts.map(box);
     this.parts.forEach((outer, i) => {
       // Drawn models are already cut open where it matters.
-      if (this.model.shapes?.[outer.part.id]) return;
+      if (this.shapes[outer.part.id]) return;
       this.parts.forEach((inner, j) => {
         if (i !== j && boxes[i].containsPoint(boxes[j].getCenter(new Vector3())) && boxes[i].getSize(new Vector3()).length() > boxes[j].getSize(new Vector3()).length())
           outer.wraps.add(inner.part.id);
@@ -467,10 +588,14 @@ export class SceneViewer {
         }
       }
     }
-    const used = new Set(this.scene!.steps.flatMap((s) => s.flows ?? []));
+    for (const { label, size } of this.labels) {
+      const [x, y, z] = label.at;
+      const w = size.x / 2;
+      for (const dy of [-size.y / 2, size.y / 2]) all.push(x - w, y + dy, z, x + w, y + dy, z, x, y + dy, z - w, x, y + dy, z + w);
+    }
     for (const fv of this.flows) {
-      if (!used.has(fv.flow.id)) continue;
-      const r = 0.024;
+      if (!fv.steps.size) continue;
+      const r = 0.026 * this.arrowSize;
       for (const [x, y, z] of fv.flow.points) all.push(x - r, y, z, x + r, y, z, x, y - r, z, x, y + r, z, x, y, z - r, x, y, z + r);
     }
     if (this.rig) {
@@ -505,7 +630,7 @@ export class SceneViewer {
     this.step = Math.max(0, Math.min(this.scene.steps.length - 1, index));
     const s = this.scene.steps[this.step];
     this.highlight = s.highlight && s.highlight.length ? new Set(s.highlight) : null;
-    this.activeFlows = new Set(s.flows ?? []);
+    this.activeFlows = new Set(this.flows.filter((f) => f.steps.has(this.step)).map((f) => f.flow.id));
     const pos = positionsAt(this.scene, this.step);
     for (const pv of this.parts) {
       const p = pos.get(pv.part.id) ?? pv.part.pos;
@@ -513,18 +638,47 @@ export class SceneViewer {
       if (arrival !== "glide" && !pv.driven) pv.mesh.position.copy(pv.target);
     }
     for (const fv of this.flows) fv.group.visible = this.activeFlows.has(fv.flow.id);
-    this.rig?.setStep(this.step, this.calm ? "still" : arrival);
-    if (arrival !== "glide") this.settle();
+    this.rig?.setStep(this.step, this.calm && arrival !== "hand" ? "still" : arrival);
+    if (arrival === "jump" || arrival === "still") this.settle();
+  }
+
+  /** Lay the picture as it is now over the stage and let it fade: the machine is about to be somewhere else. */
+  private fadeOver() {
+    if (!this.ready || !this.visible || this.calm || this.dragging) return;
+    const from = this.renderer.domElement;
+    const c = (this.before ??= Object.assign(document.createElement("canvas"), { className: "viewer-before" }));
+    if (!c.isConnected) this.container.appendChild(c);
+    if (c.width !== from.width || c.height !== from.height) {
+      c.width = from.width;
+      c.height = from.height;
+    }
+    const g = c.getContext("2d")!;
+    // The browser forgets a drawn frame once it is shown, so draw it again and copy it at once.
+    this.renderer.render(this.scene3, this.camera);
+    g.clearRect(0, 0, c.width, c.height);
+    g.drawImage(from, 0, 0);
+    c.getAnimations().forEach((a) => a.cancel());
+    c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-in-out" });
   }
 
   /** Jump visual state (opacity, colour, glow) to its target without easing; used for thumbnails and on load. */
   private settle() {
+    this.findGlass();
     for (const pv of this.parts) {
       const t = this.targetLook(pv);
       pv.opacity = t.opacity;
       pv.fade = t.fade;
       pv.glow = t.glow;
     }
+    for (const { label, sprite } of this.labels) sprite.material.opacity = this.step >= (label.from ?? 0) ? 1 : 0;
+  }
+
+  /** Has the model been turned so far that a part cut open to the front shows its closed side? */
+  private findGlass() {
+    const { az, el } = this.direction();
+    const away = (Math.acos(Math.cos((az * Math.PI) / 180) * Math.cos((el * Math.PI) / 180)) * 180) / Math.PI;
+    // A few degrees of slack, so that it does not flicker on the border.
+    for (const pv of this.parts) pv.glass = away > pv.glassFrom - (pv.glass ? 5 : 0);
   }
 
   select(id: string | null) {
@@ -540,9 +694,10 @@ export class SceneViewer {
     const base = pv.part.opacity ?? 1;
     const id = pv.part.id;
     if (this.selected === id) return { opacity: Math.max(base, 0.75), fade: 0, glow: 0.3 };
-    if (!this.highlight) return { opacity: base, fade: 0, glow: 0 };
-    if (this.highlight.has(id)) return { opacity: base, fade: 0, glow: 0.1 };
-    const hides = base > GHOST && [...this.highlight].some((h) => pv.wraps.has(h));
+    if (this.step < pv.from) return { opacity: 0, fade: 1, glow: 0 };
+    if (this.highlight?.has(id)) return { opacity: base, fade: 0, glow: 0.1 };
+    if (!this.highlight) return { opacity: pv.glass ? GHOST : base, fade: 0, glow: 0 };
+    const hides = base > GHOST && (pv.glass || [...this.highlight].some((h) => pv.wraps.has(h)));
     return { opacity: hides ? GHOST : base < 1 ? base * 0.7 : 1, fade: 1, glow: 0 };
   }
 
@@ -662,11 +817,14 @@ export class SceneViewer {
     this.camera.updateMatrixWorld();
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hits = this.raycaster.intersectObjects(
-      this.parts.map((p) => p.mesh),
+      this.parts.filter((p) => p.mesh.visible).map((p) => p.mesh),
       false,
     );
-    // Faint casings must not swallow clicks meant for the parts inside them.
-    const solid = hits.find((h) => (this.parts.find((p) => p.mesh === h.object)?.part.opacity ?? 1) >= 0.5);
+    // Faint casings, and parts that are glass from this side, must not swallow clicks meant for the parts inside them.
+    const solid = hits.find((h) => {
+      const pv = this.parts.find((p) => p.mesh === h.object);
+      return pv && !pv.glass && (pv.part.opacity ?? 1) >= 0.5;
+    });
     const hit = solid ?? hits[0];
     return hit ? (hit.object.userData.partId as string) : null;
   }
@@ -697,12 +855,16 @@ export class SceneViewer {
   private frame() {
     if (this.disposed) return;
     const now = performance.now();
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const gap = now - this.last;
+    const dt = Math.min(0.1, gap / 1000);
     this.last = now;
     if (!this.visible || !this.ready) return;
+    this.pace.frame(gap);
     this.updateCamera(dt);
     this.update(dt);
+    if (this.frames++ % QUALITY[this.pace.level].every === 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene3, this.camera);
+    this.fresh = false;
     this.onFrame();
   }
 
@@ -711,6 +873,7 @@ export class SceneViewer {
     const t = this.time;
     const k = 1 - Math.exp(-dt * 9);
     this.rig?.update(dt);
+    this.findGlass();
     for (const pv of this.parts) {
       const { part, mesh, edges } = pv;
       const mat = mesh.material;
@@ -718,10 +881,14 @@ export class SceneViewer {
       pv.opacity += (want.opacity - pv.opacity) * k;
       pv.fade += (want.fade - pv.fade) * k;
       pv.glow += (want.glow - pv.glow) * k;
-      const solid = pv.opacity > 0.97;
+      mesh.visible = pv.opacity > 0.02;
       // A rig may tint, thin out or light up a part it drives (the gas in the cylinder).
       const { alpha = 1, glow = 0, tint = pv.color } = mesh.userData as { alpha?: number; glow?: number; tint?: Color };
       mat.opacity = pv.opacity * alpha;
+      const solid = pv.opacity > 0.97 && alpha >= 1;
+      // three.js builds a shader of its own for a material that starts out opaque; seen as transparent in its first
+      // picture, every part shares the two that startShaders() has ready.
+      mat.transparent = !solid || this.fresh;
       mat.depthWrite = solid;
       // Solid parts first, glass after them.
       mesh.renderOrder = solid ? 0 : 1;
@@ -746,25 +913,42 @@ export class SceneViewer {
         else mesh.position.y = pv.target.y + 0.02 * Math.sin(phase);
       }
     }
+    for (const { label, sprite } of this.labels) {
+      const want = this.step >= (label.from ?? 0) ? 1 : 0;
+      sprite.material.opacity += (want - sprite.material.opacity) * k;
+      sprite.visible = sprite.material.opacity > 0.02;
+    }
+    // Arrowheads sit a little nearer to the eye than their path: in front of a pipe, not buried in it.
+    const lift = 0.021 * this.arrowSize;
     for (const fv of this.flows) {
       if (!fv.group.visible) continue;
-      const n = fv.arrows.length;
+      const n = fv.arrows.count;
       for (let i = 0; i < n; i++) {
         const at = (t * fv.flow.speed + (i + 0.5) / n) % 1;
         const p = pointAt(fv.flow.points, at);
         const q = pointAt(fv.flow.points, Math.min(at + 0.004, 0.99999));
-        const arrow = fv.arrows[i];
-        arrow.position.set(p[0], p[1], p[2]);
+        this.spot.set(p[0], p[1], p[2]);
+        this.toEye.copy(this.camera.position).sub(this.spot).normalize();
+        // Turned most of the way towards the picture plane: a cone seen from behind is a disc and points nowhere.
         this.along.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
-        if (this.along.lengthSq() > 1e-12) arrow.quaternion.setFromUnitVectors(UP, this.along.normalize());
+        this.along.addScaledVector(this.toEye, -0.9 * this.along.dot(this.toEye));
+        if (this.along.lengthSq() > 1e-12) this.spare.setFromUnitVectors(UP, this.along.normalize());
+        this.spot.addScaledVector(this.toEye, lift);
         // Grow in at the start and shrink away at the end instead of popping.
-        arrow.scale.setScalar(Math.max(0.001, Math.min(1, at * 14, (1 - at) * 14)));
+        this.matrix.compose(this.spot, this.spare, this.big.setScalar(Math.max(0.001, Math.min(1, at * 14, (1 - at) * 14))));
+        fv.arrows.setMatrixAt(i, this.matrix);
+        fv.rims.setMatrixAt(i, this.matrix);
       }
+      fv.arrows.instanceMatrix.needsUpdate = fv.rims.instanceMatrix.needsUpdate = true;
     }
   }
 
   private readonly spare = new Quaternion();
   private readonly along = new Vector3();
+  private readonly spot = new Vector3();
+  private readonly toEye = new Vector3();
+  private readonly big = new Vector3();
+  private readonly matrix = new Matrix4();
 
   /** One picture of a step on a transparent background. */
   snapshot(step: number): string {
@@ -772,6 +956,7 @@ export class SceneViewer {
     this.resize();
     this.updateCamera(0);
     this.update(0);
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene3, this.camera);
     return this.renderer.domElement.toDataURL("image/png");
   }
@@ -791,18 +976,26 @@ export class SceneViewer {
     this.camera.updateMatrixWorld();
     const v = new Vector3();
     const s = { left: Infinity, right: Infinity, top: Infinity, bottom: Infinity };
+    const reach = (at: Vector3) => {
+      at.project(this.camera);
+      s.left = Math.min(s.left, ((at.x + 1) / 2) * this.size.w);
+      s.right = Math.min(s.right, ((1 - at.x) / 2) * this.size.w);
+      s.top = Math.min(s.top, ((1 - at.y) / 2) * this.size.h);
+      s.bottom = Math.min(s.bottom, ((at.y + 1) / 2) * this.size.h);
+    };
     const add = (mesh: Mesh) => {
       const p = mesh.geometry.getAttribute("position");
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).project(this.camera);
-        s.left = Math.min(s.left, ((v.x + 1) / 2) * this.size.w);
-        s.right = Math.min(s.right, ((1 - v.x) / 2) * this.size.w);
-        s.top = Math.min(s.top, ((1 - v.y) / 2) * this.size.h);
-        s.bottom = Math.min(s.bottom, ((v.y + 1) / 2) * this.size.h);
-      }
+      for (let i = 0; i < p.count; i++) reach(v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld));
     };
-    for (const pv of this.parts) add(pv.mesh);
-    for (const fv of this.flows) if (fv.group.visible) for (const c of fv.group.children) add(c as Mesh);
+    for (const pv of this.parts) if (pv.mesh.visible) add(pv.mesh);
+    for (const fv of this.flows) if (fv.group.visible) for (const c of fv.group.children) if (!(c instanceof InstancedMesh)) add(c as Mesh);
+    for (const { sprite, size } of this.labels) {
+      if (!sprite.visible) continue;
+      // A label faces the camera: its corners lie across the view.
+      const right = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0).multiplyScalar(size.x / 2);
+      const up = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1).multiplyScalar(size.y / 2);
+      for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) reach(v.copy(sprite.position).addScaledVector(right, a).addScaledVector(up, b));
+    }
     return { left: Math.round(s.left), right: Math.round(s.right), top: Math.round(s.top), bottom: Math.round(s.bottom) };
   }
 
@@ -818,6 +1011,9 @@ export class SceneViewer {
       activeFlows: [...this.activeFlows],
       highlighted: this.highlight ? [...this.highlight] : [],
       opacities: Object.fromEntries(this.parts.map((p) => [p.part.id, Math.round(p.opacity * 100) / 100])),
+      glass: this.parts.filter((p) => p.glass).map((p) => p.part.id),
+      hidden: this.parts.filter((p) => !p.mesh.visible).map((p) => p.part.id),
+      quality: this.pace.level,
       faded: this.parts.filter((p) => p.fade > 0.9).map((p) => p.part.id),
       positions: Object.fromEntries(this.parts.map((p) => [p.part.id, p.mesh.position.toArray().map(round)])),
       canvas: [this.renderer.domElement.width, this.renderer.domElement.height],
@@ -839,5 +1035,6 @@ export class SceneViewer {
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
+    this.before?.remove();
   }
 }

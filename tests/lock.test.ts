@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../src/core/scene";
 import { positionsAt } from "../src/core/steps";
+import { Group, Mesh, MeshStandardMaterial } from "three";
 import { lock, LOCK_POSITIONS } from "../src/models/lock";
 import { keyHeight, keyPinLength, LOCK as L, lockAt, lockPose, STAGES } from "../src/models/lock-math";
+import { lockShapes } from "../src/models/lock-shapes";
 
 const scene: Scene = JSON.parse(readFileSync(new URL("../src/scenes/pin-tumbler-lock.json", import.meta.url), "utf8"));
 
@@ -50,9 +52,35 @@ describe("lock: the pins and the key", () => {
   });
 });
 
+describe("lock: the bar and the steps", () => {
+  const machine = () => lock.rig!(new Map(scene.parts.map((p) => [p.id, new Mesh(undefined, new MeshStandardMaterial())])), new Group());
+  it("in the steps where nothing moves, play has somewhere to go: the next step", () => {
+    const rig = machine();
+    const t = rig.timeline!;
+    [true, false, true, false].forEach((rests, step) => {
+      rig.setStep(step, "jump");
+      expect(t.resting(), `step ${step + 1}`).toBe(rests);
+      expect(t.playing()).toBe(!rests);
+    });
+  });
+  it("a place on the bar belongs to the step that tells about it, and the key stays where it was put", () => {
+    const rig = machine();
+    const t = rig.timeline!;
+    expect([0, 0.2, 0.6, 0.9].map((p) => t.stepAt(p, 0))).toEqual([0, 1, 2, 3]);
+    t.setPlaying(false);
+    t.seek(0.9);
+    rig.setStep(3, "hand");
+    rig.update(1);
+    expect(t.position()).toBeCloseTo(0.9, 9);
+    expect(t.status()).toMatch(/^All 5 pins lined up · plug turned/);
+    t.seek(0);
+    expect(t.status()).toBe("0 of 5 pins lined up · plug blocked");
+  });
+});
+
 describe("lock: the scene file and the drawing agree", () => {
   it("same parts, same places, with the key out and with the key in", () => {
-    expect(Object.keys(lock.shapes!).sort()).toEqual(scene.parts.map((p) => p.id).sort());
+    expect(Object.keys(lockShapes).sort()).toEqual(scene.parts.map((p) => p.id).sort());
     for (const p of scene.parts) p.pos.forEach((v, i) => expect(v, p.id).toBeCloseTo(LOCK_POSITIONS[p.id][i], 3));
     const inAt = positionsAt(scene, 2);
     const p = lockPose(1, 0);

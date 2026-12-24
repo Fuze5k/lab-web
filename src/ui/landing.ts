@@ -3,7 +3,7 @@ import { byId, catalog } from "../catalog";
 import { clear, h } from "../dom";
 import { load3d, type SceneViewer } from "../viewer/lazy";
 
-const HERO_ID = "four-stroke-engine";
+export const HERO_ID = "four-stroke-engine";
 
 export interface Landing {
   dispose: () => void;
@@ -13,7 +13,7 @@ export interface Landing {
 const thumbCache = new Map<string, string>();
 
 async function makeThumbnails(onReady: (id: string, url: string) => void, isAlive: () => boolean) {
-  const { SceneViewer: Viewer, models } = await load3d();
+  const { SceneViewer: Viewer, lookOf } = await load3d();
   const off = h("div", { class: "thumb-offscreen" });
   document.body.append(off);
   // One viewer draws all six pictures: a WebGL context per picture would be six times the start-up work.
@@ -22,8 +22,10 @@ async function makeThumbnails(onReady: (id: string, url: string) => void, isAliv
     if (!isAlive()) break;
     let url = thumbCache.get(entry.scene.id);
     if (!url) {
+      const look = await lookOf(entry.scene.id);
+      if (!isAlive()) break;
       v ??= new Viewer(off, { interactive: false, pixelRatio: 1.5, margin: 26 });
-      v.load(entry.scene, models[entry.scene.id]);
+      v.load(entry.scene, look);
       url = v.snapshot(entry.thumbStep);
       thumbCache.set(entry.scene.id, url);
     }
@@ -54,17 +56,23 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
   showHeroStep();
   let timer = 0;
   load3d()
-    .then(({ SceneViewer: Viewer, models }) => {
+    .then(async ({ SceneViewer: Viewer, lookOf }) => {
       if (!alive) return;
-      heroViewer = new Viewer(heroHost, { interactive: true, sway: true });
+      const v = new Viewer(heroHost, { interactive: true, sway: true });
+      heroViewer = v;
       // The caption pill sits at the bottom of the stage.
-      heroViewer.setInsets({ top: 0, right: 0, bottom: 56, left: 0 });
-      heroViewer.load(hero, models[HERO_ID]);
-      // Turn the pages at the pace of the engine's strokes.
-      timer = window.setInterval(() => {
+      v.setInsets({ top: 0, right: 0, bottom: 56, left: 0 });
+      const look = await lookOf(HERO_ID);
+      if (!alive) return;
+      v.load(hero, look);
+      const next = () => {
         heroStep = (heroStep + 1) % hero.steps.length;
         showHeroStep();
-      }, 4500);
+        return true;
+      };
+      // The page turns when a stroke has been shown, not by the clock; without motion there is only the clock.
+      if (v.timeline?.playing()) v.timeline.onEnd = next;
+      else timer = window.setInterval(next, 4500);
     })
     .catch(() => {});
 
@@ -139,7 +147,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       "div",
       { class: "grid3" },
       card("Who", "An AI, no outside expert", "Claude, an AI model, wrote the texts, drew the models and checked both. No engineer, scientist or teacher has reviewed them yet."),
-      card("Numbers", "Compared with named pages", "On 24 December 2026 the figures in the texts were compared with pages from NASA, the IEA, Energy Systems Catapult, Ember and Wikipedia. One, the 90% efficiency of hydropower, was only seen in search results."),
+      card("Numbers", "Compared with named pages", "On 24 December 2026 the figures in the texts were compared with pages from NASA, the IEA, Energy Systems Catapult, Ember and Wikipedia. What was not looked up is listed in the fact check below."),
       card("Models", "Simplified, not to scale", "In the engine and the lock one number places every moving part, and automatic tests check that rod, crank, valves, key and pins stay connected. It is a drawing that moves, not a physics simulation."),
     ),
     h("p", { class: "sub" }, h("a", { href: FACTCHECK_URL, target: "_blank", rel: "noopener" }, "The full list of claims and sources"), " · ", h("a", { href: ISSUES_URL, target: "_blank", rel: "noopener" }, "Tell us about a mistake")),

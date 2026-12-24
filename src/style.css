@@ -56,6 +56,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .fine { margin-top: 18px; font-size: .9rem; color: var(--muted); }
 .hero-stage { position: relative; aspect-ratio: 1 / 0.95; border-radius: 28px; background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, #eaeffb 60%, #dde5f7 100%); box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.8); overflow: hidden; }
 .hero-viewer, .viewer-host { position: absolute; inset: 0; }
+.viewer-before { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .hero-caption { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: rgba(13, 19, 38, .88); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: .92rem; font-weight: 600; backdrop-filter: blur(6px); max-width: calc(100% - 24px); }
 .cap-num { background: rgba(255,255,255,.18); border-radius: 999px; padding: 1px 9px; font-variant-numeric: tabular-nums; font-size: .8rem; }
 .cap-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -112,25 +113,30 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 @keyframes appear { from { opacity: 0; } }
 .tooltip { position: absolute; pointer-events: none; z-index: 5; background: var(--ink); color: #fff; font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
 .stage-hint { position: absolute; left: 16px; top: 14px; font-size: .8rem; color: var(--muted); background: rgba(255,255,255,.7); padding: 4px 10px; border-radius: 999px; pointer-events: none; }
+.for-touch { display: none; }
 .reset { position: absolute; right: 14px; top: 12px; z-index: 3; }
-.stage-controls { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(860px, calc(100% - 28px)); pointer-events: none; }
+.stage-controls { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(640px, calc(100% - 28px)); pointer-events: none; }
 .stage-controls > * { pointer-events: auto; }
 .timeline { flex: 1; min-width: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px 7px; box-shadow: var(--shadow); }
 .tl-row { display: flex; align-items: center; gap: 10px; }
 .tl-play { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: .72rem; cursor: pointer; display: grid; place-items: center; }
-.tl-track { position: relative; flex: 1; height: 30px; }
-.tl-segments { position: absolute; inset: 0; display: flex; gap: 3px; border-radius: 9px; overflow: hidden; }
+.tl-track { position: relative; flex: 1; height: 42px; }
+.tl-segments { position: absolute; inset: 0 0 16px; display: flex; gap: 3px; border-radius: 9px; overflow: hidden; }
 .tl-seg { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--c) 22%, #fff); transition: background .15s ease; }
 .tl-seg.on { background: var(--c); color: #fff; }
+.tl-line { position: absolute; left: 0; right: 0; bottom: 5px; height: 4px; border-radius: 4px; background: #cfd6e6; }
 .tl-rail { position: absolute; inset: 0; pointer-events: none; }
-.tl-knob { position: absolute; left: 0; bottom: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--ink); border: 3px solid #fff; box-shadow: 0 1px 5px rgba(13,19,38,.45); pointer-events: none; }
+.tl-knob { position: absolute; left: 0; bottom: -1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--ink); border: 3px solid #fff; box-shadow: 0 1px 5px rgba(13,19,38,.45); pointer-events: none; }
 .tl-range { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
 .tl-track:focus-within { outline: 3px solid rgba(59, 91, 255, .45); outline-offset: 4px; border-radius: 9px; }
-.tl-status { margin-top: 8px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-.step-dots { display: flex; gap: 8px; background: rgba(255,255,255,.88); backdrop-filter: blur(8px); border: 1px solid var(--line); padding: 6px; border-radius: 999px; box-shadow: var(--shadow); }
-.dot { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; font-weight: 700; color: var(--muted); }
-.dot:hover { background: var(--bg); }
-.dot.on { background: var(--accent); color: #fff; }
+.tl-status { margin-top: 5px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.step-dots { display: flex; gap: 6px; }
+.dot { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 0; background: var(--bg); cursor: pointer; font-weight: 700; font-size: .92rem; color: var(--muted); }
+.dot.past { background: var(--accent-soft); color: var(--accent); }
+.dot:hover { box-shadow: inset 0 0 0 2px #c7cee0; }
+.dot.on { background: var(--accent); color: #fff; box-shadow: none; }
+.step-block { display: flex; flex-direction: column; gap: 14px; flex: none; }
 .part-card { position: absolute; left: 14px; bottom: calc(var(--covered, 60px) + 8px); width: min(340px, calc(100% - 28px)); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 16px; box-shadow: var(--shadow); z-index: 4; }
 .part-card p { font-size: .94rem; color: var(--text); margin-top: 8px; }
 .part-card-head { display: flex; align-items: center; gap: 10px; }
@@ -141,16 +147,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .panel { background: #fff; border-left: 1px solid var(--line); padding: 22px 24px 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .panel-head h1 { font-size: 1.3rem; letter-spacing: -0.02em; }
 .scene-summary { color: var(--muted); font-size: .92rem; margin-top: 6px; }
-.progress { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; flex: none; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, #3b5bff, #7c5cff); border-radius: 4px; transition: width .3s ease; }
-.step-count { font-size: .8rem; font-weight: 700; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; margin-bottom: -6px; }
+.step-count { font-size: .8rem; font-weight: 700; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
 .step-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; }
 .step-text { font-size: 1.04rem; color: var(--text); }
 .flow-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .flow-chip { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
 .flow-dot { width: 10px; height: 10px; border-radius: 50%; }
 .step-nav { display: flex; gap: 10px; }
-.step-nav .btn { flex: 1; }
+.step-nav .btn { flex: 1; min-width: 0; padding-left: 10px; padding-right: 10px; }
+/* The last step names the next explainer: that button gets the room it needs. */
+.step-nav.last .btn { flex: 1 1 auto; }
 .panel-section h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
 .part-chips, .part-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; font-size: .84rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; text-align: left; }
@@ -185,46 +191,64 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
   .grid3, .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ex-body { grid-template-columns: minmax(0, 1fr) 340px; }
 }
-/* A narrow stage (tablet, small window): the bar goes above the step numbers instead of beside them. */
+/* A narrow stage (tablet, small window). */
 @container (max-width: 640px) {
-  .stage-controls { flex-direction: column; gap: 8px; width: calc(100% - 20px); }
-  .timeline { flex: none; width: 100%; }
+  .stage-controls { width: calc(100% - 20px); }
   .tl-mark { display: none; }
 }
 @media (max-width: 760px) {
   .site-nav nav a { display: none; }
   .grid3, .gallery-grid { grid-template-columns: 1fr; }
-  /* The model, the step's text and the buttons share the first screen; the rest scrolls. */
+  /* The model, the step's text and the buttons share the first screen; the rest scrolls. --below is the height of
+     everything on it but the model, --text that of the longest step text; both are measured in explorer.ts. */
   .explorer { height: auto; min-height: 100dvh; }
   .ex-bar { padding: 8px 12px; gap: 8px; }
   .ex-bar .btn { padding: 7px 12px; font-size: .88rem; }
   .ex-bar-actions { flex-wrap: nowrap; }
   .scene-select { flex-basis: 100%; max-width: none; order: 3; padding: 7px 10px; font-size: .95rem; }
-  .ex-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 54vh auto; grid-template-rows: 54svh auto; }
-  .stage-controls { bottom: 10px; }
+  .ex-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 50vh auto; grid-template-rows: clamp(250px, calc(100svh - var(--below, 50svh) - 24px), 64svh) auto; }
+  .stage-controls { bottom: 8px; }
   .timeline { padding: 7px 10px 5px; border-radius: 14px; }
-  .tl-seg { font-size: .7rem; letter-spacing: -.01em; }
-  .tl-mark { display: none; }
-  .tl-status { font-size: .76rem; margin-top: 7px; }
-  .dot { width: 28px; height: 28px; font-size: .88rem; }
-  .step-dots { padding: 4px; }
-  .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 14px 18px 0; gap: 10px; }
-  .panel-head, .panel-section { order: 1; }
-  .all-parts { order: 2; padding-bottom: 20px; }
-  .step-count { margin-bottom: -4px; }
-  .step-title { font-size: 1.35rem; }
-  .step-text { font-size: 1rem; line-height: 1.5; }
-  .flow-chips { flex-wrap: nowrap; overflow-x: auto; flex: none; margin: 0 -18px; padding: 0 18px; scrollbar-width: none; }
-  .flow-chip { flex: none; white-space: nowrap; font-size: .78rem; padding: 4px 9px; }
-  .step-nav { position: sticky; bottom: 0; z-index: 6; margin: 0 -18px; padding: 10px 18px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(255,255,255,0), #fff 22%); }
-  .stage-hint { display: none; }
+  .tl-row { gap: 9px; }
+  .tl-play { width: 32px; height: 32px; }
+  .tl-track { height: 38px; }
+  .tl-segments { gap: 2px; }
+  .tl-seg { font-size: .68rem; letter-spacing: -.015em; }
+  .tl-status { font-size: .76rem; margin-top: 3px; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 12px 18px 0; gap: 0; position: relative; }
+  /* The menu above already names the explainer. */
+  .panel-head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .panel-head { order: 3; padding: 6px 0 22px; }
+  .panel-section { order: 1; padding: 14px 0 12px; }
+  .all-parts { order: 2; padding-bottom: 8px; }
+  .dot { width: 30px; height: 30px; font-size: .88rem; }
+  .step-block { gap: 7px; min-height: var(--text); padding-top: 12px; }
+  .step-title { font-size: 1.3rem; }
+  .step-text { font-size: .97rem; line-height: 1.45; }
+  .flow-chips { gap: 6px; }
+  .flow-chip { font-size: .78rem; padding: 3px 9px; }
+  .step-probe { position: absolute; left: 18px; right: 18px; top: 0; visibility: hidden; pointer-events: none; }
+  .step-probe .step-block { min-height: 0; }
+  .step-nav { position: sticky; bottom: 0; z-index: 6; margin: 0 -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: #fff; }
+  /* A part's card stands where the step's text was, below the model. */
+  .step-block.card-open > :not(.part-card) { display: none; }
+  .part-card { position: static; width: auto; border: 0; box-shadow: none; padding: 0; border-radius: 0; background: none; }
+  .part-card p { font-size: .97rem; line-height: 1.45; margin-top: 6px; }
+  .part-card .pill { display: none; }
+  .part-card-head strong { font-size: 1.12rem; }
+  .part-card-head .icon-btn { width: 34px; height: 34px; }
+  .stage-hint { left: 50%; top: 10px; transform: translateX(-50%); white-space: nowrap; transition: opacity .3s ease; }
+  .stage-hint.read { opacity: 0; }
 }
-@media (max-width: 760px) and (max-height: 700px) {
-  .ex-body { grid-template-rows: 48vh auto; grid-template-rows: 48svh auto; }
-  .timeline:not([hidden]) + .step-dots { display: none; }
+/* No mouse: other words, also on a tablet. */
+@media (hover: none) {
+  .for-mouse { display: none; }
+  .for-touch { display: inline; }
 }
 @media (max-width: 359px) {
   .back span:last-child { display: none; }
+  .step-nav.last .btn { font-size: .88rem; padding-left: 6px; padding-right: 6px; }
+  .tl-seg { font-size: .58rem; }
 }
 /* A phone on its side: the bar shrinks and the model gets the height that is left. */
 @media (min-width: 761px) and (max-height: 520px) {
@@ -235,14 +259,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
   .stage-hint { display: none; }
   .stage-controls { bottom: 8px; }
   .timeline { padding: 5px 10px 4px; }
-  .tl-track { height: 24px; }
+  .tl-track { height: 34px; }
+  .tl-segments { bottom: 14px; }
   .tl-seg { font-size: .7rem; }
   .tl-status, .tl-mark { display: none; }
-  .timeline:not([hidden]) + .step-dots { display: none; }
   .panel-head, .panel-section { order: 1; }
   .all-parts { order: 2; }
+  .step-block { gap: 8px; }
   .dot { width: 26px; height: 26px; font-size: .82rem; }
-  .panel { padding: 12px 16px; gap: 9px; }
+  .panel { padding: 12px 16px 0; gap: 9px; }
+  .step-nav { position: sticky; bottom: 0; z-index: 6; padding: 6px 0 10px; background: #fff; }
   .step-title { font-size: 1.25rem; }
   .step-text { font-size: .95rem; }
 }

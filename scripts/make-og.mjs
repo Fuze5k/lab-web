@@ -18,7 +18,7 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.route(/cloudflareinsights/, (r) => r.abort());
-await page.goto(`http://127.0.0.1:${server.address().port}/`);
+await page.goto(`http://127.0.0.1:${server.address().port}/?quality=full`);
 // hero on step 3 ("Power: spark and push")
 await page.waitForFunction(() => document.querySelector(".cap-num")?.textContent?.startsWith("3/"), null, { timeout: 15000 });
 await page.waitForTimeout(950);

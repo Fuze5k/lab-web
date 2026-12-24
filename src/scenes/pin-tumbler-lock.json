@@ -42,7 +42,7 @@
     90.0
    ],
    "opacity": 0.4,
-   "info": "The round part that turns with the key. It can turn only if nothing crosses the line between plug and housing."
+   "info": "The round part of the lock that turns with the key. It can turn only if nothing crosses the line between plug and housing."
   },
   {
    "id": "shear",
@@ -445,7 +445,7 @@
  "steps": [
   {
    "title": "Locked: pins block the plug",
-   "text": "Springs push all five pin stacks down. Every blue driver pin lies partly in the housing and partly in the plug, across the red shear line, so the plug cannot turn.",
+   "text": "Springs push all five pin stacks down. Every blue driver pin lies partly in the housing and partly in the yellow plug, the part that turns with the key. It crosses the red shear line between them, so the plug cannot turn.",
    "highlight": [
     "driver1",
     "driver2",
@@ -457,7 +457,8 @@
     "spring2",
     "spring3",
     "spring4",
-    "spring5"
+    "spring5",
+    "plug"
    ]
   },
   {

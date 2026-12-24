@@ -11,12 +11,12 @@
    "pos": [
     0,
     0.01,
-    -0.06
+    -0.07
    ],
    "size": [
     1.2,
     0.02,
-    0.56
+    0.54
    ],
    "color": "#cfdcea",
    "info": "The floor of the house and the cold ground outside."
@@ -26,31 +26,48 @@
    "name": "House",
    "shape": "box",
    "pos": [
-    -0.365,
-    0.55,
+    -0.3075,
+    0.47,
     -0.14
    ],
    "size": [
-    0.47,
-    1.1,
+    0.555,
+    0.9,
     0.28
    ],
    "color": "#efe3d0",
-   "info": "The house, cut open along the middle. Its walls keep most of the heat in, so the heat pump only has to replace what leaks out."
+   "info": "A house with its front wall taken away. The walls and the roof keep most of the heat in, so the heat pump only has to replace what leaks out."
+  },
+  {
+   "id": "case",
+   "name": "Outdoor unit",
+   "shape": "box",
+   "pos": [
+    0.325,
+    0.35,
+    -0.075
+   ],
+   "size": [
+    0.52,
+    0.66,
+    0.36
+   ],
+   "color": "#dfe5ee",
+   "info": "The box that stands on the ground outside, drawn open. It holds the compressor, the valve, the outdoor coil and the fan."
   },
   {
    "id": "room",
    "name": "Indoor air",
    "shape": "box",
    "pos": [
-    -0.365,
-    0.46,
-    -0.13
+    -0.3075,
+    0.33,
+    -0.135
    ],
    "size": [
-    0.41,
-    0.86,
-    0.24
+    0.505,
+    0.615,
+    0.22
    ],
    "color": "#ffb86b",
    "opacity": 0.2,
@@ -61,13 +78,13 @@
    "name": "Condenser coil (indoor)",
    "shape": "box",
    "pos": [
-    -0.37,
-    0.52,
+    -0.2,
+    0.345,
     -0.06
    ],
    "size": [
-    0.2,
-    0.68,
+    0.18,
+    0.46,
     0.05
    ],
    "color": "#ef8a6f",
@@ -78,14 +95,14 @@
    "name": "Hot refrigerant line",
    "shape": "box",
    "pos": [
-    -0.285,
-    0.52,
+    -0.1,
+    0.345,
     -0.06
    ],
    "size": [
-    0.45,
-    0.62,
-    0.022
+    0.43,
+    0.395,
+    0.025
    ],
    "color": "#dc2626",
    "info": "The high-pressure side of the loop. Hot gas enters at the top; by the bottom it has given up its heat and is a warm liquid."
@@ -95,8 +112,8 @@
    "name": "Compressor",
    "shape": "cylinder",
    "pos": [
-    0,
-    0.82,
+    0.17,
+    0.53,
     -0.06
    ],
    "size": [
@@ -117,8 +134,8 @@
    "name": "Expansion valve",
    "shape": "cone",
    "pos": [
-    0,
-    0.22,
+    0.17,
+    0.16,
     -0.06
    ],
    "size": [
@@ -139,13 +156,13 @@
    "name": "Evaporator coil (outdoor)",
    "shape": "box",
    "pos": [
-    0.3,
-    0.52,
+    0.36,
+    0.345,
     -0.06
    ],
    "size": [
     0.05,
-    0.68,
+    0.46,
     0.21
    ],
    "color": "#7fb0f5",
@@ -156,13 +173,13 @@
    "name": "Cold refrigerant line",
    "shape": "box",
    "pos": [
-    0.185,
-    0.52,
+    0.3,
+    0.345,
     -0.06
    ],
    "size": [
-    0.25,
-    0.62,
+    0.15,
+    0.395,
     0.27
    ],
    "color": "#3b82f6",
@@ -173,14 +190,14 @@
    "name": "Outdoor fan",
    "shape": "cylinder",
    "pos": [
-    0.43,
-    0.52,
+    0.475,
+    0.345,
     -0.06
    ],
    "size": [
-    0.336,
+    0.25,
     0.04,
-    0.336
+    0.25
    ],
    "color": "#4b5a75",
    "rot": [
@@ -199,151 +216,111 @@
  "flows": [
   {
    "id": "hot_side",
-   "label": "Hot, high-pressure refrigerant",
+   "label": "Hot refrigerant",
    "color": "#ef4444",
    "points": [
     [
-     -0.07,
-     0.82,
+     0.1,
+     0.53,
      -0.06
     ],
     [
-     -0.5,
-     0.82,
+     -0.3,
+     0.53,
      -0.06
     ],
     [
-     -0.5,
-     0.7,
+     -0.3,
+     0.407,
      -0.06
     ],
     [
-     -0.24,
-     0.7,
+     -0.1,
+     0.407,
      -0.06
     ],
     [
-     -0.24,
-     0.58,
+     -0.1,
+     0.283,
      -0.06
     ],
     [
-     -0.5,
-     0.58,
+     -0.3,
+     0.283,
      -0.06
     ],
     [
-     -0.5,
-     0.46,
+     -0.3,
+     0.16,
      -0.06
     ],
     [
-     -0.24,
-     0.46,
-     -0.06
-    ],
-    [
-     -0.24,
-     0.34,
-     -0.06
-    ],
-    [
-     -0.5,
-     0.34,
-     -0.06
-    ],
-    [
-     -0.5,
-     0.22,
-     -0.06
-    ],
-    [
-     -0.05,
-     0.22,
+     0.12,
+     0.16,
      -0.06
     ]
    ],
-   "speed": 0.1,
-   "dots": 12
+   "speed": 0.12,
+   "dots": 7
   },
   {
    "id": "cold_side",
-   "label": "Cold, low-pressure refrigerant",
+   "label": "Cold refrigerant",
    "color": "#0ea5e9",
    "points": [
     [
-     0.05,
      0.22,
+     0.16,
      -0.06
     ],
     [
-     0.3,
-     0.22,
+     0.36,
+     0.16,
      -0.06
     ],
     [
-     0.3,
-     0.22,
+     0.36,
+     0.16,
      0.07
     ],
     [
-     0.3,
-     0.34,
+     0.36,
+     0.283,
      0.07
     ],
     [
-     0.3,
-     0.34,
+     0.36,
+     0.283,
      -0.19
     ],
     [
-     0.3,
-     0.46,
+     0.36,
+     0.407,
      -0.19
     ],
     [
-     0.3,
-     0.46,
+     0.36,
+     0.407,
      0.07
     ],
     [
-     0.3,
-     0.58,
+     0.36,
+     0.53,
      0.07
     ],
     [
-     0.3,
-     0.58,
-     -0.19
-    ],
-    [
-     0.3,
-     0.7,
-     -0.19
-    ],
-    [
-     0.3,
-     0.7,
-     0.07
-    ],
-    [
-     0.3,
-     0.82,
-     0.07
-    ],
-    [
-     0.3,
-     0.82,
+     0.36,
+     0.53,
      -0.06
     ],
     [
-     0.07,
-     0.82,
+     0.24,
+     0.53,
      -0.06
     ]
    ],
-   "speed": 0.1,
-   "dots": 12
+   "speed": 0.12,
+   "dots": 6
   },
   {
    "id": "air_a",
@@ -351,18 +328,18 @@
    "color": "#0d9488",
    "points": [
     [
-     0.13,
-     0.62,
-     0.0
+     0.27,
+     0.455,
+     0.02
     ],
     [
-     0.58,
-     0.62,
-     0.0
+     0.6,
+     0.455,
+     0.02
     ]
    ],
    "speed": 0.35,
-   "dots": 4
+   "dots": 2
   },
   {
    "id": "air_b",
@@ -370,18 +347,18 @@
    "color": "#0d9488",
    "points": [
     [
-     0.13,
-     0.42,
-     0.0
+     0.24,
+     0.235,
+     0.02
     ],
     [
-     0.58,
-     0.42,
-     0.0
+     0.6,
+     0.235,
+     0.02
     ]
    ],
    "speed": 0.35,
-   "dots": 4
+   "dots": 2
   },
   {
    "id": "warm_a",
@@ -389,19 +366,24 @@
    "color": "#f97316",
    "points": [
     [
-     -0.44,
-     0.3,
-     -0.02
+     -0.31,
+     0.24,
+     0.0
     ],
     [
-     -0.44,
-     0.55,
+     -0.4,
+     0.28,
+     0.02
+    ],
+    [
+     -0.46,
+     0.4,
      0.03
     ],
     [
-     -0.44,
-     0.78,
-     0.05
+     -0.46,
+     0.6,
+     0.03
     ]
    ],
    "speed": 0.3,
@@ -413,19 +395,19 @@
    "color": "#f97316",
    "points": [
     [
-     -0.3,
-     0.34,
-     -0.02
+     -0.2,
+     0.44,
+     0.0
     ],
     [
-     -0.3,
-     0.58,
+     -0.21,
+     0.6,
+     0.02
+    ],
+    [
+     -0.28,
+     0.74,
      0.03
-    ],
-    [
-     -0.3,
-     0.8,
-     0.05
     ]
    ],
    "speed": 0.3,
@@ -451,7 +433,8 @@
    "title": "The compressor adds pressure",
    "text": "The compressor squeezes the gas. Squeezed gas gets hot, hotter than the air inside the house. This is where most of the electricity goes.",
    "highlight": [
-    "compressor"
+    "compressor",
+    "hotpipe"
    ],
    "flows": [
     "hot_side"
@@ -475,7 +458,9 @@
    "title": "The valve drops the pressure",
    "text": "The liquid squeezes through the expansion valve. Its pressure falls, so it turns very cold and can absorb heat from outside again.",
    "highlight": [
-    "valve"
+    "valve",
+    "hotpipe",
+    "coldpipe"
    ],
    "flows": [
     "hot_side",

@@ -9,27 +9,43 @@ export interface TimelineBar {
   sync: () => void;
 }
 
+export interface TimelineHandlers {
+  /** The visitor moved the machine to this place, 0..1. */
+  onHand: (position: number) => void;
+  /** "Play" was pressed in a step where nothing moves. */
+  onward: () => void;
+}
+
 /** A bar with one coloured stretch per phase: shows where the machine is, and turns it by hand when dragged. */
-export function timelineBar(): TimelineBar {
+export function timelineBar({ onHand, onward }: TimelineHandlers): TimelineBar {
   let t: Timeline | null = null;
   let lastAt = -1;
   let lastStatus = "";
-  let lastPlaying: boolean | null = null;
+  let lastPlay = "";
   let lastWords = 0;
   let lastOn = -1;
 
-  const play = h("button", { class: "tl-play", type: "button", onclick: () => t?.setPlaying(!t.playing()) });
+  const play = h("button", {
+    class: "tl-play",
+    type: "button",
+    onclick: () => {
+      if (t?.resting()) onward();
+      else t?.setPlaying(!t.playing());
+    },
+  });
   const segments = h("div", { class: "tl-segments", "aria-hidden": "true" });
   const range = h("input", { class: "tl-range", type: "range", min: "0", max: "1000", step: "1" });
   // The rail is as wide as the bar and slides as a whole: moving it costs no layout.
   const rail = h("div", { class: "tl-rail", "aria-hidden": "true" }, h("div", { class: "tl-knob" }));
   const status = h("div", { class: "tl-status" });
-  const el = h("div", { class: "timeline", hidden: true }, h("div", { class: "tl-row" }, play, h("div", { class: "tl-track" }, segments, rail, range)), status);
+  const el = h("div", { class: "timeline", hidden: true }, h("div", { class: "tl-row" }, play, h("div", { class: "tl-track" }, segments, h("div", { class: "tl-line", "aria-hidden": "true" }), rail, range)), status);
 
   range.addEventListener("input", () => {
     if (!t) return;
+    const at = Number(range.value) / 1000;
     t.setPlaying(false);
-    t.seek(Number(range.value) / 1000);
+    t.seek(at);
+    onHand(at);
   });
 
   function sync() {
@@ -54,11 +70,12 @@ export function timelineBar(): TimelineBar {
       status.textContent = line;
       range.setAttribute("aria-valuetext", line);
     }
-    if (t.playing() !== lastPlaying) {
-      lastPlaying = t.playing();
-      play.textContent = lastPlaying ? "❚❚" : "▶";
-      play.setAttribute("aria-label", lastPlaying ? "Pause" : "Play");
-      play.title = lastPlaying ? "Pause" : "Play";
+    const does = t.playing() ? "Pause" : t.resting() ? "Play the next step" : "Play";
+    if (does !== lastPlay) {
+      lastPlay = does;
+      play.textContent = does === "Pause" ? "❚❚" : "▶";
+      play.setAttribute("aria-label", does);
+      play.title = does;
     }
   }
 
@@ -68,7 +85,7 @@ export function timelineBar(): TimelineBar {
       t = next;
       lastAt = -1;
       lastStatus = "";
-      lastPlaying = null;
+      lastPlay = "";
       lastOn = -1;
       el.hidden = !t;
       clear(segments);

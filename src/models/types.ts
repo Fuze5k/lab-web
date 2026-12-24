@@ -1,5 +1,9 @@
-import type { BufferGeometry, Group, Mesh } from "three";
+import type { Group, Mesh } from "three";
+import type { Flow } from "../core/scene";
+import type { Drawn } from "../viewer/drawn";
 import type { Direction } from "../viewer/framing";
+
+export type P3 = [number, number, number];
 
 /** How a part's surface looks. */
 export interface Finish {
@@ -11,6 +15,13 @@ export interface Finish {
   edges?: boolean;
   /** false: casts no shadow (a source of light, for one). */
   shadow?: boolean;
+  /**
+   * For a part that wraps others and is cut open towards the front (+z): turned further than this many degrees away from
+   * the front, it becomes glass, so that what the step is about stays in sight.
+   */
+  glassFrom?: number;
+  /** The first step (counted from 0) in which the part is there at all. */
+  from?: number;
 }
 
 /** What a rig offers to the page: a bar the visitor can drag to turn the machine by hand. */
@@ -23,12 +34,21 @@ export interface Timeline {
   seek(position: number): void;
   playing(): boolean;
   setPlaying(on: boolean): void;
+  /** Nothing moves in this step: "play" then means the next one. */
+  resting(): boolean;
+  /** The step whose text fits this place on the bar, coming from the step the page is on. */
+  stepAt(position: number, step: number): number;
   /** One short line about this instant. */
   status(): string;
+  /** Called when a step has been shown once; answer true if the page has moved on to another step. */
+  onEnd?: () => boolean;
 }
 
-/** "glide": continue from where the machine is. "jump": go to the step at once. "still": a telling instant, for a picture. */
-export type Arrival = "glide" | "jump" | "still";
+/**
+ * "glide": continue from where the machine is. "jump": go to the step at once. "still": a telling instant, for a picture.
+ * "hand": the visitor turned the machine to this step; leave it where it is.
+ */
+export type Arrival = "glide" | "jump" | "still" | "hand";
 
 /** Moves a machine's parts from one number, so that linked parts cannot drift apart. */
 export interface Rig {
@@ -40,14 +60,33 @@ export interface Rig {
   poses: number;
   pose(i: number): void;
   timeline?: Timeline;
+  /** Set by the viewer: called just before the machine jumps to another place, so that the old picture can fade out. */
+  onCut?: () => void;
   dispose(): void;
 }
 
-/** Real shapes for a bundled scene. Without one, parts are drawn as the primitives named in the scene file. */
+/** A word written in the model, always facing the visitor. */
+export interface Label {
+  text: string;
+  at: P3;
+  color: string;
+  /** Height of the letters in scene units. */
+  size: number;
+  /** The first step (counted from 0) in which it is there. */
+  from?: number;
+}
+
+/** How a bundled scene is drawn beyond what its file says. */
 export interface SceneModel {
   view?: Direction;
-  /** Geometry in scene units around the part's own position (the part's `size` is then not used for drawing). */
-  shapes?: Record<string, () => BufferGeometry>;
   finish?: Record<string, Finish>;
+  labels?: Label[];
+  /** Paths beyond the ones in the scene file, with the steps (counted from 0) that show them. */
+  flows?: { flow: Flow; steps: number[] }[];
+  /** Size of the arrowheads on the paths: 1 (default), more where they ride on pipes. */
+  arrows?: number;
   rig?: (parts: Map<string, Mesh>, extras: Group) => Rig;
 }
+
+/** The drawn shape of each part, around the part's own position. A part without one is the plain shape named in its scene file. */
+export type Shapes = Record<string, Drawn>;

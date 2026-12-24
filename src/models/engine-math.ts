@@ -25,12 +25,20 @@ export const ENGINE = {
   valveHead: 0.045,
   /** How far a fully open valve drops. */
   lift: 0.032,
-  /** Top of a closed valve's stem, where the cam touches it. */
-  stemTop: 0.985,
+  /** Height of the middle of the intake and exhaust pipes. */
+  portY: 0.855,
+  /** Top of a closed valve's stem, where the cam touches it. The tip is a dome of radius tipR. */
+  stemTop: 0.997,
+  tipR: 0.0075,
   camBase: 0.024,
+  /** The plate the spring pushes on: its radius, how far below the tip its top edge sits (clear of the cam), its thickness. */
+  retainer: { r: 0.018, down: 0.018, thick: 0.006 },
 } as const;
 
 export const CAM_Y = ENGINE.stemTop + ENGINE.camBase;
+export const HEAD_TOP = 0.915;
+/** Where a valve spring stands and how long it is while the valve is shut. */
+export const SPRING = { base: HEAD_TOP, rest: ENGINE.stemTop - ENGINE.retainer.down - ENGINE.retainer.thick - HEAD_TOP } as const;
 
 /** Crank degrees at which the plug fires: a little before the top, because the burn takes time. */
 export const SPARK_AT = 350;
@@ -117,12 +125,30 @@ export function pose(degrees: number): EnginePose {
   };
 }
 
-/** Cam outline: distance from the camshaft's centre to its surface, `phi` degrees of cam rotation away from the nose. */
-export function camRadius(phi: number): number {
-  // The nose is under the stem when the valve is fully open; the valve stays open for half a stroke of cam rotation
+/** How far the cam pushes the stem down when its nose is `phi` degrees (of cam rotation) away from it. */
+export function camLift(phi: number): number {
+  // The nose is over the stem when the valve is fully open; the valve stays open for half a stroke of cam rotation
   // (90 degrees of the cam = 180 of the crank).
   const d = Math.abs(((((phi + 180) % 360) + 360) % 360) - 180);
-  return ENGINE.camBase + (d < 45 ? ENGINE.lift * Math.cos((Math.PI * d) / 90) ** 2 : 0);
+  return d < 45 ? ENGINE.lift * Math.cos((Math.PI * d) / 90) ** 2 : 0;
+}
+
+/**
+ * The cam's outline around its own centre, nose at `nose` degrees. It is the shape that the domed tip of the stem leaves
+ * free when it goes once round the cam: take the path of the dome's centre and step inwards by the dome's radius.
+ */
+export function camOutline(nose: number, step = 3): [number, number][] {
+  const out: [number, number][] = [];
+  for (let phi = -180; phi < 180; phi += step) {
+    const r = ENGINE.camBase + ENGINE.tipR + camLift(phi);
+    const slope = Math.abs(phi) < 45 ? -2 * ENGINE.lift * Math.sin((Math.PI * phi) / 45) : 0;
+    const n = Math.hypot(r, slope);
+    const along = r - (ENGINE.tipR * r) / n;
+    const across = (ENGINE.tipR * slope) / n;
+    const a = rad(phi + nose);
+    out.push([along * Math.cos(a) - across * Math.sin(a), along * Math.sin(a) + across * Math.cos(a)]);
+  }
+  return out;
 }
 
 /** Crank angle at which each valve is fully open. */
@@ -155,7 +181,7 @@ export function puff(order: number, degrees: number): Puff {
 
 // ---------- playing a stroke ----------
 
-/** Seconds: one stroke in slow motion, a pause to look at it, then the rest of the cycle passes quickly. */
+/** Seconds: one stroke in slow motion, a pause to look at it, then the stroke starts over. */
 export const PACE = { slow: 3.4, pause: 1.1, quick: 0.55, steady: 1.5 } as const;
 
 /** What each step shows in slow motion. The spark belongs to "power", so that step begins a little before the top. */
@@ -166,44 +192,29 @@ export const SHOWN: [number, number][] = [
   [540, 720],
 ];
 
+/** The step whose stroke this angle belongs to. */
+export const strokeShownAt = (deg: number): StrokeIndex => SHOWN.findIndex(([from, to]) => wrap(deg) >= from && wrap(deg) < to) as StrokeIndex;
+
 /**
- * Where the crank is after `dt` more seconds. `focus` is the stroke a step is about (null: run evenly).
- * The crank only ever turns forward, so nothing jumps.
+ * Where the crank is after `dt` more seconds. `focus` is the stroke a step is about: it is played slowly, held for a
+ * moment, and then begins again; the other strokes are never run through. Coming from the stroke before it, the crank
+ * runs on quickly to where the stroke begins. `focus` null: run evenly.
+ * `ended`: the stroke (or the whole cycle) has been shown once; for a stroke the angle has jumped back to its start.
  */
-export function advance(degrees: number, dt: number, focus: StrokeIndex | null, paused: number): { deg: number; paused: number } {
-  let deg = wrap(degrees);
-  if (focus === null) return { deg: wrap(deg + (dt * STROKE) / PACE.steady), paused: 0 };
-  const [from, to] = SHOWN[focus];
-  // Pause a hair before the end, so that the pause still belongs to the stroke it closes.
-  const stop = to - 0.01;
-  let left = dt;
-  let hold = paused;
-  // One frame can cross a boundary: spend its time piece by piece.
-  for (let guard = 0; guard < 12 && left > 1e-9; guard++) {
-    if (hold > 0) {
-      const used = Math.min(hold, left);
-      hold -= used;
-      left -= used;
-      if (hold <= 1e-9) {
-        hold = 0;
-        deg = wrap(to);
-      }
-      continue;
-    }
-    const slow = deg >= from && deg < stop;
-    const speed = STROKE / (slow ? PACE.slow : PACE.quick);
-    // The next boundary ahead: the end of the shown stretch, or its start (which may lie in the next cycle).
-    const next = slow ? stop : deg < from ? from : from + CYCLE;
-    const seconds = (next - deg) / speed;
-    if (left < seconds) {
-      deg += left * speed;
-      left = 0;
-    } else {
-      left -= seconds;
-      deg = next;
-      if (slow) hold = PACE.pause;
-    }
-    if (deg >= CYCLE) deg -= CYCLE;
+export function advance(degrees: number, dt: number, focus: StrokeIndex | null, paused: number): { deg: number; paused: number; ended: boolean } {
+  const deg = wrap(degrees);
+  if (focus === null) {
+    const next = deg + (dt * STROKE) / PACE.steady;
+    return { deg: wrap(next), paused: 0, ended: next >= CYCLE };
   }
-  return { deg, paused: hold };
+  const [from, to] = SHOWN[focus];
+  // Stop a hair before the end, so that the pause still belongs to the stroke it closes.
+  const stop = to - 0.01;
+  if (paused > 0) return paused > dt ? { deg, paused: paused - dt, ended: false } : { deg: from, paused: 0, ended: true };
+  if (deg >= from && deg <= stop) {
+    const next = deg + (dt * STROKE) / PACE.slow;
+    return next < stop ? { deg: next, paused: 0, ended: false } : { deg: stop, paused: PACE.pause, ended: false };
+  }
+  const ahead = wrap(from - deg);
+  return { deg: wrap(deg + Math.min(ahead, (dt * STROKE) / PACE.quick)), paused: 0, ended: false };
 }

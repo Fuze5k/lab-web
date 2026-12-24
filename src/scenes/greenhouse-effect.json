@@ -85,7 +85,7 @@
   },
   {
    "id": "gas1",
-   "name": "Greenhouse gas molecule",
+   "name": "Carbon dioxide (CO₂)",
    "shape": "sphere",
    "pos": [
     -0.36,
@@ -103,15 +103,15 @@
     "axis": "y",
     "speed": 0.25
    },
-   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+   "info": "One dark carbon atom between two red oxygen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down. Burning coal, oil and gas adds more of it."
   },
   {
    "id": "gas2",
-   "name": "Greenhouse gas molecule",
+   "name": "Water vapour (H₂O)",
    "shape": "sphere",
    "pos": [
-    -0.2,
-    0.52,
+    -0.3,
+    0.56,
     -0.12
    ],
    "size": [
@@ -119,17 +119,17 @@
     0.06,
     0.06
    ],
-   "color": "#3f4a5f",
+   "color": "#e25555",
    "anim": {
     "type": "bob",
     "axis": "y",
     "speed": 0.25
    },
-   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+   "info": "One red oxygen atom with two white hydrogen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas3",
-   "name": "Greenhouse gas molecule",
+   "name": "Carbon dioxide (CO₂)",
    "shape": "sphere",
    "pos": [
     0.1,
@@ -147,11 +147,11 @@
     "axis": "y",
     "speed": 0.25
    },
-   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+   "info": "One dark carbon atom between two red oxygen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down. Burning coal, oil and gas adds more of it."
   },
   {
    "id": "gas4",
-   "name": "Greenhouse gas molecule",
+   "name": "Methane (CH₄)",
    "shape": "sphere",
    "pos": [
     0.33,
@@ -163,22 +163,66 @@
     0.06,
     0.06
    ],
-   "color": "#3f4a5f",
+   "color": "#64748b",
    "anim": {
     "type": "bob",
     "axis": "y",
     "speed": 0.25
    },
-   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+   "info": "One dark carbon atom with four white hydrogen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas5",
-   "name": "Greenhouse gas molecule",
+   "name": "Water vapour (H₂O)",
    "shape": "sphere",
    "pos": [
-    0.46,
-    0.38,
-    -0.08
+    0.5,
+    0.3,
+    -0.15
+   ],
+   "size": [
+    0.08,
+    0.06,
+    0.06
+   ],
+   "color": "#e25555",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.25
+   },
+   "info": "One red oxygen atom with two white hydrogen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+  },
+  {
+   "id": "gas6",
+   "name": "Methane (CH₄)",
+   "shape": "sphere",
+   "pos": [
+    -0.04,
+    0.6,
+    0.12
+   ],
+   "size": [
+    0.08,
+    0.06,
+    0.06
+   ],
+   "color": "#64748b",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.25
+   },
+   "info": "One dark carbon atom with four white hydrogen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+  },
+  {
+   "id": "gas7",
+   "name": "Carbon dioxide (CO₂)",
+   "shape": "sphere",
+   "pos": [
+    -0.18,
+    0.44,
+    0
    ],
    "size": [
     0.08,
@@ -191,15 +235,59 @@
     "axis": "y",
     "speed": 0.25
    },
-   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+   "info": "One dark carbon atom between two red oxygen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down. Burning coal, oil and gas adds more of it."
   },
   {
-   "id": "gas6",
-   "name": "Greenhouse gas molecule",
+   "id": "gas8",
+   "name": "Carbon dioxide (CO₂)",
    "shape": "sphere",
    "pos": [
-    -0.04,
-    0.6,
+    -0.46,
+    0.29,
+    0.1
+   ],
+   "size": [
+    0.08,
+    0.06,
+    0.06
+   ],
+   "color": "#3f4a5f",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.25
+   },
+   "info": "One dark carbon atom between two red oxygen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down. Burning coal, oil and gas adds more of it."
+  },
+  {
+   "id": "gas9",
+   "name": "Methane (CH₄)",
+   "shape": "sphere",
+   "pos": [
+    -0.46,
+    0.56,
+    0.06
+   ],
+   "size": [
+    0.08,
+    0.06,
+    0.06
+   ],
+   "color": "#64748b",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.25
+   },
+   "info": "One dark carbon atom with four white hydrogen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+  },
+  {
+   "id": "gas10",
+   "name": "Carbon dioxide (CO₂)",
+   "shape": "sphere",
+   "pos": [
+    -0.2,
+    0.34,
     0.12
    ],
    "size": [
@@ -213,7 +301,29 @@
     "axis": "y",
     "speed": 0.25
    },
-   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
+   "info": "One dark carbon atom between two red oxygen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down. Burning coal, oil and gas adds more of it."
+  },
+  {
+   "id": "gas11",
+   "name": "Carbon dioxide (CO₂)",
+   "shape": "sphere",
+   "pos": [
+    0.46,
+    0.6,
+    0.02
+   ],
+   "size": [
+    0.08,
+    0.06,
+    0.06
+   ],
+   "color": "#3f4a5f",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.25
+   },
+   "info": "One dark carbon atom between two red oxygen atoms. It absorbs infrared and sends it out again in all directions, so part of it goes back down. Burning coal, oil and gas adds more of it."
   }
  ],
  "flows": [
@@ -305,7 +415,7 @@
   },
   {
    "id": "ir_back",
-   "label": "Infrared sent back down",
+   "label": "Infrared sent back",
    "color": "#dc2626",
    "points": [
     [
@@ -329,7 +439,7 @@
   },
   {
    "id": "ir_back_b",
-   "label": "Infrared sent back down",
+   "label": "Infrared sent back",
    "color": "#dc2626",
    "points": [
     [
@@ -353,7 +463,7 @@
   },
   {
    "id": "ir_out",
-   "label": "Infrared escaping to space",
+   "label": "Infrared to space",
    "color": "#c026d3",
    "points": [
     [
@@ -372,7 +482,7 @@
   },
   {
    "id": "ir_out_b",
-   "label": "Infrared escaping to space",
+   "label": "Infrared to space",
    "color": "#c026d3",
    "points": [
     [
@@ -448,7 +558,7 @@
   },
   {
    "title": "More gas, more warming",
-   "text": "Without greenhouse gases the surface would average more than 30 °C colder, far below freezing; today it is about +15 °C. Adding more CO2 and methane traps more heat, so the surface warms.",
+   "text": "Without greenhouse gases the surface would average more than 30 °C colder, far below freezing; today it is about +15 °C. Add more CO2 and methane, as here, and more heat is sent back down, so the surface warms.",
    "highlight": [
     "gas1",
     "gas2",
@@ -456,6 +566,11 @@
     "gas4",
     "gas5",
     "gas6",
+    "gas7",
+    "gas8",
+    "gas9",
+    "gas10",
+    "gas11",
     "surface"
    ],
    "flows": [
