@@ -1,0 +1,65 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { Scene } from "../src/core/scene";
+import { positionsAt } from "../src/core/steps";
+import { lock, LOCK_POSITIONS } from "../src/models/lock";
+import { keyHeight, keyPinLength, LOCK as L, lockAt, lockPose, STAGES } from "../src/models/lock-math";
+
+const scene: Scene = JSON.parse(readFileSync(new URL("../src/scenes/pin-tumbler-lock.json", import.meta.url), "utf8"));
+
+describe("lock: the pins and the key", () => {
+  it("without the key every driver pin crosses the shear line, so the plug is blocked", () => {
+    const p = lockPose(0, 1);
+    p.splits.forEach((s) => {
+      expect(s).toBeLessThan(L.shearY - 0.02);
+      expect(s + L.driver).toBeGreaterThan(L.shearY + 0.02);
+    });
+    expect(p.free).toBe(false);
+    expect(p.turn).toBe(0);
+  });
+  it("with the key fully in, all five splits sit exactly on the line and the plug can turn", () => {
+    const p = lockPose(1, 1);
+    p.splits.forEach((s) => expect(s).toBeCloseTo(L.shearY, 6));
+    expect(p.aligned).toBe(5);
+    expect(p.turn).toBeCloseTo((L.turn * Math.PI) / 180, 9);
+  });
+  it("on the way in the key never runs through a pin, the plug stays blocked, and nothing jumps", () => {
+    let before = lockPose(0, 1);
+    for (let i = 1; i < 1000; i++) {
+      const p = lockPose(i / 1000, 1);
+      if (i < 985) expect(p.free).toBe(false);
+      p.tips.forEach((t, k) => {
+        expect(t).toBeGreaterThanOrEqual(keyHeight(L.pinX[k] - p.keyX) - 1e-9);
+        expect(Math.abs(t - before.tips[k])).toBeLessThan(0.02);
+        // Room is left for the spring under the cap.
+        expect(p.splits[k] + L.driver).toBeLessThan(L.capY - 0.02);
+      });
+      before = p;
+    }
+  });
+  it("starts with the key outside the lock", () => expect(L.tipX + lockPose(0, 0).keyX).toBeLessThan(0.035));
+  it("a different key does not line the pins up", () => {
+    const wrong = [0.38, 0.38, 0.38, 0.38, 0.38].map((h, i) => h + keyPinLength(i));
+    expect(wrong.filter((s) => Math.abs(s - L.shearY) < 0.0015).length).toBeLessThan(5);
+  });
+  it("the bar goes from key outside, through lined up, to turned", () => {
+    expect(lockAt(0).keyX).toBeCloseTo(-L.slide, 9);
+    expect(lockAt(STAGES.inBy).free).toBe(true);
+    expect(lockAt(0.6).turn).toBe(0);
+    expect(lockAt(1).turn).toBeGreaterThan(1);
+  });
+});
+
+describe("lock: the scene file and the drawing agree", () => {
+  it("same parts, same places, with the key out and with the key in", () => {
+    expect(Object.keys(lock.shapes!).sort()).toEqual(scene.parts.map((p) => p.id).sort());
+    for (const p of scene.parts) p.pos.forEach((v, i) => expect(v, p.id).toBeCloseTo(LOCK_POSITIONS[p.id][i], 3));
+    const inAt = positionsAt(scene, 2);
+    const p = lockPose(1, 0);
+    for (let i = 0; i < 5; i++) {
+      expect(inAt.get(`keypin${i + 1}`)![1]).toBeCloseTo(p.tips[i] + keyPinLength(i) / 2, 4);
+      expect(inAt.get(`driver${i + 1}`)![1]).toBeCloseTo(p.splits[i] + L.driver / 2, 4);
+      expect(inAt.get(`bit${i + 1}`)![0]).toBeCloseTo(L.pinX[i], 6);
+    }
+  });
+});
