@@ -221,7 +221,7 @@ try {
 
   // ---------- Ask anything: mocked API (invalid -> repaired) ----------
   const FAKE_KEY = "sk-ant-test-key-1234567890";
-  const heatPump = JSON.parse(readFileSync(join(root, "src/scenes/heat-pump.json"), "utf8"));
+  const heatPump = JSON.parse(readFileSync(join(root, "src/core/example-scene.json"), "utf8"));
   const broken = { ...heatPump, id: "Bad Id", title: "Mock fridge" };
   const fixed = { ...heatPump, id: "mock-fridge", title: "Mock fridge: how a refrigerator works" };
   const apiCalls = [];

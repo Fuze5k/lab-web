@@ -2,6 +2,7 @@ import { BRAND } from "../brand";
 import { catalog } from "../catalog";
 import type { Scene } from "../core/scene";
 import { clear, h } from "../dom";
+import { models } from "../models";
 import { SceneViewer } from "../viewer/viewer";
 import { timelineBar } from "./timeline";
 
@@ -241,7 +242,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       step = Math.max(0, Math.min(next.steps.length - 1, nextStep));
       if (sceneChanged) {
         selected = null;
-        viewer.load(next);
+        viewer.load(next, isCustom ? {} : models[next.id]);
         bar3d.attach(viewer.timeline);
         layout();
         fillSelect();

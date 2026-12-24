@@ -813,7 +813,7 @@
   },
   {
    "title": "The error moves backward",
-   "text": "Backpropagation works out how much each weight contributed to the error and nudges every weight a little in the direction that reduces it.",
+   "text": "Backpropagation works out how much each weight contributed to the error. Then every weight is nudged a little in the direction that reduces it.",
    "highlight": [
     "hid1",
     "hid2",

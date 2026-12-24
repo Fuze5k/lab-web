@@ -2,21 +2,38 @@
  "schema": "conceptlab/1",
  "id": "hydro-dam",
  "title": "How a dam turns falling water into electricity",
- "summary": "Height, gravity, a turbine and a generator turn a river into electric power.",
+ "summary": "Height, gravity, a turbine and a generator turn a river into electric power. The dam is cut open along its water pipe.",
  "parts": [
+  {
+   "id": "rock",
+   "name": "Bedrock",
+   "shape": "box",
+   "pos": [
+    0,
+    0.01,
+    -0.17
+   ],
+   "size": [
+    1.2,
+    0.1,
+    0.34
+   ],
+   "color": "#b8a48b",
+   "info": "The solid rock the dam stands on. The front is cut away along the middle of the water pipe."
+  },
   {
    "id": "reservoir",
    "name": "Reservoir",
    "shape": "box",
    "pos": [
-    -0.35,
-    0.3,
-    0.0
+    -0.3595,
+    0.33,
+    -0.17
    ],
    "size": [
-    0.5,
-    0.55,
-    0.5
+    0.479,
+    0.54,
+    0.338
    ],
    "color": "#3b82f6",
    "opacity": 0.5,
@@ -27,141 +44,170 @@
    "name": "Dam wall",
    "shape": "box",
    "pos": [
-    -0.05,
+    0,
     0.35,
-    0.0
+    -0.17
    ],
    "size": [
-    0.14,
+    0.29,
     0.7,
-    0.5
+    0.34
    ],
-   "color": "#9ca3af",
-   "opacity": 0.6,
-   "info": "A thick wall that holds the water back and creates the height difference, called the head."
+   "color": "#c3cad6",
+   "info": "A thick wall that holds the water back and creates the height difference, called the head. It is widest at the bottom, where the water pushes hardest."
   },
   {
-   "id": "penstock_v",
-   "name": "Penstock (falling)",
+   "id": "penstock",
+   "name": "Penstock",
    "shape": "cylinder",
    "pos": [
-    -0.05,
-    0.36,
-    0.0
+    0.03,
+    0.29,
+    0
    ],
    "size": [
-    0.05,
-    0.48,
-    0.05
+    0.06,
+    0.4,
+    0.06
    ],
    "color": "#1d4ed8",
-   "info": "A big pipe that guides water down from the reservoir. The farther it falls, the faster and more forceful the water gets."
+   "opacity": 0.5,
+   "info": "A big pipe that guides water down from the reservoir to the turbine. The farther the water falls, the more energy it can hand over."
   },
   {
-   "id": "penstock_h",
-   "name": "Penstock (to turbine)",
-   "shape": "cylinder",
+   "id": "powerhouse",
+   "name": "Powerhouse",
+   "shape": "box",
    "pos": [
-    0.045,
-    0.12,
-    0.0
+    0.27,
+    0.3,
+    -0.08
    ],
    "size": [
-    0.05,
-    0.19,
-    0.05
+    0.25,
+    0.26,
+    0.16
    ],
-   "color": "#1d4ed8",
-   "rot": [
-    0.0,
-    0.0,
-    90.0
-   ],
-   "info": "The last stretch of pipe that aims the fast water at the turbine."
+   "color": "#d9dfe9",
+   "info": "The building over the machines, cut open at the front."
   },
   {
    "id": "turbine",
    "name": "Turbine",
    "shape": "cylinder",
    "pos": [
-    0.14,
-    0.12,
-    0.0
+    0.265,
+    0.11,
+    0
    ],
    "size": [
-    0.13,
-    0.04,
-    0.13
+    0.136,
+    0.06,
+    0.136
    ],
-   "color": "#f97316",
+   "color": "#fb923c",
    "anim": {
     "type": "spin",
     "axis": "y",
-    "speed": 1.0
+    "speed": 0.6
    },
-   "info": "A wheel with curved blades. The pushing water spins it, turning the water's energy into rotation."
+   "info": "A wheel with angled blades. The pushing water spins it, turning the water's energy into rotation."
   },
   {
    "id": "shaft",
    "name": "Shaft",
    "shape": "cylinder",
    "pos": [
-    0.14,
-    0.2,
-    0.0
+    0.265,
+    0.195,
+    0
    ],
    "size": [
-    0.025,
-    0.14,
-    0.025
+    0.022,
+    0.13,
+    0.022
    ],
    "color": "#64748b",
    "anim": {
     "type": "spin",
     "axis": "y",
-    "speed": 1.0
+    "speed": 0.6
    },
-   "info": "Connects the turbine to the generator above it."
+   "info": "Connects the turbine to the generator above it, so both turn together."
   },
   {
    "id": "generator",
-   "name": "Generator",
+   "name": "Generator: spinning magnets",
    "shape": "cylinder",
    "pos": [
-    0.14,
-    0.3,
-    0.0
+    0.265,
+    0.31,
+    0
    ],
    "size": [
-    0.12,
-    0.14,
-    0.12
+    0.114,
+    0.1,
+    0.114
    ],
    "color": "#facc15",
    "anim": {
     "type": "spin",
     "axis": "y",
-    "speed": 1.0
+    "speed": 0.6
    },
-   "info": "Magnets spin past coils of wire and push electric current through them. Modern hydropower plants turn roughly 90% of the water's energy into electricity."
+   "info": "Magnets on a drum, turned by the shaft. As they sweep past the coils they push electric current through the wire. Big hydropower plants turn about 90% of the water's energy into electricity."
+  },
+  {
+   "id": "coils",
+   "name": "Generator: wire coils",
+   "shape": "cylinder",
+   "pos": [
+    0.265,
+    0.31,
+    0
+   ],
+   "size": [
+    0.176,
+    0.112,
+    0.176
+   ],
+   "color": "#d98a55",
+   "info": "Coils of copper wire that stand still around the magnets. The front half of the ring is cut away. The current starts here."
   },
   {
    "id": "tailwater",
    "name": "River below the dam",
    "shape": "box",
    "pos": [
-    0.4,
-    0.07,
-    0.0
+    0.386,
+    0.055,
+    -0.095
    ],
    "size": [
-    0.4,
-    0.1,
-    0.5
+    0.426,
+    0.07,
+    0.188
    ],
    "color": "#60a5fa",
    "opacity": 0.5,
    "info": "After the turbine the water flows on down the river. It is not used up."
+  },
+  {
+   "id": "transformer",
+   "name": "Transformer",
+   "shape": "box",
+   "pos": [
+    0.31,
+    0.468,
+    -0.085
+   ],
+   "size": [
+    0.075,
+    0.05,
+    0.074
+   ],
+   "color": "#0f766e",
+   "info": "Raises the voltage before the electricity leaves: high voltage wastes much less energy over long distances."
   },
   {
    "id": "pylon",
@@ -169,93 +215,123 @@
    "shape": "box",
    "pos": [
     0.5,
-    0.3,
-    0.0
+    0.39,
+    -0.235
    ],
    "size": [
-    0.04,
-    0.6,
-    0.04
+    0.09,
+    0.54,
+    0.2
    ],
    "color": "#475569",
-   "info": "Carries the electricity away over high-voltage lines."
+   "info": "Holds the high-voltage wires far above the ground."
   },
   {
-   "id": "crossbar",
+   "id": "lines",
    "name": "Power line",
    "shape": "box",
    "pos": [
-    0.4,
-    0.58,
-    0.0
+    0.45,
+    0.52,
+    -0.2
    ],
    "size": [
-    0.36,
-    0.03,
-    0.03
+    0.3,
+    0.1,
+    0.2
    ],
-   "color": "#475569",
-   "info": "A transformer raises the voltage first: high voltage wastes much less energy over long distances."
+   "color": "#334155",
+   "info": "The wires that carry the electricity away to towns."
   }
  ],
  "flows": [
   {
    "id": "water",
    "label": "Falling water",
-   "color": "#38bdf8",
+   "color": "#0ea5e9",
    "points": [
     [
-     -0.3,
-     0.6,
-     0.0
+     -0.52,
+     0.54,
+     -0.04
     ],
     [
-     -0.05,
-     0.6,
-     0.0
+     -0.2,
+     0.48,
+     0
     ],
     [
-     -0.05,
-     0.12,
-     0.0
+     -0.065,
+     0.455,
+     0
     ],
     [
-     0.14,
-     0.12,
-     0.0
+     0.085,
+     0.155,
+     0
     ],
     [
-     0.4,
+     0.2,
+     0.112,
+     0
+    ],
+    [
+     0.262,
      0.1,
+     0.03
+    ],
+    [
+     0.29,
+     0.06,
      0.0
+    ],
+    [
+     0.59,
+     0.055,
+     0
     ]
    ],
-   "speed": 0.25,
-   "dots": 8
+   "speed": 0.22,
+   "dots": 9
   },
   {
    "id": "power",
    "label": "Electricity",
-   "color": "#fde047",
+   "color": "#f59e0b",
    "points": [
     [
-     0.14,
-     0.36,
-     0.0
+     0.265,
+     0.39,
+     0
     ],
     [
-     0.14,
-     0.58,
-     0.0
+     0.265,
+     0.455,
+     -0.04
     ],
     [
-     0.58,
-     0.58,
-     0.0
+     0.31,
+     0.468,
+     -0.075
+    ],
+    [
+     0.4,
+     0.468,
+     -0.11
+    ],
+    [
+     0.5,
+     0.505,
+     -0.14
+    ],
+    [
+     0.595,
+     0.485,
+     -0.14
     ]
    ],
    "speed": 0.3,
-   "dots": 5
+   "dots": 6
   }
  ],
  "steps": [
@@ -269,10 +345,10 @@
   },
   {
    "title": "Gravity speeds it up",
-   "text": "Water enters the penstock and falls. Stored height energy becomes the energy of fast-moving water.",
+   "text": "Water enters the penstock and falls. The energy it had from its height becomes the push and speed of the water at the bottom.",
    "highlight": [
-    "penstock_v",
-    "penstock_h"
+    "penstock",
+    "reservoir"
    ],
    "flows": [
     "water"
@@ -280,10 +356,11 @@
   },
   {
    "title": "The turbine spins",
-   "text": "The fast water hits the turbine blades and spins the wheel. The water leaves into the river below.",
+   "text": "The water pushes on the turbine blades and spins the wheel. Then it leaves into the river below.",
    "highlight": [
     "turbine",
-    "tailwater"
+    "tailwater",
+    "penstock"
    ],
    "flows": [
     "water"
@@ -291,10 +368,11 @@
   },
   {
    "title": "The generator makes electricity",
-   "text": "The shaft spins the generator. Spinning magnets near wire coils make an electric current.",
+   "text": "The shaft turns the magnets of the generator. Magnets moving past wire coils make an electric current.",
    "highlight": [
     "shaft",
-    "generator"
+    "generator",
+    "coils"
    ],
    "flows": [
     "power"
@@ -304,8 +382,9 @@
    "title": "Power goes to the grid",
    "text": "A transformer raises the voltage and power lines carry the electricity to towns. Hydropower supplies about 14% of the world's electricity.",
    "highlight": [
+    "transformer",
     "pylon",
-    "crossbar"
+    "lines"
    ],
    "flows": [
     "power",

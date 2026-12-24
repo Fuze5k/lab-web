@@ -38,7 +38,6 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Flow, Part, Scene } from "../core/scene";
 import { pointAt, positionsAt } from "../core/steps";
-import { models } from "../models";
 import type { Arrival, Rig, SceneModel, Timeline } from "../models/types";
 import { centreOf, type Direction, type Fit, fitView, type Insets, NO_INSETS, outline, sphereDirections, towards, type XYZ } from "./framing";
 
@@ -49,12 +48,15 @@ const FOV = 28;
 const AXIS: Record<string, Vector3> = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) };
 const FADE_TO = new Color(0xc3cde2);
 const UP = new Vector3(0, 1, 0);
+/** Degrees to each side. */
+const SWAY = 24;
 const ZOOM_IN = 0.35;
 const ZOOM_OUT = 1.5;
 
 export interface ViewerOptions {
   interactive?: boolean;
-  autoRotate?: boolean;
+  /** Swing slowly from side to side until the visitor takes hold: a cut-open model has a front. */
+  sway?: boolean;
   pixelRatio?: number;
   /** Free pixels to keep around the model. Default: 4.5 % of the stage's shorter side, 14 to 44. */
   margin?: number;
@@ -74,6 +76,7 @@ interface PartView {
   opacity: number;
   fade: number;
   maxFade: number;
+  shadow: boolean;
   glow: number;
   driven: boolean;
   /** Faded parts that wrap a highlighted one turn to glass instead of hiding it. */
@@ -173,13 +176,13 @@ export class SceneViewer {
 
   // Framing: the outline of the model through all its steps, the point the camera looks at, and how far to stand.
   private points: Float32Array = new Float32Array([0, 0, 0, 0, 1, 0]);
-  private spun: Float32Array | null = null;
   private home: Direction = DEFAULT_VIEW;
   private homeFit: Fit = NO_FIT;
   private zoom = 1;
   private radius = 3;
   private size = { w: 1, h: 1 };
   private insets: Insets = NO_INSETS;
+  private swaying = false;
   private camAnim: { from: Direction; fromZoom: number; t: number } | null = null;
 
   constructor(
@@ -221,9 +224,11 @@ export class SceneViewer {
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.enablePan = false;
     this.controls.enabled = opts.interactive !== false;
-    this.controls.autoRotate = !!opts.autoRotate && !this.calm;
-    this.controls.autoRotateSpeed = 0.9;
-    this.controls.addEventListener("start", () => (this.camAnim = null));
+    this.swaying = !!opts.sway && !this.calm;
+    this.controls.addEventListener("start", () => {
+      this.camAnim = null;
+      this.swaying = false;
+    });
 
     if (opts.interactive !== false) {
       canvas.addEventListener("pointerdown", this.onPointerDown);
@@ -277,12 +282,11 @@ export class SceneViewer {
     this.scene3.add(this.floor);
   }
 
-  load(scene: Scene) {
+  /** `model` holds the drawn shapes of a bundled scene; generated scenes have none and use the plain shapes in their file. */
+  load(scene: Scene, model: SceneModel = {}) {
     this.clearScene();
     this.scene = scene;
-    // Real shapes belong to the bundled scenes; a generated scene that happens to share an id has its own parts.
-    const model = models[scene.id];
-    this.model = model && Object.keys(model.shapes ?? {}).every((id) => scene.parts.some((p) => p.id === id)) ? model : {};
+    this.model = model;
     this.step = 0;
     this.selected = null;
     for (const part of scene.parts) this.parts.push(this.buildPart(part));
@@ -377,6 +381,7 @@ export class SceneViewer {
       opacity: baseOpacity,
       fade: 0,
       maxFade: finish?.fade ?? 1,
+      shadow: finish?.shadow ?? true,
       glow: 0,
       driven: false,
       wraps: new Set(),
@@ -476,21 +481,6 @@ export class SceneViewer {
     const c = centreOf(this.points);
     this.controls.target.set(...c);
 
-    // A model that turns by itself keeps one distance: frame the shape it sweeps out in a full turn.
-    this.spun = null;
-    if (this.opts.autoRotate) {
-      const ring: number[] = [];
-      for (let k = 0; k < 24; k++) {
-        const a = (k / 24) * Math.PI * 2;
-        for (let i = 0; i < this.points.length; i += 3) {
-          const x = this.points[i] - c[0];
-          const z = this.points[i + 2] - c[2];
-          ring.push(c[0] + x * Math.cos(a) + z * Math.sin(a), this.points[i + 1], c[2] - x * Math.sin(a) + z * Math.cos(a));
-        }
-      }
-      this.spun = outline(ring, FINE_DIRECTIONS);
-    }
-
     // The model stands on the floor, whatever height its author gave it; light and shadow follow it.
     let lowest = Infinity;
     let reach = 0;
@@ -571,17 +561,24 @@ export class SceneViewer {
   }
 
   private refit() {
-    this.homeFit = fitView(this.points, this.targetXYZ, this.home, FOV, this.viewport());
+    this.homeFit = this.fitHome();
     this.look(this.direction(), this.zoom);
+  }
+
+  /** The starting distance; a swaying model gets the largest one it needs on its way, so it does not breathe. */
+  private fitHome(): Fit {
+    const at = (az: number) => fitView(this.points, this.targetXYZ, { az, el: this.home.el }, FOV, this.viewport());
+    const fit = at(this.home.az);
+    if (this.opts.sway) for (const d of [-SWAY, -SWAY / 2, SWAY / 2, SWAY]) fit.distance = Math.max(fit.distance, at(this.home.az + d).distance);
+    return fit;
   }
 
   /** Put the camera in a direction, as close as the whole model allows (times the visitor's zoom). */
   private look(dir: Direction, zoom: number) {
     const vp = this.viewport();
     const target = this.targetXYZ;
-    if (this.spun) this.homeFit = fitView(this.spun, target, { az: 0, el: dir.el }, FOV, vp);
-    else if (this.homeFit === NO_FIT) this.homeFit = fitView(this.points, target, this.home, FOV, vp);
-    const fit = this.spun ? this.homeFit : fitView(this.points, target, dir, FOV, vp);
+    if (this.homeFit === NO_FIT) this.homeFit = this.fitHome();
+    const fit = fitView(this.points, target, dir, FOV, vp);
     // Stay at the starting distance while the visitor turns the model; step back only where it would be cut off.
     const distance = Math.max(fit.distance, this.homeFit.distance) * zoom;
     this.zoom = zoom;
@@ -605,6 +602,10 @@ export class SceneViewer {
       const turn = ((((this.home.az - a.from.az) % 360) + 540) % 360) - 180;
       this.look({ az: a.from.az + turn * e, el: a.from.el + (this.home.el - a.from.el) * e }, a.fromZoom + (1 - a.fromZoom) * e);
       if (a.t >= 1) this.camAnim = null;
+      return;
+    }
+    if (this.swaying) {
+      this.look({ az: this.home.az + SWAY * Math.sin(this.time * 0.32), el: this.home.el }, this.zoom);
       return;
     }
     // The controls turn and dolly the camera freely; read back what the visitor asked for and re-frame.
@@ -694,7 +695,7 @@ export class SceneViewer {
       mat.depthWrite = solid;
       // Solid parts first, glass after them.
       mesh.renderOrder = solid ? 0 : 1;
-      mesh.castShadow = pv.opacity > 0.7;
+      mesh.castShadow = pv.shadow && pv.opacity > 0.7;
       pv.fadeUniform.value = pv.fade * pv.maxFade;
       mat.emissive.copy(tint).multiplyScalar(pv.glow + glow);
       const chosen = this.selected === part.id;

@@ -20,7 +20,7 @@ export function parseRoute(hash: string): Route {
   };
   if (parts[0] === "s" && parts[1]) return { kind: "scene", id: parts[1], step: toStep(parts[2]) };
   if (parts[0] === "custom") return { kind: "custom", step: toStep(parts[1]) };
-  if (["how", "gallery", "ask", "who"].includes(parts[0] ?? "")) return { kind: "home", section: parts[0] };
+  if (["how", "gallery", "checked", "ask", "who"].includes(parts[0] ?? "")) return { kind: "home", section: parts[0] };
   return { kind: "home" };
 }
 

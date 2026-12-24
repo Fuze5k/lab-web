@@ -1,4 +1,4 @@
-import { catalog } from "../catalog";
+import example from "../core/example-scene.json";
 import { DEFAULT_MODEL, MAX_TOPIC, anthropicClient, generateScene } from "../core/generate";
 import type { Issue, Scene } from "../core/scene";
 import { clear, h } from "../dom";
@@ -10,7 +10,7 @@ const MODELS: [string, string][] = [
   ["claude-haiku-5-5", "Claude Haiku 5.5 (fastest, cheapest)"],
 ];
 
-const exampleJson = () => JSON.stringify(catalog.find((c) => c.scene.id === "heat-pump")!.scene);
+const exampleJson = () => JSON.stringify(example);
 
 export function openAsk(onScene: (scene: Scene) => void) {
   const dialog = h("dialog", { class: "ask-dialog", "aria-labelledby": "ask-title" });
@@ -37,7 +37,7 @@ export function openAsk(onScene: (scene: Scene) => void) {
     "form",
     { class: "ask-form", method: "dialog" },
     h("div", { class: "ask-head" }, h("h2", { id: "ask-title" }, "Ask anything"), h("button", { class: "icon-btn", type: "button", "aria-label": "Close", onclick: () => close() }, "×")),
-    h("p", { class: "ask-lead" }, "Type a topic. Claude builds a new step-by-step 3D explainer from simple shapes, and the same checker that guards the bundled scenes decides whether it may be shown."),
+    h("p", { class: "ask-lead" }, "Type a topic. Claude builds a new step-by-step 3D explainer from simple shapes, and a checker rejects anything that breaks the format. It cannot tell whether the facts are right, so read the result with care."),
     h("label", { for: "ask-topic" }, "What do you want to understand?"),
     topic,
     chips,

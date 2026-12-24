@@ -7,6 +7,8 @@ export interface Finish {
   roughness?: number;
   /** How far the part steps back when a step is not about it: 1 (default) fully, 0 not at all. */
   fade?: number;
+  /** false: casts no shadow (a source of light, for one). */
+  shadow?: boolean;
 }
 
 /** What a rig offers to the page: a bar the visitor can drag to turn the machine by hand. */

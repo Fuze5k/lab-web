@@ -9,101 +9,123 @@
    "name": "Sun",
    "shape": "sphere",
    "pos": [
-    -0.45,
-    0.9,
-    0.0
+    -0.44,
+    0.93,
+    0
    ],
    "size": [
-    0.18,
-    0.18,
-    0.18
+    0.16,
+    0.16,
+    0.16
    ],
-   "color": "#fde047",
+   "color": "#fbbf24",
    "anim": {
     "type": "pulse",
     "axis": "y",
     "speed": 0.3
    },
-   "info": "Sends out light: about half its energy is visible, most of the rest is near-infrared. Not to scale: the real Sun is far bigger and farther away."
+   "info": "Sends out light: a little under half of its energy is visible, most of the rest is near-infrared. Not to scale: the real Sun is far bigger and farther away."
   },
   {
    "id": "surface",
    "name": "Earth's surface",
    "shape": "box",
    "pos": [
-    0.0,
+    0,
     0.03,
-    0.0
+    0
    ],
    "size": [
     1.1,
     0.06,
     0.5
    ],
-   "color": "#2f855a",
+   "color": "#4b9a5b",
    "info": "Land and ocean. They absorb sunlight, warm up, and then give heat back out as infrared radiation."
   },
   {
    "id": "atmosphere",
-   "name": "Atmosphere with greenhouse gases",
+   "name": "Atmosphere",
    "shape": "box",
    "pos": [
-    0.0,
-    0.52,
-    0.0
+    0,
+    0.47,
+    0
    ],
    "size": [
     1.1,
-    0.3,
+    0.46,
     0.5
    ],
    "color": "#60a5fa",
-   "opacity": 0.25,
-   "info": "A thin layer of air. Most of it lets sunlight through, but gases such as water vapour, carbon dioxide and methane absorb infrared heat."
+   "opacity": 0.18,
+   "info": "A thin layer of air, drawn far too thick here. It lets most sunlight through, but gases such as water vapour, carbon dioxide and methane absorb infrared heat."
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud",
+   "shape": "sphere",
+   "pos": [
+    0.13,
+    0.58,
+    -0.04
+   ],
+   "size": [
+    0.18,
+    0.1,
+    0.09
+   ],
+   "color": "#ffffff",
+   "anim": {
+    "type": "bob",
+    "axis": "y",
+    "speed": 0.1
+   },
+   "info": "Clouds, ice and other bright surfaces send part of the sunlight straight back to space."
   },
   {
    "id": "gas1",
    "name": "Greenhouse gas molecule",
    "shape": "sphere",
    "pos": [
-    -0.35,
-    0.45,
-    0.0
+    -0.36,
+    0.4,
+    0.05
    ],
    "size": [
-    0.06,
+    0.08,
     0.06,
     0.06
    ],
-   "color": "#e5e7eb",
+   "color": "#3f4a5f",
    "anim": {
     "type": "bob",
     "axis": "y",
-    "speed": 0.4
+    "speed": 0.25
    },
-   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas2",
    "name": "Greenhouse gas molecule",
    "shape": "sphere",
    "pos": [
-    -0.1,
-    0.55,
-    0.1
+    -0.2,
+    0.52,
+    -0.12
    ],
    "size": [
-    0.06,
+    0.08,
     0.06,
     0.06
    ],
-   "color": "#e5e7eb",
+   "color": "#3f4a5f",
    "anim": {
     "type": "bob",
     "axis": "y",
-    "speed": 0.4
+    "speed": 0.25
    },
-   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas3",
@@ -111,128 +133,171 @@
    "shape": "sphere",
    "pos": [
     0.1,
-    0.42,
-    -0.1
+    0.4,
+    0
    ],
    "size": [
-    0.06,
+    0.08,
     0.06,
     0.06
    ],
-   "color": "#e5e7eb",
+   "color": "#3f4a5f",
    "anim": {
     "type": "bob",
     "axis": "y",
-    "speed": 0.4
+    "speed": 0.25
    },
-   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas4",
    "name": "Greenhouse gas molecule",
    "shape": "sphere",
    "pos": [
-    0.3,
-    0.55,
-    0.05
+    0.33,
+    0.52,
+    0.06
    ],
    "size": [
-    0.06,
+    0.08,
     0.06,
     0.06
    ],
-   "color": "#e5e7eb",
+   "color": "#3f4a5f",
    "anim": {
     "type": "bob",
     "axis": "y",
-    "speed": 0.4
+    "speed": 0.25
    },
-   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas5",
    "name": "Greenhouse gas molecule",
    "shape": "sphere",
    "pos": [
-    0.45,
-    0.45,
-    -0.05
+    0.46,
+    0.38,
+    -0.08
    ],
    "size": [
-    0.06,
+    0.08,
     0.06,
     0.06
    ],
-   "color": "#e5e7eb",
+   "color": "#3f4a5f",
    "anim": {
     "type": "bob",
     "axis": "y",
-    "speed": 0.4
+    "speed": 0.25
    },
-   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   },
   {
    "id": "gas6",
    "name": "Greenhouse gas molecule",
    "shape": "sphere",
    "pos": [
-    0.0,
-    0.62,
-    -0.12
+    -0.04,
+    0.6,
+    0.12
    ],
    "size": [
-    0.06,
+    0.08,
     0.06,
     0.06
    ],
-   "color": "#e5e7eb",
+   "color": "#3f4a5f",
    "anim": {
     "type": "bob",
     "axis": "y",
-    "speed": 0.4
+    "speed": 0.25
    },
-   "info": "A molecule such as CO2 or CH4. It absorbs infrared and re-emits it in all directions, so about half goes back down."
+   "info": "Carbon dioxide (dark with two red), water vapour (red with two white) or methane (dark with four white). It absorbs infrared and sends it out again in all directions, so part of it goes back down."
   }
  ],
  "flows": [
   {
    "id": "sunlight",
    "label": "Sunlight in",
-   "color": "#fde047",
+   "color": "#f59e0b",
    "points": [
     [
      -0.4,
-     0.85,
-     0.0
+     0.86,
+     0
     ],
     [
      -0.2,
-     0.5,
-     0.0
+     0.46,
+     0
     ],
     [
-     -0.05,
-     0.07,
-     0.0
+     -0.03,
+     0.08,
+     0.02
     ]
    ],
-   "speed": 0.3,
+   "speed": 0.28,
+   "dots": 6
+  },
+  {
+   "id": "reflected",
+   "label": "Sunlight bounced back",
+   "color": "#ca8a04",
+   "points": [
+    [
+     -0.36,
+     0.92,
+     0
+    ],
+    [
+     0.08,
+     0.64,
+     0
+    ],
+    [
+     0.34,
+     1.06,
+     0
+    ]
+   ],
+   "speed": 0.28,
    "dots": 6
   },
   {
    "id": "ir_up",
    "label": "Infrared from the surface",
-   "color": "#fb923c",
+   "color": "#ea580c",
    "points": [
     [
-     0.12,
+     0.1,
      0.07,
-     0.0
+     0
     ],
     [
-     0.12,
-     0.4,
-     0.0
+     0.1,
+     0.375,
+     0
+    ]
+   ],
+   "speed": 0.35,
+   "dots": 4
+  },
+  {
+   "id": "ir_up_b",
+   "label": "Infrared from the surface",
+   "color": "#ea580c",
+   "points": [
+    [
+     0.33,
+     0.08,
+     0.06
+    ],
+    [
+     0.33,
+     0.49,
+     0.06
     ]
    ],
    "speed": 0.3,
@@ -241,57 +306,102 @@
   {
    "id": "ir_back",
    "label": "Infrared sent back down",
-   "color": "#ef4444",
+   "color": "#dc2626",
    "points": [
     [
+     0.1,
+     0.4,
+     0
+    ],
+    [
      0.0,
-     0.55,
-     0.0
+     0.24,
+     0.05
     ],
     [
-     0.15,
-     0.3,
-     0.0
-    ],
-    [
-     0.2,
-     0.07,
-     0.0
+     -0.06,
+     0.08,
+     0.08
     ]
    ],
-   "speed": 0.25,
+   "speed": 0.32,
+   "dots": 4
+  },
+  {
+   "id": "ir_back_b",
+   "label": "Infrared sent back down",
+   "color": "#dc2626",
+   "points": [
+    [
+     0.33,
+     0.52,
+     0.06
+    ],
+    [
+     0.24,
+     0.3,
+     0.1
+    ],
+    [
+     0.18,
+     0.09,
+     0.12
+    ]
+   ],
+   "speed": 0.3,
    "dots": 4
   },
   {
    "id": "ir_out",
    "label": "Infrared escaping to space",
-   "color": "#f472b6",
+   "color": "#c026d3",
    "points": [
     [
      0.42,
-     0.07,
-     0.0
+     0.08,
+     0.1
     ],
     [
      0.42,
-     1.05,
-     0.0
+     1.06,
+     0.1
     ]
    ],
-   "speed": 0.3,
-   "dots": 4
+   "speed": 0.25,
+   "dots": 5
+  },
+  {
+   "id": "ir_out_b",
+   "label": "Infrared escaping to space",
+   "color": "#c026d3",
+   "points": [
+    [
+     -0.04,
+     0.62,
+     0.12
+    ],
+    [
+     -0.04,
+     1.06,
+     0.12
+    ]
+   ],
+   "speed": 0.35,
+   "dots": 3
   }
  ],
  "steps": [
   {
    "title": "Sunlight arrives",
-   "text": "Sunlight passes through the atmosphere. About 30% bounces straight back to space from clouds, ice and bright surfaces; most of the rest warms the land and ocean.",
+   "text": "Sunlight passes through the atmosphere. About 30% bounces straight back to space off clouds, particles in the air and bright ground such as ice; most of the rest warms the land and ocean.",
    "highlight": [
     "sun",
-    "atmosphere"
+    "cloud",
+    "surface"
    ],
    "flows": [
-    "sunlight"
+    "sunlight",
+    "reflected"
    ]
   },
   {
@@ -302,12 +412,13 @@
    ],
    "flows": [
     "ir_up",
+    "ir_up_b",
     "sunlight"
    ]
   },
   {
    "title": "Gases catch the heat",
-   "text": "Greenhouse gas molecules absorb the infrared and re-emit it in every direction. Part of it goes back down and warms the surface again.",
+   "text": "Greenhouse gas molecules absorb the infrared and send it out again in every direction. Part of it goes back down and warms the surface again.",
    "highlight": [
     "gas1",
     "gas2",
@@ -318,33 +429,38 @@
    ],
    "flows": [
     "ir_up",
-    "ir_back"
+    "ir_up_b",
+    "ir_back",
+    "ir_back_b"
    ]
   },
   {
    "title": "Some heat still escapes",
-   "text": "Part of the infrared passes through gaps and leaves for space. The balance between heat in and heat out sets the temperature.",
+   "text": "A little infrared slips straight out at wavelengths these gases do not absorb. The rest leaves from higher, colder air. When as much heat leaves as arrives, the temperature holds steady.",
    "highlight": [
-    "atmosphere"
+    "atmosphere",
+    "gas6"
    ],
    "flows": [
     "ir_out",
-    "ir_back"
+    "ir_out_b"
    ]
   },
   {
    "title": "More gas, more warming",
-   "text": "Without greenhouse gases Earth's average surface would be roughly -18 °C instead of about +15 °C (a textbook estimate). Adding more CO2 and methane traps more heat.",
+   "text": "Without greenhouse gases the surface would average more than 30 °C colder, far below freezing; today it is about +15 °C. Adding more CO2 and methane traps more heat, so the surface warms.",
    "highlight": [
     "gas1",
     "gas2",
     "gas3",
     "gas4",
     "gas5",
-    "gas6"
+    "gas6",
+    "surface"
    ],
    "flows": [
     "ir_back",
+    "ir_back_b",
     "ir_out"
    ]
   }

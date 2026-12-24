@@ -1,9 +1,10 @@
-import { BRAND, ISSUES_URL } from "../brand";
+import { BRAND, FACTCHECK_URL, ISSUES_URL } from "../brand";
 import { byId, catalog } from "../catalog";
 import { clear, h } from "../dom";
+import { models } from "../models";
 import { SceneViewer } from "../viewer/viewer";
 
-const HERO_ID = "neural-network";
+const HERO_ID = "four-stroke-engine";
 
 export interface Landing {
   dispose: () => void;
@@ -22,7 +23,7 @@ async function makeThumbnails(onReady: (id: string, url: string) => void, isAliv
     let url = thumbCache.get(entry.scene.id);
     if (!url) {
       v ??= new SceneViewer(off, { interactive: false, pixelRatio: 1.5, margin: 26 });
-      v.load(entry.scene);
+      v.load(entry.scene, models[entry.scene.id]);
       url = v.snapshot(entry.thumbStep);
       thumbCache.set(entry.scene.id, url);
     }
@@ -41,10 +42,10 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
   const heroHost = h("div", { class: "hero-viewer" });
   const caption = h("div", { class: "hero-caption" });
   const heroStage = h("div", { class: "hero-stage" }, heroHost, caption);
-  const heroViewer = new SceneViewer(heroHost, { interactive: true, autoRotate: true });
+  const heroViewer = new SceneViewer(heroHost, { interactive: true, sway: true });
   // The caption pill sits at the bottom of the stage.
   heroViewer.setInsets({ top: 0, right: 0, bottom: 56, left: 0 });
-  heroViewer.load(hero);
+  heroViewer.load(hero, models[HERO_ID]);
   let heroStep = 0;
   const showHeroStep = () => {
     heroViewer.setStep(heroStep);
@@ -85,10 +86,10 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       h(
         "div",
         { class: "cta-row" },
-        h("a", { class: "btn primary big", href: "#/s/neural-network/1" }, "See how a network learns"),
+        h("a", { class: "btn primary big", href: "#/s/four-stroke-engine/1" }, "Open the engine"),
         h("a", { class: "btn ghost big", href: "#/gallery" }, "Browse six explainers"),
       ),
-      h("p", { class: "fine" }, "Free and open source. Works on phones, tablets and laptops."),
+      h("p", { class: "fine" }, "Free and open source. Made for phones, tablets and laptops; tested in Chrome."),
     ),
     heroStage,
   );
@@ -100,8 +101,8 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     h(
       "div",
       { class: "grid3" },
-      card("1", "Pick a topic", "Six hand-checked explainers are ready: engines, energy, locks, climate and machine learning. Each has four to five steps."),
-      card("2", "Step through it", "Every step highlights the parts that matter, dims the rest, and animates what flows or moves. Use the arrow keys or the buttons."),
+      card("1", "Pick a topic", "Six explainers are ready: engines, energy, locks, climate and machine learning. Each has four or five steps."),
+      card("2", "Step through it", "Every step colours the parts that matter, pales the rest, and shows what flows or moves. The engine and the lock have a bar: drag it and turn them by hand."),
       card("3", "Turn it, tap it", "Orbit with a finger or mouse. Tap any part for a card that says what it is and why it is there. Every step has its own link to share."),
     ),
   );
@@ -120,7 +121,21 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       ),
     );
   }
-  const gallery = h("section", { class: "block", id: "gallery" }, h("h2", {}, "Six explainers, ready now"), h("p", { class: "sub" }, "Explanations checked by hand against standard references. Each one opens in your browser."), gridEl);
+  const gallery = h("section", { class: "block", id: "gallery" }, h("h2", {}, "Six explainers, ready now"), h("p", { class: "sub" }, "Written and checked by an AI, not by an engineer or a teacher. ", h("a", { href: "#/checked" }, "How they were checked, exactly"), "."), gridEl);
+
+  const checked = h(
+    "section",
+    { class: "block checked", id: "checked" },
+    h("h2", {}, "How the six were checked, exactly"),
+    h(
+      "div",
+      { class: "grid3" },
+      card("Who", "An AI, no outside expert", "Claude, an AI model, wrote the texts, drew the models and checked both. No engineer, scientist or teacher has reviewed them yet."),
+      card("Numbers", "Compared with named pages", "On 24 December 2026 the figures in the texts were compared with pages from NASA, the IEA, Energy Systems Catapult, Ember and Wikipedia. One, the 90% efficiency of hydropower, was only seen in search results."),
+      card("Models", "Simplified, not to scale", "In the engine and the lock one number places every moving part, and automatic tests check that rod, crank, valves, key and pins stay connected. It is a drawing that moves, not a physics simulation."),
+    ),
+    h("p", { class: "sub" }, h("a", { href: FACTCHECK_URL, target: "_blank", rel: "noopener" }, "The full list of claims and sources"), " · ", h("a", { href: ISSUES_URL, target: "_blank", rel: "noopener" }, "Tell us about a mistake")),
+  );
 
   const askSection = h(
     "section",
@@ -134,7 +149,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
         h("span", { class: "eyebrow" }, "Optional"),
         h("h2", {}, "Ask for something we did not build"),
         h("p", { class: "sub" }, "Paste your own Anthropic API key, type a topic, and Claude assembles a new explainer in the same open format. A strict checker rejects anything malformed, and sends the exact problems back once so the model can fix them."),
-        h("ul", { class: "ticks" }, h("li", {}, "Your key stays in this tab’s memory and goes only to api.anthropic.com."), h("li", {}, "No account, no server of ours in between."), h("li", {}, "You pay Anthropic directly, a few cents per scene.")),
+        h("ul", { class: "ticks" }, h("li", {}, "Your key stays in this tab’s memory and goes only to api.anthropic.com."), h("li", {}, "No account, no server of ours in between."), h("li", {}, "You pay Anthropic directly for what the model uses."), h("li", {}, "The checker looks at the format, not at the facts: read a generated explainer with care.")),
         h("button", { class: "btn primary big", type: "button", onclick: () => handlers.openAsk() }, "Ask anything"),
       ),
       h(
@@ -162,11 +177,11 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     "footer",
     { class: "site-footer" },
     h("div", {}, h("strong", {}, BRAND), " · open source under the MIT licence · built with three.js"),
-    h("div", { class: "muted" }, "No ads, no cookies. Visits are counted with Cloudflare Web Analytics, which sets no cookies and tracks no individual visitors. Explanations are written for general readers; check anything you rely on for work or study against a textbook."),
+    h("div", { class: "muted" }, "No ads, no cookies. Visits are counted with Cloudflare Web Analytics, which sets no cookies and tracks no individual visitors. Explanations are simplified for general readers; check anything you rely on for work or study against a textbook."),
     h("div", {}, "Found a mistake or something broken? ", h("a", { href: ISSUES_URL, target: "_blank", rel: "noopener" }, "Tell us on GitHub"), "."),
   );
 
-  host.append(nav, h("main", {}, heroSection, how, gallery, askSection, who), footer);
+  host.append(nav, h("main", {}, heroSection, how, gallery, checked, askSection, who), footer);
 
   void makeThumbnails(
     (id, url) => {

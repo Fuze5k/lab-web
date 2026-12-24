@@ -24,7 +24,7 @@ describe("bundled scenes", () => {
 });
 
 describe("live flow: validator gate and one repair round", () => {
-  const good = readFileSync(new URL("../src/scenes/heat-pump.json", import.meta.url), "utf8");
+  const good = readFileSync(new URL("../src/core/example-scene.json", import.meta.url), "utf8");
   const broken = JSON.stringify({ ...JSON.parse(good), id: "Bad Id" });
   const run = (replies: string[]) => {
     const seen: string[] = [];
