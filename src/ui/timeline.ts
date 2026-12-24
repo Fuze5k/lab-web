@@ -66,7 +66,7 @@ export function timelineBar(): TimelineBar {
       if (!t) return;
       range.setAttribute("aria-label", t.label);
       range.title = t.label;
-      for (const s of t.segments) segments.append(h("span", { class: "tl-seg", style: `flex:${s.span};--c:${s.color}` }, s.label));
+      for (const s of t.segments) segments.append(h("span", { class: "tl-seg", style: `flex:${s.span};--c:${s.color}` }, h("span", {}, s.label), s.mark ? h("span", { class: "tl-mark" }, s.mark) : null));
       sync();
     },
     sync,

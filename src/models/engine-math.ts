@@ -34,7 +34,7 @@ export const CAM_Y = ENGINE.stemTop + ENGINE.camBase;
 
 /** Crank degrees at which the plug fires: a little before the top, because the burn takes time. */
 export const SPARK_AT = 350;
-const SPARK_FOR = 24;
+const SPARK_FOR = 34;
 /** The flame has crossed the whole chamber by here. */
 const BURN_END = 395;
 
@@ -155,42 +155,55 @@ export function puff(order: number, degrees: number): Puff {
 
 // ---------- playing a stroke ----------
 
-/** Seconds: one stroke in slow motion, a pause to look at it, then the other three pass quickly. */
-export const PACE = { slow: 3.2, pause: 1.1, quick: 0.55, steady: 1.5 } as const;
+/** Seconds: one stroke in slow motion, a pause to look at it, then the rest of the cycle passes quickly. */
+export const PACE = { slow: 3.4, pause: 1.1, quick: 0.55, steady: 1.5 } as const;
+
+/** What each step shows in slow motion. The spark belongs to "power", so that step begins a little before the top. */
+export const SHOWN: [number, number][] = [
+  [0, 180],
+  [180, SPARK_AT - 5],
+  [SPARK_AT - 5, 540],
+  [540, 720],
+];
 
 /**
  * Where the crank is after `dt` more seconds. `focus` is the stroke a step is about (null: run evenly).
  * The crank only ever turns forward, so nothing jumps.
  */
 export function advance(degrees: number, dt: number, focus: StrokeIndex | null, paused: number): { deg: number; paused: number } {
-  let deg = degrees;
+  let deg = wrap(degrees);
+  if (focus === null) return { deg: wrap(deg + (dt * STROKE) / PACE.steady), paused: 0 };
+  const [from, to] = SHOWN[focus];
+  // Pause a hair before the end, so that the pause still belongs to the stroke it closes.
+  const stop = to - 0.01;
   let left = dt;
   let hold = paused;
-  // A frame can cross a stroke boundary: spend its time piece by piece.
-  for (let guard = 0; guard < 12 && left > 1e-6; guard++) {
+  // One frame can cross a boundary: spend its time piece by piece.
+  for (let guard = 0; guard < 12 && left > 1e-9; guard++) {
     if (hold > 0) {
       const used = Math.min(hold, left);
       hold -= used;
       left -= used;
-      if (hold > 1e-9) break;
-      hold = 0;
-      deg = Math.ceil(deg / STROKE) * STROKE;
+      if (hold <= 1e-9) {
+        hold = 0;
+        deg = wrap(to);
+      }
       continue;
     }
-    const stroke = strokeOf(deg);
-    const seconds = focus === null ? PACE.steady : stroke === focus ? PACE.slow : PACE.quick;
-    const speed = STROKE / seconds;
-    const end = (Math.floor(deg / STROKE + 1e-9) + 1) * STROKE;
-    const toEnd = (end - deg) / speed;
-    if (left < toEnd) {
+    const slow = deg >= from && deg < stop;
+    const speed = STROKE / (slow ? PACE.slow : PACE.quick);
+    // The next boundary ahead: the end of the shown stretch, or its start (which may lie in the next cycle).
+    const next = slow ? stop : deg < from ? from : from + CYCLE;
+    const seconds = (next - deg) / speed;
+    if (left < seconds) {
       deg += left * speed;
       left = 0;
     } else {
-      left -= toEnd;
-      // Pause a hair before the end, so that the pause still belongs to the stroke it closes.
-      if (focus !== null && stroke === focus) hold = PACE.pause;
-      deg = hold > 0 ? end - 0.01 : end;
+      left -= seconds;
+      deg = next;
+      if (slow) hold = PACE.pause;
     }
+    if (deg >= CYCLE) deg -= CYCLE;
   }
   return { deg, paused: hold };
 }

@@ -56,7 +56,7 @@ export interface ViewerOptions {
   interactive?: boolean;
   autoRotate?: boolean;
   pixelRatio?: number;
-  /** Free pixels to keep around the model. Default: 6 % of the stage's shorter side, 14 to 56. */
+  /** Free pixels to keep around the model. Default: 4.5 % of the stage's shorter side, 14 to 44. */
   margin?: number;
 }
 
@@ -67,10 +67,13 @@ interface PartView {
   fadeUniform: { value: number };
   baseQuat: Quaternion;
   baseScale: Vector3;
+  /** The part's own spin axis. */
+  axis: Vector3;
   color: Color;
   target: Vector3;
   opacity: number;
   fade: number;
+  maxFade: number;
   glow: number;
   driven: boolean;
   /** Faded parts that wrap a highlighted one turn to glass instead of hiding it. */
@@ -347,9 +350,13 @@ export class SceneViewer {
     mesh.receiveShadow = baseOpacity >= 0.9;
     const baseScale = shape ? new Vector3(1, 1, 1) : new Vector3(...part.size);
     mesh.scale.copy(baseScale);
-    const baseQuat = new Quaternion().setFromEuler(
+    const rotation = new Quaternion().setFromEuler(
       new Euler(...((part.rot ?? [0, 0, 0]).map((d) => (d * Math.PI) / 180) as [number, number, number]), "ZYX"),
     );
+    // A drawn shape is already turned the right way; the scene file's rotation still says which way its own axes point.
+    const baseQuat = shape ? new Quaternion() : rotation;
+    const axis = AXIS[part.anim?.axis ?? "y"].clone();
+    if (shape) axis.applyQuaternion(rotation);
     mesh.quaternion.copy(baseQuat);
     mesh.position.set(...part.pos);
     mesh.userData.partId = part.id;
@@ -364,10 +371,12 @@ export class SceneViewer {
       fadeUniform,
       baseQuat,
       baseScale,
+      axis,
       color,
       target: new Vector3(...part.pos),
       opacity: baseOpacity,
       fade: 0,
+      maxFade: finish?.fade ?? 1,
       glow: 0,
       driven: false,
       wraps: new Set(),
@@ -408,6 +417,8 @@ export class SceneViewer {
     };
     const boxes = this.parts.map(box);
     this.parts.forEach((outer, i) => {
+      // Drawn models are already cut open where it matters.
+      if (this.model.shapes?.[outer.part.id]) return;
       this.parts.forEach((inner, j) => {
         if (i !== j && boxes[i].containsPoint(boxes[j].getCenter(new Vector3())) && boxes[i].getSize(new Vector3()).length() > boxes[j].getSize(new Vector3()).length())
           outer.wraps.add(inner.part.id);
@@ -440,7 +451,7 @@ export class SceneViewer {
         const swell = a?.type === "pulse" ? 1.1 : 1;
         for (let k = 0; k < spins; k++) {
           q.copy(pv.baseQuat);
-          if (spins > 1) q.multiply(new Quaternion().setFromAxisAngle(AXIS[a!.axis ?? "y"], (k / spins) * Math.PI * 2));
+          if (spins > 1) q.multiply(new Quaternion().setFromAxisAngle(pv.axis, (k / spins) * Math.PI * 2));
           for (const bob of a?.type === "bob" ? [-0.02, 0.02] : [0]) add(pv, m.compose(new Vector3(pos.x, pos.y + bob, pos.z), q, pv.baseScale.clone().multiplyScalar(swell)));
         }
       }
@@ -490,7 +501,7 @@ export class SceneViewer {
     this.floor.position.set(c[0], lowest - 0.002, c[2]);
     this.floor.scale.set(Math.max(1.6, reach * 4.2), 1, Math.max(1.6, reach * 4.2));
     this.key.target.position.set(...c);
-    this.key.position.set(c[0] + 1.0, c[1] + 2.1, c[2] + 1.9);
+    this.key.position.set(c[0] + 0.75, c[1] + 2.7, c[2] + 1.6);
   }
 
   setStep(index: number, arrival: Arrival = "glide") {
@@ -552,7 +563,7 @@ export class SceneViewer {
 
   private viewport() {
     const { w, h } = this.size;
-    return { width: w, height: h, insets: this.insets, margin: this.opts.margin ?? Math.max(14, Math.min(56, Math.min(w, h) * 0.06)) };
+    return { width: w, height: h, insets: this.insets, margin: this.opts.margin ?? Math.max(14, Math.min(44, Math.min(w, h) * 0.045)) };
   }
 
   private get targetXYZ(): XYZ {
@@ -677,13 +688,15 @@ export class SceneViewer {
       pv.fade += (want.fade - pv.fade) * k;
       pv.glow += (want.glow - pv.glow) * k;
       const solid = pv.opacity > 0.97;
-      mat.opacity = pv.opacity;
+      // A rig may tint, thin out or light up a part it drives (the gas in the cylinder).
+      const { alpha = 1, glow = 0, tint = pv.color } = mesh.userData as { alpha?: number; glow?: number; tint?: Color };
+      mat.opacity = pv.opacity * alpha;
       mat.depthWrite = solid;
       // Solid parts first, glass after them.
       mesh.renderOrder = solid ? 0 : 1;
       mesh.castShadow = pv.opacity > 0.7;
-      pv.fadeUniform.value = pv.fade;
-      mat.emissive.copy(pv.color).multiplyScalar(pv.glow);
+      pv.fadeUniform.value = pv.fade * pv.maxFade;
+      mat.emissive.copy(tint).multiplyScalar(pv.glow + glow);
       const chosen = this.selected === part.id;
       edges.material.opacity = chosen ? 0.9 : (0.34 - 0.16 * pv.fade) * (0.4 + 0.6 * pv.opacity);
       edges.material.color.setHex(chosen ? 0x2a54ff : 0x16203c);
@@ -695,7 +708,7 @@ export class SceneViewer {
       mesh.scale.copy(pv.baseScale);
       if (a) {
         const phase = 2 * Math.PI * a.speed * t;
-        if (a.type === "spin") mesh.quaternion.multiply(this.spare.setFromAxisAngle(AXIS[a.axis ?? "y"], phase));
+        if (a.type === "spin") mesh.quaternion.multiply(this.spare.setFromAxisAngle(pv.axis, phase));
         else if (a.type === "pulse") mesh.scale.multiplyScalar(1 + 0.1 * Math.sin(phase));
         else mesh.position.y = pv.target.y + 0.02 * Math.sin(phase);
       }

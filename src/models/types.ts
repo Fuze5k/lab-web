@@ -5,13 +5,15 @@ import type { Direction } from "../viewer/framing";
 export interface Finish {
   metalness?: number;
   roughness?: number;
+  /** How far the part steps back when a step is not about it: 1 (default) fully, 0 not at all. */
+  fade?: number;
 }
 
 /** What a rig offers to the page: a bar the visitor can drag to turn the machine by hand. */
 export interface Timeline {
   /** What dragging does, for screen readers and the tooltip. */
   label: string;
-  segments: { label: string; color: string; /** Share of the bar. */ span: number }[];
+  segments: { label: string; /** A sign after the label, such as an arrow. */ mark?: string; color: string; /** Share of the bar. */ span: number }[];
   /** 0..1 */
   position(): number;
   seek(position: number): void;
