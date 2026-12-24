@@ -33,6 +33,8 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   const dots = h("div", { class: "step-dots", role: "tablist", "aria-label": "Steps" });
   const hint = h("div", { class: "stage-hint" }, "Drag to orbit · scroll or pinch to zoom · click a part");
   const resetBtn = h("button", { class: "icon-btn reset", type: "button", title: "Reset view", "aria-label": "Reset view", onclick: () => viewer?.resetView() }, "⟲");
+  // Only useful once the view has been moved; until then it would just cover a corner of the model.
+  resetBtn.hidden = true;
   const viewerHost = h("div", { class: "viewer-host" });
   const bar3d = timelineBar();
   const controlsBox = h("div", { class: "stage-controls" }, bar3d.el, dots);
@@ -73,6 +75,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       };
       v.onFrame = () => {
         wait.hidden = true;
+        if (resetBtn.hidden === v.moved) resetBtn.hidden = !v.moved;
         bar3d.sync();
       };
       place = (sceneChanged) => {

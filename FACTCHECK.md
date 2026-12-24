@@ -19,12 +19,12 @@ The pages in this table were fetched by an automated reader that returned quotes
 | hydro-dam | about 14% of the world's electricity | [Ember, Global Electricity Review 2025](https://ember-energy.org/latest-insights/global-electricity-review-2025/): "14.3%" (2024) | matches |
 | hydro-dam | penstock, turbine, shaft, generator | [USGS](https://www.usgs.gov/special-topics/water-science-school/science/hydroelectric-power-how-it-works) | matches |
 | hydro-dam | big plants turn about 90% of the water's energy into electricity | **no page opened** (two did not answer, one refused); search summaries of FERC, BPA and Bureau of Reclamation pages all say about 90% | not confirmed at the source |
-| four-stroke-engine | four strokes, which valve is open when, two turns per cycle, camshaft at half speed | [Wikipedia, Four-stroke engine](https://en.wikipedia.org/wiki/Four-stroke_engine): "720° of crankshaft rotation", "camshaft rotating at half the speed of the crankshaft" | matches |
+| four-stroke-engine | four strokes, two turns per cycle, camshaft at half speed; intake valve open on intake, both shut on compression, exhaust valve open on exhaust | [Wikipedia, Four-stroke engine](https://en.wikipedia.org/wiki/Four-stroke_engine): "720° of crankshaft rotation", "camshaft rotating at half the speed of the crankshaft" | matches; that both valves stay shut on the power stroke was not in the quotes |
 | four-stroke-engine | the spark fires just before the top | [Wikipedia, Ignition timing](https://en.wikipedia.org/wiki/Ignition_timing): "prior to the point where the combustion chamber reaches its minimum size" | matches |
 | pin-tumbler-lock | springs, key pins, driver pins, shear line, cam and bolt | [Wikipedia, Pin tumbler lock](https://en.wikipedia.org/wiki/Pin_tumbler_lock): "the pins straddle the shear point, preventing the plug from rotating" | matches |
 | neural-network | weighted sum, then a non-linear function; the error goes back, then the weights are nudged | [Wikipedia, Artificial neuron](https://en.wikipedia.org/wiki/Artificial_neuron), [Backpropagation](https://en.wikipedia.org/wiki/Backpropagation) | text changed: backpropagation finds the shares, a separate step changes the weights |
 
-Everything not in the table (for example the flywheel, direct injection, the transformer, why a dam is widest at the bottom) rests on
+Everything not in the table (for example the flywheel, the transformer, why a dam is widest at the bottom) rests on
 the model's own knowledge and was not looked up.
 
 ## The models

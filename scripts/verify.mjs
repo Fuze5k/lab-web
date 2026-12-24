@@ -277,8 +277,10 @@ try {
   await settle(page, 600);
   const cam1 = (await dbg(page)).camera;
   check("mouse drag orbits the camera", Math.hypot(cam1[0] - cam0[0], cam1[2] - cam0[2]) > 0.05, `${cam0} -> ${cam1}`);
+  const resetShown = await page.locator(".reset").isVisible();
   await page.getByRole("button", { name: "Reset view" }).click();
   await settle(page, 1200);
+  check("the reset button shows only while the view is moved", resetShown && !(await page.locator(".reset").isVisible()), `after a drag ${resetShown}`);
   const cam2 = (await dbg(page)).camera;
   check("reset view returns the camera", Math.hypot(cam2[0] - cam0[0], cam2[1] - cam0[1], cam2[2] - cam0[2]) < 0.05, `${cam2}`);
   const wheelBefore = (await dbg(page)).camera;
@@ -430,6 +432,7 @@ try {
   await mp.waitForTimeout(1500);
   const first = await mp.evaluate(() => [".step-title", ".step-text", ".step-nav", ".tl-range"].map((s) => document.querySelector(s).getBoundingClientRect().bottom <= window.innerHeight + 1));
   check("phone: model, bar, step text and Back/Next are all on the first screen", first.every(Boolean), first.join(","));
+  check("phone: no button covers the model before it is turned", !(await mp.locator(".reset").isVisible()));
   await mp.screenshot({ path: join(evidence, "engine-phone.png") });
 
   await mp.goto(`${base}#/s/hydro-dam/4`);

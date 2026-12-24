@@ -552,6 +552,13 @@ export class SceneViewer {
     this.camAnim = { from: this.direction(), fromZoom: this.zoom, t: this.calm ? 1 : 0 };
   }
 
+  /** Has the visitor turned or zoomed the model away from its starting view? */
+  get moved(): boolean {
+    if (this.swaying) return false;
+    const d = this.direction();
+    return Math.abs(this.zoom - 1) > 0.01 || Math.abs(((((d.az - this.home.az) % 360) + 540) % 360) - 180) > 1 || Math.abs(d.el - this.home.el) > 1;
+  }
+
   private direction(): Direction {
     const o = this.camera.position.clone().sub(this.controls.target);
     return { az: (Math.atan2(o.x, o.z) * 180) / Math.PI, el: (Math.asin(Math.max(-1, Math.min(1, o.y / (o.length() || 1)))) * 180) / Math.PI };

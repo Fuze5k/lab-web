@@ -12,10 +12,25 @@ The live site is still `main`. v2 answers a strict review; the list of what was 
 | Found on the way: lock | two of five driver pins did not cross the shear line, and the key ran through the pins; now the pins ride on the key's edge and the plug turns only when all five splits line up |
 | Found on the way: rest | faded parts are pale solids instead of 14 % ghosts; heat pump, dam and greenhouse have drawn shapes; arrowheads show direction; "a few cents per scene" and "works on phones" were not measured and are gone; on a phone the model, the step text and Back/Next share the first screen |
 
-Checked: `npm test` 90 passed; `npm run verify` 90 passed, 0 failed (headless Chrome, 11 window sizes from 320x568 to 2560x1080, every scene
-turned all the way round). Speed, median of 3 against `main` on this Mac: text on screen 76-124 ms (was 176-216), first picture 265-349 ms
-(was 243-295), 60 frames per second both; with the processor slowed 4 times: text 152-264 ms (was 372-496), first picture 721-1110 ms (was
-556-618). So the text comes sooner and the model a little later than before.
+Checked: `npm test` 90 passed; `npm run verify` 92 passed, 0 failed (headless Chrome, 11 window sizes from 320x568 to 2560x1080, every scene
+turned all the way round).
+
+Speed against `main`, headless Chrome on this Mac, two runs, each a median of 3 (the second on the final build with the Mac under heavy load
+from other work, so read the direction, not the digits):
+
+| | main | v2 |
+|---|---|---|
+| step text on screen, laptop | 148-216 ms | 76-124 ms |
+| step text on screen, processor slowed 4 times | 372-620 ms | 152-264 ms |
+| engine: first picture, laptop | 184-295 ms | 349-563 ms |
+| engine: first picture, slowed 4 times | 618-810 ms | 1110-1240 ms |
+| dam: first picture, laptop / slowed | 220-243 / 556-781 ms | 265-271 / 721-838 ms |
+| all six gallery pictures, laptop / slowed | 840-1060 / 2945-3431 ms | 1367-1433 / 3823-4097 ms |
+| frames per second | 60 | 60 |
+| engine: work per frame, laptop / slowed | 0.7-0.8 / 3.5-3.7 ms | 1.5-2.0 / 6.1-6.4 ms |
+| code to download (gzip) | 160 KB | 193 KB |
+
+So the text comes sooner, but the engine's picture and the gallery come later than on `main`. That is the price of the real shapes; it is not solved.
 
 Not checked: Safari, Firefox, a real phone, a real generation with a key; nobody outside has read the texts; the 90% efficiency of
 hydropower was seen only in search summaries.
