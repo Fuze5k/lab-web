@@ -1,5 +1,29 @@
 # lab-web: status (2026-12-06)
 
+## v2 (2026-12-24, local branch `v2`, not pushed, not deployed)
+
+The live site is still `main`. v2 answers a strict review; the list of what was wrong is in `evidence/v2/defects-before.txt`.
+
+| Finding | What v2 does |
+|---|---|
+| Models cut off or too tight | the camera distance comes from the measured outline of each model through all its steps (`src/viewer/framing.ts`), minus what the buttons cover; it steps back while a visitor turns the model if it would be cut off |
+| Engine wrong or unclear | one crank angle places crank, rod, piston, both camshafts, valves, springs, spark and gas (`src/models/engine-math.ts`); cut-open model; each step plays its stroke slowly; a bar turns the crank by hand |
+| "Checked by hand against standard references" | gone everywhere; the page has a block "How the six were checked, exactly"; sources with quotes in `FACTCHECK.md` |
+| Found on the way: lock | two of five driver pins did not cross the shear line, and the key ran through the pins; now the pins ride on the key's edge and the plug turns only when all five splits line up |
+| Found on the way: rest | faded parts are pale solids instead of 14 % ghosts; heat pump, dam and greenhouse have drawn shapes; arrowheads show direction; "a few cents per scene" and "works on phones" were not measured and are gone; on a phone the model, the step text and Back/Next share the first screen |
+
+Checked: `npm test` 90 passed; `npm run verify` 90 passed, 0 failed (headless Chrome, 11 window sizes from 320x568 to 2560x1080, every scene
+turned all the way round). Speed, median of 3 against `main` on this Mac: text on screen 76-124 ms (was 176-216), first picture 265-349 ms
+(was 243-295), 60 frames per second both; with the processor slowed 4 times: text 152-264 ms (was 372-496), first picture 721-1110 ms (was
+556-618). So the text comes sooner and the model a little later than before.
+
+Not checked: Safari, Firefox, a real phone, a real generation with a key; nobody outside has read the texts; the 90% efficiency of
+hydropower was seen only in search summaries.
+
+To publish (needs the user's yes): merge `v2` into `main` and push; the push deploys by itself. The new page says openly that an AI wrote and checked
+the texts: the user should know that line before it goes live.
+
+
 Product #2 of the products track (P1). Browser version of Concept Lab. Working name **Cutaway** (one constant in `src/brand.ts`; name options in `LAUNCH.md`).
 Repo: this folder is its own git repo (branch `main`, MIT), no remote yet. Nothing is deployed, no domain, no account, nothing posted.
 

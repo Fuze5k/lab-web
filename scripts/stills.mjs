@@ -44,12 +44,11 @@ try {
     const shot = async (name) => page.screenshot({ path: join(out, `${name}-${w}x${hgt}.${jpg ? "jpg" : "png"}`), ...(jpg ? { type: "jpeg", quality: 82 } : {}) });
     if (landing) {
       await page.goto(base);
-      await page.waitForFunction(() => document.querySelectorAll(".thumb[data-ready]").length === 6, null, { timeout: 30000 });
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(2600);
       await shot("landing");
-      await page.locator("#gallery").scrollIntoViewIfNeeded();
-      await page.evaluate(() => document.documentElement.style.setProperty("scroll-behavior", "auto"));
-      await page.evaluate(() => document.querySelector(".gallery-grid").scrollIntoView({ block: "start" }));
+      // Pictures in the gallery are drawn when it comes near the screen.
+      await page.evaluate(() => document.querySelector(".gallery-grid").scrollIntoView({ block: "start", behavior: "instant" }));
+      await page.waitForFunction(() => document.querySelectorAll(".thumb[data-ready]").length === 6, null, { timeout: 30000 });
       await page.waitForTimeout(300);
       await shot("landing-gallery");
     }

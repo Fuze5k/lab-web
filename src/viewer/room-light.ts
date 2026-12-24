@@ -14,8 +14,9 @@ export function studioPanorama(): DataTexture {
       const around = (x + 0.5) / w;
       const gap = (at: number) => Math.min(Math.abs(around - at), 1 - Math.abs(around - at));
       const base = up > 0 ? 0.75 + 0.7 * up * 2 : 0.62 + 0.26 * up * 2;
-      const window1 = 5.2 * soft(Math.hypot(gap(0.18) * 2.2, up - 0.27), 0.2);
-      const window2 = 2.1 * soft(Math.hypot(gap(0.52) * 2, up - 0.16), 0.17);
+      // Across the panorama: 0.5 looks along +x, 0.75 along +z (the side the models are cut open on), 0 along -x.
+      const window1 = 4.6 * soft(Math.hypot(gap(0.69) * 1.7, up - 0.2), 0.26);
+      const window2 = 2.2 * soft(Math.hypot(gap(0.96) * 2, up - 0.14), 0.18);
       const top = 2.6 * soft(0.5 - up, 0.16);
       const v = base + window1 + window2 + top;
       px.set([v * 0.985, v, v * (up > 0 ? 1.03 : 1.0), 1], (y * w + x) * 4);

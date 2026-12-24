@@ -223,7 +223,8 @@ function crank(): BufferGeometry {
     paint(slabZ(web, -0.064, -0.026), "#5b6b86"),
     paint(bar("z", 0.028, -0.03, 0.03, [0, y + t]), "#334155"),
     paint(bar("z", 0.034, 0.024, 0.031, [0, y + t]), "#1e293b"),
-    paint(bar("z", 0.036, PULLEY_Z[0], -0.06, [0, y]), "#475569"),
+    paint(bar("z", 0.036, BACK, -0.06, [0, y]), "#475569"),
+    paint(bar("z", 0.013, PULLEY_Z[0], BACK, [0, y]), "#475569"),
     paint(bar("z", 0.046, -0.026, -0.018, [0, y]), "#334155"),
     paint(pulley(0, y, 0.03), DARK),
   );

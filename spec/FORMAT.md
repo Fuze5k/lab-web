@@ -29,5 +29,8 @@ on every axis).
 **Step**: `title` (1-48), `text` (1-280), optional `highlight` (part ids; other parts are dimmed), `flows` (flow ids that run during
 this step), `moves` (`[{part, pos}]`: the part glides to `pos`; moves accumulate over steps and reset when the user goes back).
 
+On the website a bundled scene may also have a drawn model (`src/models/`): real shapes, and for machines a rig that moves the linked parts.
+That is code, not part of the format: the file alone still gives a valid scene of plain shapes, and generated scenes never have one.
+
 Cross references (`highlight`, `flows`, `moves.part`) must point to existing ids. Unknown keys are errors: a model that invents
 fields is caught instead of silently ignored.

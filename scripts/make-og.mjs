@@ -21,7 +21,7 @@ await page.route(/cloudflareinsights/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 // hero on step 3 ("Power: spark and push")
 await page.waitForFunction(() => document.querySelector(".cap-num")?.textContent?.startsWith("3/"), null, { timeout: 15000 });
-await page.waitForTimeout(1500);
+await page.waitForTimeout(950);
 await page.screenshot({ path: join(root, "public/og.png") });
 await browser.close();
 server.close();

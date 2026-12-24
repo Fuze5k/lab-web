@@ -32,9 +32,10 @@ Existing products in the space (from search, 2026-12-06): Explain 3D (iOS/Androi
 ## 3. Landing copy (already on the site)
 
 - Headline: **See how things actually work.**
-- Sub: Open a link, turn the model with your finger or mouse, and step through a heat pump, an engine or a lock one idea at a time. No sign-up, no install, no tracking.
-- Buttons: See how a network learns / Browse six explainers
+- Sub: Open a link, turn the model with your finger or mouse, and step through a heat pump, an engine or a lock one idea at a time. No sign-up, no install, no ads.
+- Buttons: Open the engine / Browse six explainers (v2; v1 opened the network)
 - Three steps: Pick a topic / Step through it / Turn it, tap it
+- Checked block (v2): who checked the texts and models (an AI, no outside expert), what the numbers were compared with, what the models are not
 - Ask block: Ask for something we did not build. Paste your own Anthropic API key, type a topic, and Claude assembles a new explainer in the same open format. A strict checker rejects anything malformed and sends the exact problems back once so the model can fix them.
 - Footer: open source under MIT, built with three.js; no ads, no analytics, no cookies; "check anything you rely on for work or study against a textbook".
 
