@@ -1,7 +1,7 @@
 // A one-cylinder petrol engine, cut open down the middle: everything in front of the plane z = 0 is removed, except the
 // moving parts. Every position comes from pose(crank angle) in engine-math.ts.
 import { BoxGeometry, type BufferGeometry, Color, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, type MeshStandardMaterial, Shape, SphereGeometry, Vector3 } from "three";
-import { advance, CAM_Y, camRadius, ENGINE as E, FULLY_OPEN, pose, puff, SHOWN, smooth, type StrokeIndex, wrap } from "./engine-math";
+import { advance, CAM_Y, camRadius, ENGINE as E, type EnginePose, FULLY_OPEN, pose, puff, SHOWN, smooth, type StrokeIndex, wrap } from "./engine-math";
 import { about, bar, coil, hole, join, type P3, paint, slabX, slabY, slabZ, turned, wrapCircles } from "./shapes";
 import type { Rig, SceneModel, Timeline } from "./types";
 
@@ -158,7 +158,7 @@ function pulley(x: number, y: number, r: number): BufferGeometry {
   disc.absarc(x, y, r, 0, Math.PI * 2, false);
   const n = r > 0.04 ? 5 : 3;
   for (let i = 0; i < n; i++) disc.holes.push(hole(x + r * 0.6 * Math.cos((i / n) * 2 * Math.PI), y + r * 0.6 * Math.sin((i / n) * 2 * Math.PI), r * 0.22));
-  return slabZ(disc, ...PULLEY_Z);
+  return slabZ(disc, ...PULLEY_Z, r > 0.04 ? 16 : 12);
 }
 
 function piston(): BufferGeometry {
@@ -245,8 +245,8 @@ function cam(s: -1 | 1, open: number, tint: string): BufferGeometry {
   const x = s * E.valveX;
   const nose = -90 + open / 2;
   const lobe = new Shape();
-  for (let i = 0; i < 120; i++) {
-    const a = i * 3;
+  for (let i = 0; i < 90; i++) {
+    const a = i * 4;
     const r = camRadius(a - nose);
     const px = x + r * Math.cos((a * Math.PI) / 180);
     const py = CAM_Y + r * Math.sin((a * Math.PI) / 180);
@@ -314,9 +314,8 @@ function along(pts: P3[], t: number, out: Vector3): Vector3 {
 }
 
 /** Where a dot is at a crank angle, and how big it is drawn (0 = not there). Exported for the tests. */
-export function dotAt(i: number, deg: number, out = new Vector3()): { at: Vector3; size: number; state: string } {
+export function dotAt(i: number, deg: number, out = new Vector3(), p: EnginePose = pose(deg)): { at: Vector3; size: number; state: string } {
   const d = dots[i];
-  const p = pose(deg);
   const { state, t } = puff(d.order, deg);
   const margin = 0.009;
   const y = p.crownY + margin + d.u * Math.max(0, E.roof - p.crownY - 2 * margin);
@@ -347,6 +346,10 @@ const FRESH = new Color("#38a9ef");
 const SQUEEZED = new Color("#3b5bff");
 const FIRE = new Color("#ff5a00");
 const BURNT = new Color("#8a7b72");
+const FRESH_DOT = new Color("#0369c9");
+const EMBER = new Color("#fff1c2");
+const SOOT = new Color("#5f534c");
+const ARROWS = ["#0284c7", "#4f46e5", "#ea580c", "#78716c"].map((x) => new Color(x));
 
 export function statusLine(deg: number, evenly: boolean): string {
   const p = pose(deg);
@@ -391,7 +394,7 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
 
   function place() {
     const p = pose(deg);
-    get("piston").position.y = home.get("piston")!.y + (p.pistonY - pose(0).pistonY);
+    get("piston").position.y = p.pistonY;
     const rodMesh = get("rod");
     rodMesh.position.set(p.pin[0] / 2, (p.pin[1] + p.pistonY) / 2, 0);
     rodMesh.rotation.z = p.rodTilt;
@@ -420,13 +423,13 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
 
     const reach = p.burned * 0.34;
     for (let i = 0; i < DOTS; i++) {
-      const { at, size, state } = dotAt(i, deg, v);
+      const { at, size, state } = dotAt(i, deg, v, p);
       m.makeScale(Math.max(size, 1e-4), Math.max(size, 1e-4), Math.max(size, 1e-4)).setPosition(at);
       swarm.setMatrixAt(i, m);
       const lit = p.deg > SHOWN[2][0] && (reach >= 0.33 || at.distanceTo(spark) < reach);
-      if (state === "leaving" || state === "gone" || p.deg > 540) c.set("#5f534c");
-      else if (lit) c.set("#fff1c2").lerp(BURNT, cooled);
-      else c.set("#0369c9");
+      if (state === "leaving" || state === "gone" || p.deg > 540) c.copy(SOOT);
+      else if (lit) c.copy(EMBER).lerp(BURNT, cooled);
+      else c.copy(FRESH_DOT);
       swarm.setColorAt(i, c);
     }
     swarm.instanceMatrix.needsUpdate = true;
@@ -438,7 +441,7 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
 
     arrow.position.set(0.268, p.pistonY, 0.01);
     arrow.rotation.z = p.direction < 0 ? Math.PI : 0;
-    (arrow.material as MeshBasicMaterial).color.set(STROKES[p.stroke].color);
+    (arrow.material as MeshBasicMaterial).color.copy(ARROWS[p.stroke]);
   }
 
   const timeline: Timeline = {
@@ -478,9 +481,9 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
       ({ deg, paused: hold } = advance(deg, dt, focus, hold));
       place();
     },
-    poses: 24,
+    poses: 12,
     pose(i) {
-      deg = wrap(i * 30);
+      deg = wrap(i * 60);
       place();
     },
     dispose() {
@@ -551,8 +554,8 @@ export const engine: SceneModel = {
     crank: { metalness: 0.5, roughness: 0.38 },
     valve_in: { metalness: 0.3, roughness: 0.35 },
     valve_ex: { metalness: 0.3, roughness: 0.35 },
-    spring_in: { metalness: 0.5, roughness: 0.35 },
-    spring_ex: { metalness: 0.5, roughness: 0.35 },
+    spring_in: { metalness: 0.5, roughness: 0.35, edges: false },
+    spring_ex: { metalness: 0.5, roughness: 0.35, edges: false },
     belt: { roughness: 0.8 },
     gas: { roughness: 0.9 },
   },

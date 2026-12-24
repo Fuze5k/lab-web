@@ -10,11 +10,13 @@ export function paint(g: BufferGeometry, color: string | ((p: Vector3, n: Vector
   const pos = g.getAttribute("position");
   const nor = g.getAttribute("normal");
   const out = new Float32Array(pos.count * 3);
-  const c = new Color();
+  const known = new Map<string, Color>();
   const p = new Vector3();
   const n = new Vector3();
   for (let i = 0; i < pos.count; i++) {
-    c.set(typeof color === "string" ? color : color(p.fromBufferAttribute(pos, i), n.fromBufferAttribute(nor, i)));
+    const name = typeof color === "string" ? color : color(p.fromBufferAttribute(pos, i), n.fromBufferAttribute(nor, i));
+    let c = known.get(name);
+    if (!c) known.set(name, (c = new Color(name)));
     c.toArray(out, i * 3);
   }
   g.setAttribute("color", new BufferAttribute(out, 3));
@@ -38,19 +40,19 @@ export function join(...pieces: BufferGeometry[]): BufferGeometry {
 export const about = (origin: P3, g: BufferGeometry): BufferGeometry => g.translate(-origin[0], -origin[1], -origin[2]);
 
 /** A flat outline (x, y) pushed from z0 to z1. */
-export function slabZ(shape: Shape, z0: number, z1: number, curveSegments = 40): BufferGeometry {
+export function slabZ(shape: Shape, z0: number, z1: number, curveSegments = 28): BufferGeometry {
   const g = new ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: false, curveSegments });
   return toCreasedNormals(g.translate(0, 0, z0), 0.6);
 }
 
 /** A flat outline seen from above, in (x, distance behind the cut plane), pushed from y0 to y1. */
-export function slabY(shape: Shape, y0: number, y1: number, curveSegments = 40): BufferGeometry {
+export function slabY(shape: Shape, y0: number, y1: number, curveSegments = 36): BufferGeometry {
   const g = new ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false, curveSegments });
   return toCreasedNormals(g.rotateX(-Math.PI / 2).translate(0, y0, 0), 0.6);
 }
 
 /** A flat outline in (distance behind the cut plane, y), pushed from x0 to x1. */
-export function slabX(shape: Shape, x0: number, x1: number, curveSegments = 40): BufferGeometry {
+export function slabX(shape: Shape, x0: number, x1: number, curveSegments = 24): BufferGeometry {
   const g = new ExtrudeGeometry(shape, { depth: x1 - x0, bevelEnabled: false, curveSegments });
   return toCreasedNormals(g.rotateY(Math.PI / 2).translate(x0, 0, 0), 0.6);
 }
@@ -84,12 +86,12 @@ export function coil(x: number, z: number, y0: number, y1: number, radius: numbe
     pts.push([x + Math.cos(a) * radius, y0 + wire + (y1 - y0 - 2 * wire) * (i / n), z + Math.sin(a) * radius]);
   }
   const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(...p)));
-  return new TubeGeometry(curve, n * 2, wire, 7);
+  return new TubeGeometry(curve, n, wire, 6);
 }
 
 /** Outline of a set of circles wrapped tightly together, as points (used for belts). */
 export function wrapCircles(circles: { x: number; y: number; r: number }[]): Vector2[] {
-  const pts = circles.flatMap((c) => Array.from({ length: 48 }, (_, i) => new Vector2(c.x + c.r * Math.cos((i / 48) * 2 * Math.PI), c.y + c.r * Math.sin((i / 48) * 2 * Math.PI))));
+  const pts = circles.flatMap((c) => Array.from({ length: 36 }, (_, i) => new Vector2(c.x + c.r * Math.cos((i / 36) * 2 * Math.PI), c.y + c.r * Math.sin((i / 36) * 2 * Math.PI))));
   pts.sort((a, b) => a.x - b.x || a.y - b.y);
   const cross = (o: Vector2, a: Vector2, b: Vector2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const half = (list: Vector2[]) => {

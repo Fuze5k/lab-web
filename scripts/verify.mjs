@@ -1,5 +1,5 @@
 // End-to-end check in a real (headless) Chrome against the built site in dist/.
-// Usage: npm run build && npm run verify      Writes screenshots and verify-report.json to evidence/.
+// Usage: npm run build && npm run verify      Writes screenshots to evidence/v2/verify/ (not in git) and evidence/verify-report.json.
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
@@ -8,7 +8,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
-const evidence = join(root, "evidence");
+const evidence = join(root, "evidence", "v2", "verify");
 mkdirSync(evidence, { recursive: true });
 if (!existsSync(join(dist, "index.html"))) throw new Error("dist/ is missing: run `npm run build` first");
 
@@ -67,19 +67,27 @@ async function pixelRichness(page, buf) {
   }, buf.toString("base64"));
 }
 
-const dbg = (page) => page.evaluate(() => window.__lab.debug());
+/** Test visits must not reach the visit counter. */
+const uncounted = (ctx) => ctx.route(/cloudflareinsights\.com/, (r) => r.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: "" }));
+const dbg = (page) => page.evaluate(() => ({ ...window.__lab.debug(), free: window.__lab.free() }));
+/** The gallery draws its pictures when it comes near the screen: go there, wait, come back. */
+async function drawGallery(page) {
+  await page.evaluate(() => document.querySelector("#gallery").scrollIntoView({ behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelectorAll(".thumb[data-ready]").length === 6, null, { timeout: 30000 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+}
 const settle = (page, ms = 1500) => page.waitForTimeout(ms);
 
 try {
   // ---------- desktop ----------
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 860 }, permissions: ["clipboard-read", "clipboard-write"] });
+  await uncounted(ctx);
   const page = await ctx.newPage();
   const errors = [];
   watch(page, errors);
 
   await page.goto(base);
-  await page.waitForSelector(".thumb[data-ready]", { timeout: 20000 });
-  await page.waitForFunction(() => document.querySelectorAll(".thumb[data-ready]").length === 6, null, { timeout: 30000 });
+  await drawGallery(page);
   await settle(page, 800);
   const thumbs = await page.locator(".thumb[data-ready]").count();
   check("landing: six gallery thumbnails rendered from the real scenes", thumbs === 6, `${thumbs}/6`);
@@ -94,6 +102,14 @@ try {
   check("landing: hero cycles through the steps", heroCaption1 !== heroCaption2, `${heroCaption1} -> ${heroCaption2}`);
   const thumbUrl = await page.locator(".thumb[data-ready]").first().evaluate((el) => getComputedStyle(el).backgroundImage.slice(0, 40));
   check("landing: thumbnails are images", thumbUrl.startsWith("url("), thumbUrl);
+
+  const words = await page.evaluate(() => document.body.innerText);
+  check("landing: no claim of hand checking; says an AI checked, and what was compared with what", !/hand-checked|by hand against|standard references/i.test(words) && /An AI, no outside expert/.test(words) && /No engineer, scientist or teacher/.test(words));
+  await page.goto(`${base}#/checked`);
+  await settle(page, 900);
+  check("landing: the link to how it was checked scrolls there", await page.locator("#checked").evaluate((el) => Math.abs(el.getBoundingClientRect().top) < 200));
+  await page.goto(`${base}#/`);
+  await settle(page, 400);
 
   // gallery link opens the right scene and step 1
   await page.locator(".gcard").nth(2).click();
@@ -123,7 +139,94 @@ try {
   await page.reload();
   await settle(page, 1800);
   d = await dbg(page);
-  check("step highlights the named part and dims the others", d.highlighted.join() === "compressor" && d.opacities.compressor === 1 && d.opacities.valve < 0.2, `compressor=${d.opacities.compressor}, valve=${d.opacities.valve}`);
+  check("step highlights the named part and dims the others", d.highlighted.join() === "compressor" && !d.faded.includes("compressor") && ["valve", "fan", "house", "coldpipe"].every((p) => d.faded.includes(p)), `faded: ${d.faded.join(", ")}`);
+
+  // ---------- framing: every scene, whole and clear of the buttons, at every window size ----------
+  const SIZES = [[1440, 900], [1920, 1080], [2560, 1080], [1366, 768], [1024, 768], [768, 1024], [844, 390], [430, 932], [390, 844], [360, 640], [320, 568]];
+  for (const [id, n] of Object.entries(SCENES)) {
+    let worst = Infinity;
+    let at = "";
+    const bad = [];
+    for (const step of [1, n]) {
+      await page.goto(`${base}#/s/${id}/${step}`);
+      for (const [w, hgt] of SIZES) {
+        await page.setViewportSize({ width: w, height: hgt });
+        await settle(page, 260);
+        const { free, insets } = await dbg(page);
+        const room = Math.min(free.left, free.right, free.top - insets.top, free.bottom - insets.bottom);
+        if (room < worst) [worst, at] = [room, `${w}x${hgt} step ${step}`];
+        if (room < 6) bad.push(`${w}x${hgt} step ${step}: ${JSON.stringify(free)}`);
+      }
+    }
+    check(`framing: ${id} is whole at ${SIZES.length} window sizes, first and last step`, bad.length === 0, bad.length ? bad.join(" | ") : `least room ${worst}px at ${at}`);
+  }
+  await page.setViewportSize({ width: 1360, height: 860 });
+  for (const id of Object.keys(SCENES)) {
+    await page.goto(`${base}#/s/${id}/1`);
+    await settle(page, 500);
+    const seen = [];
+    for (const [dx, dy] of [[260, 0], [260, 40], [260, -80], [260, 160], [260, -40]]) {
+      await page.mouse.move(300, 420);
+      await page.mouse.down();
+      await page.mouse.move(300 + dx, 420 + dy, { steps: 6 });
+      await page.mouse.up();
+      await settle(page, 550);
+      const { free, insets } = await dbg(page);
+      seen.push(Math.min(free.left, free.right, free.top - insets.top, free.bottom - insets.bottom));
+    }
+    check(`framing: ${id} stays whole while it is turned all the way round`, Math.min(...seen) > 0, `least room ${Math.min(...seen)}px`);
+  }
+
+  // ---------- engine: linked in the running page, not only in the maths ----------
+  await page.goto(`${base}#/s/four-stroke-engine/5`);
+  await settle(page, 700);
+  const seenAngles = [];
+  let linkError = 0;
+  for (let i = 0; i < 12; i++) {
+    const { positions: p, machine } = await dbg(page);
+    // The rod's origin is halfway between its two eyes, so the crank pin is the piston pin mirrored in it.
+    const pin = [2 * p.rod[0] - p.piston[0], 2 * p.rod[1] - p.piston[1]];
+    linkError = Math.max(linkError, Math.abs(Math.hypot(pin[0] - p.crank[0], pin[1] - p.crank[1]) - 0.11), Math.abs(Math.hypot(pin[0] - p.piston[0], pin[1] - p.piston[1]) - 0.36), Math.abs(p.piston[0]));
+    seenAngles.push(Math.round(machine.at * 720));
+    await page.waitForTimeout(170);
+  }
+  check("engine: in the running page the rod always joins piston and crank pin", linkError < 0.004 && new Set(seenAngles).size > 8, `largest error ${linkError.toFixed(4)}, crank at ${seenAngles.join(", ")}`);
+  const bar = page.locator(".tl-range");
+  const turnTo = async (deg) => {
+    await bar.evaluate((el, v) => {
+      el.value = String(v);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }, Math.round((deg / 720) * 1000));
+    await settle(page, 250);
+    return dbg(page);
+  };
+  const rest = (await turnTo(270)).positions;
+  const intake = await turnTo(90);
+  const exhaust = await turnTo(630);
+  check("engine: dragging the bar stops the motor and turns the crank by hand", intake.machine.playing === false && Math.abs(intake.machine.at * 720 - 90) < 1.5, intake.machine.status);
+  check("engine: at 90 degrees only the intake valve is open, at 270 none, at 630 only the exhaust valve", intake.positions.valve_in[1] < rest.valve_in[1] - 0.03 && intake.positions.valve_ex[1] === rest.valve_ex[1] && exhaust.positions.valve_ex[1] < rest.valve_ex[1] - 0.03 && exhaust.positions.valve_in[1] === rest.valve_in[1], `${intake.machine.status} | ${exhaust.machine.status}`);
+  check("engine: the spark is reported just before the top", /spark/.test((await turnTo(354)).machine.status) && !/spark/.test((await turnTo(340)).machine.status));
+  await page.screenshot({ path: join(evidence, "engine-by-hand.png") });
+  await page.getByRole("button", { name: "Play" }).click();
+  await settle(page, 500);
+  check("engine: Play starts it again", (await dbg(page)).machine.playing === true);
+  await page.goto(`${base}#/s/four-stroke-engine/1`);
+  await page.reload();
+  await settle(page, 1200);
+  await page.keyboard.press("ArrowRight");
+  await settle(page, 400);
+  const mid = (await dbg(page)).machine;
+  check("engine: Next runs on into the next stroke without a jump", mid.at * 720 > 60 && mid.at * 720 < 330, `crank at ${Math.round(mid.at * 720)}`);
+
+  // ---------- lock: blocked until the key is in ----------
+  await page.goto(`${base}#/s/pin-tumbler-lock/1`);
+  await settle(page, 500);
+  const blocked = await dbg(page);
+  await bar.evaluate((el) => { el.value = "1000"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await settle(page, 250);
+  const open = await dbg(page);
+  check("lock: 0 of 5 splits on the line without the key, 5 of 5 and turned with it", /^0 of 5.*blocked/.test(blocked.machine.status) && /All 5.*turned 60/.test(open.machine.status), `${blocked.machine.status} | ${open.machine.status}`);
+  check("lock: the key pins turn with the plug, the driver pins stay in the housing", open.positions.keypin1[2] > 0.05 && [1, 2, 3, 4, 5].every((i) => open.positions[`driver${i}`][2] === 0 && Math.abs(open.positions[`driver${i}`][1] - 0.585) < 0.002));
 
   // ---------- moves accumulate forward and reset when going back ----------
   await page.goto(`${base}#/s/pin-tumbler-lock/1`);
@@ -183,6 +286,10 @@ try {
   await page.mouse.wheel(0, -600);
   await settle(page, 800);
   const wheelAfter = (await dbg(page)).camera;
+  const zoomedRoom = Object.values((await dbg(page)).free);
+  await page.mouse.wheel(0, -1500);
+  await settle(page, 500);
+  check("the framing ruler works: zoomed right in, it reports the model as cut off", Math.min(...Object.values((await dbg(page)).free)) < 0, `${zoomedRoom} -> ${Object.values((await dbg(page)).free)}`);
   check("mouse wheel zooms", Math.hypot(...wheelAfter) < Math.hypot(...wheelBefore) - 0.05, `${Math.hypot(...wheelBefore).toFixed(2)} -> ${Math.hypot(...wheelAfter).toFixed(2)}`);
   await page.getByRole("button", { name: "Reset view" }).click();
   await settle(page, 1200);
@@ -306,16 +413,24 @@ try {
 
   // ---------- phone: touch orbit, tap-to-select, layout ----------
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await uncounted(mctx);
   const mp = await mctx.newPage();
   const merrors = [];
   watch(mp, merrors);
   await mp.goto(base);
-  await mp.waitForFunction(() => document.querySelectorAll(".thumb[data-ready]").length === 6, null, { timeout: 30000 });
+  await drawGallery(mp);
   await mp.waitForTimeout(600);
   await mp.screenshot({ path: join(evidence, "landing-phone.png") });
   await mp.screenshot({ path: join(evidence, "landing-phone-full.png"), fullPage: true });
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check("phone: landing has no horizontal scroll", overflow <= 1, `overflow ${overflow}px`);
+
+  await mp.goto(`${base}#/s/four-stroke-engine/3`);
+  await mp.waitForSelector(".viewer-canvas");
+  await mp.waitForTimeout(1500);
+  const first = await mp.evaluate(() => [".step-title", ".step-text", ".step-nav", ".tl-range"].map((s) => document.querySelector(s).getBoundingClientRect().bottom <= window.innerHeight + 1));
+  check("phone: model, bar, step text and Back/Next are all on the first screen", first.every(Boolean), first.join(","));
+  await mp.screenshot({ path: join(evidence, "engine-phone.png") });
 
   await mp.goto(`${base}#/s/hydro-dam/4`);
   await mp.reload();
@@ -352,7 +467,7 @@ try {
   await browser.close();
   server.close();
   const failed = results.filter((r) => !r.ok);
-  writeFileSync(join(evidence, "verify-report.json"), JSON.stringify({ when: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 2));
+  writeFileSync(join(root, "evidence", "verify-report.json"), JSON.stringify({ when: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 2));
   console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
   process.exit(failed.length ? 1 : 0);
 }

@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-06T00:36:30.325Z",
-  "passed": 66,
+  "when": "2026-12-24T21:40:45.300Z",
+  "passed": 90,
   "failed": 0,
   "results": [
     {
@@ -11,17 +11,27 @@
     {
       "name": "landing: hero 3D canvas is not blank",
       "ok": true,
-      "detail": "239 distinct colours"
+      "detail": "698 distinct colours"
     },
     {
       "name": "landing: hero cycles through the steps",
       "ok": true,
-      "detail": "Numbers go in -> The signal moves forward"
+      "detail": "Intake: fresh gas in -> Compression: gas squeezed"
     },
     {
       "name": "landing: thumbnails are images",
       "ok": true,
       "detail": "url(\"data:image/png;base64,iVBORw0KGgoAA"
+    },
+    {
+      "name": "landing: no claim of hand checking; says an AI checked, and what was compared with what",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landing: the link to how it was checked scrolls there",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "gallery card opens its scene at step 1",
@@ -31,162 +41,262 @@
     {
       "name": "scene heat-pump step 1/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Heat hides in cold air\", 416 colours, highlighted=2, flows=cold_side"
+      "detail": "title=\"Heat hides in cold air\", 753 colours, highlighted=3, flows=cold_side+air_a+air_b"
     },
     {
       "name": "scene heat-pump step 2/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The compressor adds pressure\", 359 colours, highlighted=1, flows=hot_side"
+      "detail": "title=\"The compressor adds pressure\", 467 colours, highlighted=1, flows=hot_side"
     },
     {
       "name": "scene heat-pump step 3/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The indoor coil releases heat\", 504 colours, highlighted=5, flows=hot_side"
+      "detail": "title=\"The indoor coil releases heat\", 777 colours, highlighted=3, flows=hot_side+warm_a+warm_b"
     },
     {
       "name": "scene heat-pump step 4/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The valve drops the pressure\", 413 colours, highlighted=1, flows=hot_side+cold_side"
+      "detail": "title=\"The valve drops the pressure\", 417 colours, highlighted=1, flows=hot_side+cold_side"
     },
     {
       "name": "scene heat-pump step 5/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"One loop, heat moved\", 863 colours, highlighted=0, flows=hot_side+cold_side"
+      "detail": "title=\"One loop, heat moved\", 1594 colours, highlighted=0, flows=hot_side+cold_side+air_a+air_b+warm_a+warm_b"
     },
     {
       "name": "scene four-stroke-engine step 1/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Intake\", 283 colours, highlighted=3, flows=fresh"
+      "detail": "title=\"Intake: fresh gas in\", 791 colours, highlighted=7, flows=-"
     },
     {
       "name": "scene four-stroke-engine step 2/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Compression\", 164 colours, highlighted=1, flows=-"
+      "detail": "title=\"Compression: gas squeezed\", 526 colours, highlighted=4, flows=-"
     },
     {
       "name": "scene four-stroke-engine step 3/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Power\", 166 colours, highlighted=2, flows=-"
+      "detail": "title=\"Power: spark and push\", 560 colours, highlighted=5, flows=-"
     },
     {
       "name": "scene four-stroke-engine step 4/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Exhaust\", 190 colours, highlighted=3, flows=burnt"
+      "detail": "title=\"Exhaust: burnt gas out\", 787 colours, highlighted=7, flows=-"
     },
     {
       "name": "scene four-stroke-engine step 5/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Two turns, one power stroke\", 171 colours, highlighted=1, flows=-"
+      "detail": "title=\"Two turns, one power stroke\", 899 colours, highlighted=9, flows=-"
     },
     {
       "name": "scene pin-tumbler-lock step 1/4 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Locked: pins block the plug\", 350 colours, highlighted=6, flows=-"
+      "detail": "title=\"Locked: pins block the plug\", 579 colours, highlighted=11, flows=-"
     },
     {
       "name": "scene pin-tumbler-lock step 2/4 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The key slides in\", 251 colours, highlighted=7, flows=-"
+      "detail": "title=\"The key slides in\", 522 colours, highlighted=12, flows=-"
     },
     {
       "name": "scene pin-tumbler-lock step 3/4 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The cuts lift each pin stack\", 360 colours, highlighted=10, flows=-"
+      "detail": "title=\"All five splits on one line\", 656 colours, highlighted=16, flows=-"
     },
     {
       "name": "scene pin-tumbler-lock step 4/4 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Every split lands on the shear line\", 418 colours, highlighted=11, flows=-"
+      "detail": "title=\"The plug turns\", 724 colours, highlighted=13, flows=-"
     },
     {
       "name": "scene hydro-dam step 1/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Water waits up high\", 265 colours, highlighted=2, flows=-"
+      "detail": "title=\"Water waits up high\", 324 colours, highlighted=2, flows=-"
     },
     {
       "name": "scene hydro-dam step 2/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Gravity speeds it up\", 404 colours, highlighted=2, flows=water"
+      "detail": "title=\"Gravity speeds it up\", 505 colours, highlighted=2, flows=water"
     },
     {
       "name": "scene hydro-dam step 3/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The turbine spins\", 323 colours, highlighted=2, flows=water"
+      "detail": "title=\"The turbine spins\", 687 colours, highlighted=3, flows=water"
     },
     {
       "name": "scene hydro-dam step 4/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The generator makes electricity\", 333 colours, highlighted=2, flows=power"
+      "detail": "title=\"The generator makes electricity\", 550 colours, highlighted=3, flows=power"
     },
     {
       "name": "scene hydro-dam step 5/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Power goes to the grid\", 380 colours, highlighted=2, flows=power+water"
+      "detail": "title=\"Power goes to the grid\", 529 colours, highlighted=3, flows=power+water"
     },
     {
       "name": "scene greenhouse-effect step 1/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Sunlight arrives\", 247 colours, highlighted=2, flows=sunlight"
+      "detail": "title=\"Sunlight arrives\", 576 colours, highlighted=3, flows=sunlight+reflected"
     },
     {
       "name": "scene greenhouse-effect step 2/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The surface glows in infrared\", 372 colours, highlighted=1, flows=ir_up+sunlight"
+      "detail": "title=\"The surface glows in infrared\", 583 colours, highlighted=1, flows=ir_up+ir_up_b+sunlight"
     },
     {
       "name": "scene greenhouse-effect step 3/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Gases catch the heat\", 286 colours, highlighted=6, flows=ir_up+ir_back"
+      "detail": "title=\"Gases catch the heat\", 594 colours, highlighted=6, flows=ir_up+ir_up_b+ir_back+ir_back_b"
     },
     {
       "name": "scene greenhouse-effect step 4/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Some heat still escapes\", 237 colours, highlighted=1, flows=ir_out+ir_back"
+      "detail": "title=\"Some heat still escapes\", 520 colours, highlighted=2, flows=ir_out+ir_out_b"
     },
     {
       "name": "scene greenhouse-effect step 5/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"More gas, more warming\", 277 colours, highlighted=6, flows=ir_back+ir_out"
+      "detail": "title=\"More gas, more warming\", 716 colours, highlighted=7, flows=ir_back+ir_back_b+ir_out"
     },
     {
       "name": "scene neural-network step 1/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Numbers go in\", 251 colours, highlighted=3, flows=-"
+      "detail": "title=\"Numbers go in\", 292 colours, highlighted=3, flows=-"
     },
     {
       "name": "scene neural-network step 2/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The signal moves forward\", 430 colours, highlighted=6, flows=forward_a+forward_b+forward_c"
+      "detail": "title=\"The signal moves forward\", 506 colours, highlighted=6, flows=forward_a+forward_b+forward_c"
     },
     {
       "name": "scene neural-network step 3/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The answer is compared\", 288 colours, highlighted=4, flows=-"
+      "detail": "title=\"The answer is compared\", 412 colours, highlighted=4, flows=-"
     },
     {
       "name": "scene neural-network step 4/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"The error moves backward\", 441 colours, highlighted=7, flows=backward+backward_b"
+      "detail": "title=\"The error moves backward\", 478 colours, highlighted=7, flows=backward+backward_b"
     },
     {
       "name": "scene neural-network step 5/5 renders (URL -> scene+step, canvas has content)",
       "ok": true,
-      "detail": "title=\"Repeat until it learns\", 336 colours, highlighted=2, flows=forward_a+forward_b"
+      "detail": "title=\"Repeat until it learns\", 352 colours, highlighted=2, flows=forward_a+forward_b"
     },
     {
       "name": "step highlights the named part and dims the others",
       "ok": true,
-      "detail": "compressor=1, valve=0.14"
+      "detail": "faded: ground, house, room, condenser, hotpipe, valve, evaporator, coldpipe, fan"
+    },
+    {
+      "name": "framing: heat-pump is whole at 11 window sizes, first and last step",
+      "ok": true,
+      "detail": "least room 14px at 320x568 step 1"
+    },
+    {
+      "name": "framing: four-stroke-engine is whole at 11 window sizes, first and last step",
+      "ok": true,
+      "detail": "least room 14px at 320x568 step 1"
+    },
+    {
+      "name": "framing: pin-tumbler-lock is whole at 11 window sizes, first and last step",
+      "ok": true,
+      "detail": "least room 14px at 320x568 step 1"
+    },
+    {
+      "name": "framing: hydro-dam is whole at 11 window sizes, first and last step",
+      "ok": true,
+      "detail": "least room 14px at 320x568 step 1"
+    },
+    {
+      "name": "framing: greenhouse-effect is whole at 11 window sizes, first and last step",
+      "ok": true,
+      "detail": "least room 14px at 320x568 step 1"
+    },
+    {
+      "name": "framing: neural-network is whole at 11 window sizes, first and last step",
+      "ok": true,
+      "detail": "least room 14px at 320x568 step 1"
+    },
+    {
+      "name": "framing: heat-pump stays whole while it is turned all the way round",
+      "ok": true,
+      "detail": "least room 36px"
+    },
+    {
+      "name": "framing: four-stroke-engine stays whole while it is turned all the way round",
+      "ok": true,
+      "detail": "least room 35px"
+    },
+    {
+      "name": "framing: pin-tumbler-lock stays whole while it is turned all the way round",
+      "ok": true,
+      "detail": "least room 35px"
+    },
+    {
+      "name": "framing: hydro-dam stays whole while it is turned all the way round",
+      "ok": true,
+      "detail": "least room 36px"
+    },
+    {
+      "name": "framing: greenhouse-effect stays whole while it is turned all the way round",
+      "ok": true,
+      "detail": "least room 36px"
+    },
+    {
+      "name": "framing: neural-network stays whole while it is turned all the way round",
+      "ok": true,
+      "detail": "least room 35px"
+    },
+    {
+      "name": "engine: in the running page the rod always joins piston and crank pin",
+      "ok": true,
+      "detail": "largest error 0.0019, crank at 76, 98, 122, 148, 172, 202, 240, 264, 286, 308, 330, 352"
+    },
+    {
+      "name": "engine: dragging the bar stops the motor and turns the crank by hand",
+      "ok": true,
+      "detail": "Turn 1 of 2 · intake valve open"
+    },
+    {
+      "name": "engine: at 90 degrees only the intake valve is open, at 270 none, at 630 only the exhaust valve",
+      "ok": true,
+      "detail": "Turn 1 of 2 · intake valve open | Turn 2 of 2 · exhaust valve open"
+    },
+    {
+      "name": "engine: the spark is reported just before the top",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "engine: Play starts it again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "engine: Next runs on into the next stroke without a jump",
+      "ok": true,
+      "detail": "crank at 182"
+    },
+    {
+      "name": "lock: 0 of 5 splits on the line without the key, 5 of 5 and turned with it",
+      "ok": true,
+      "detail": "0 of 5 splits on the shear line · plug blocked | All 5 splits on the shear line · plug turned 60°"
+    },
+    {
+      "name": "lock: the key pins turn with the plug, the driver pins stay in the housing",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "keyboard right x2 -> step 3, URL follows, key pin lifted",
       "ok": true,
-      "detail": "y 0.33 -> 0.45"
+      "detail": "y 0.34 -> 0.45"
     },
     {
       "name": "going back resets the moves",
       "ok": true,
-      "detail": "y 0.33 -> 0.33"
+      "detail": "y 0.34 -> 0.34"
     },
     {
       "name": "Next button advances and updates the hash",
@@ -216,17 +326,22 @@
     {
       "name": "mouse drag orbits the camera",
       "ok": true,
-      "detail": "1.026,1.153,1.466 -> -0.602,0.866,1.781"
+      "detail": "1,1.001,2.647 -> -1.659,0.585,2.384"
     },
     {
       "name": "reset view returns the camera",
       "ok": true,
-      "detail": "1.026,1.153,1.466"
+      "detail": "0.991,0.999,2.65"
+    },
+    {
+      "name": "the framing ruler works: zoomed right in, it reports the model as cut off",
+      "ok": true,
+      "detail": "159,148,-41,10 -> -194,-350,-584,-484"
     },
     {
       "name": "mouse wheel zooms",
       "ok": true,
-      "detail": "2.13 -> 1.63"
+      "detail": "3.00 -> 2.23"
     },
     {
       "name": "clicking a part in the 3D view opens its card",
@@ -246,7 +361,7 @@
     {
       "name": "Copy link puts the step URL on the clipboard",
       "ok": true,
-      "detail": "http://127.0.0.1:65203/#/s/four-stroke-engine/3"
+      "detail": "http://127.0.0.1:65144/#/s/four-stroke-engine/3"
     },
     {
       "name": "scene switcher loads another scene at step 1",
@@ -314,6 +429,11 @@
       "detail": "overflow 0px"
     },
     {
+      "name": "phone: model, bar, step text and Back/Next are all on the first screen",
+      "ok": true,
+      "detail": "true,true,true,true"
+    },
+    {
       "name": "phone: explorer has no horizontal scroll",
       "ok": true,
       "detail": "overflow 0px"
@@ -321,7 +441,7 @@
     {
       "name": "phone: one-finger touch drag orbits the camera",
       "ok": true,
-      "detail": "1.668,1.605,2.382 -> -2.791,1.605,0.819"
+      "detail": "1.265,1.172,2.683 -> -3.026,1.172,-0.694"
     },
     {
       "name": "phone: tap on a part selects it and shows the card",

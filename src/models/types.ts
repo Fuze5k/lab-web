@@ -7,6 +7,8 @@ export interface Finish {
   roughness?: number;
   /** How far the part steps back when a step is not about it: 1 (default) fully, 0 not at all. */
   fade?: number;
+  /** false: no thin lines along sharp edges (round things have none, and looking for them takes time). */
+  edges?: boolean;
   /** false: casts no shadow (a source of light, for one). */
   shadow?: boolean;
 }

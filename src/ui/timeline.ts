@@ -15,13 +15,16 @@ export function timelineBar(): TimelineBar {
   let lastAt = -1;
   let lastStatus = "";
   let lastPlaying: boolean | null = null;
+  let lastWords = 0;
+  let lastOn = -1;
 
   const play = h("button", { class: "tl-play", type: "button", onclick: () => t?.setPlaying(!t.playing()) });
   const segments = h("div", { class: "tl-segments", "aria-hidden": "true" });
   const range = h("input", { class: "tl-range", type: "range", min: "0", max: "1000", step: "1" });
-  const knob = h("div", { class: "tl-knob", "aria-hidden": "true" });
+  // The rail is as wide as the bar and slides as a whole: moving it costs no layout.
+  const rail = h("div", { class: "tl-rail", "aria-hidden": "true" }, h("div", { class: "tl-knob" }));
   const status = h("div", { class: "tl-status" });
-  const el = h("div", { class: "timeline", hidden: true }, h("div", { class: "tl-row" }, play, h("div", { class: "tl-track" }, segments, knob, range)), status);
+  const el = h("div", { class: "timeline", hidden: true }, h("div", { class: "tl-row" }, play, h("div", { class: "tl-track" }, segments, rail, range)), status);
 
   range.addEventListener("input", () => {
     if (!t) return;
@@ -34,14 +37,19 @@ export function timelineBar(): TimelineBar {
     const at = t.position();
     if (Math.abs(at - lastAt) > 0.0005) {
       lastAt = at;
-      knob.style.left = `${at * 100}%`;
-      if (document.activeElement !== range || t.playing()) range.value = String(Math.round(at * 1000));
+      rail.style.transform = `translateX(${(at * 100).toFixed(2)}%)`;
       let end = 0;
       const here = t.segments.findIndex((s) => at < (end += s.span) + 1e-6);
-      [...segments.children].forEach((c, i) => c.classList.toggle("on", i === (here < 0 ? t!.segments.length - 1 : here)));
+      const on = here < 0 ? t.segments.length - 1 : here;
+      if (on !== lastOn) [...segments.children].forEach((c, i) => c.classList.toggle("on", i === on));
+      lastOn = on;
     }
+    // Words change ten times a second at most: more cannot be read, and each change makes the browser lay out text.
+    const now = performance.now();
     const line = t.status();
-    if (line !== lastStatus) {
+    if (line !== lastStatus && (now - lastWords > 100 || !t.playing())) {
+      lastWords = now;
+      if (document.activeElement !== range || t.playing()) range.value = String(Math.round(at * 1000));
       lastStatus = line;
       status.textContent = line;
       range.setAttribute("aria-valuetext", line);
@@ -61,6 +69,7 @@ export function timelineBar(): TimelineBar {
       lastAt = -1;
       lastStatus = "";
       lastPlaying = null;
+      lastOn = -1;
       el.hidden = !t;
       clear(segments);
       if (!t) return;

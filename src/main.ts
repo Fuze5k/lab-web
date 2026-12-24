@@ -4,6 +4,7 @@ import { byId, catalog } from "./catalog";
 import type { Scene } from "./core/scene";
 import { h } from "./dom";
 import { openAsk } from "./ui/ask";
+import { load3d } from "./viewer/lazy";
 import { type Explorer, mountExplorer } from "./ui/explorer";
 import { type Landing, mountLanding } from "./ui/landing";
 
@@ -23,6 +24,9 @@ export function parseRoute(hash: string): Route {
   if (["how", "gallery", "checked", "ask", "who"].includes(parts[0] ?? "")) return { kind: "home", section: parts[0] };
   return { kind: "home" };
 }
+
+// Fetch the 3D part alongside the first drawing of the page, not after it.
+void load3d().catch(() => {});
 
 const app = document.getElementById("app")!;
 let landing: Landing | null = null;
@@ -112,7 +116,7 @@ renderRoute();
 
 declare global {
   interface Window {
-    __lab: { debug: () => unknown; screenOf: (id: string) => { x: number; y: number } | null };
+    __lab: { debug: () => unknown; free: () => unknown; screenOf: (id: string) => { x: number; y: number } | null };
   }
 }
-window.__lab = { debug: () => explorer?.debug() ?? { route: "home" }, screenOf: (id) => explorer?.screenOf(id) ?? null };
+window.__lab = { debug: () => explorer?.debug() ?? { route: "home" }, free: () => explorer?.free() ?? null, screenOf: (id) => explorer?.screenOf(id) ?? null };

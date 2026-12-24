@@ -24,7 +24,7 @@ function surface(): BufferGeometry {
   );
 }
 
-const ball = (r: number, p: P3, color: string) => paint(new SphereGeometry(r, 22, 16).translate(...p), color);
+const ball = (r: number, p: P3, color: string) => paint(new SphereGeometry(r, 18, 12).translate(...p), color);
 const CARBON = "#3f4a5f";
 const OXYGEN = "#e25555";
 const HYDROGEN = "#f3f6fb";
@@ -51,8 +51,9 @@ export const greenhouse: SceneModel = {
   shapes: { surface, sun, cloud, gas1: co2, gas2: h2o, gas3: co2, gas4: ch4, gas5: h2o, gas6: ch4 },
   finish: {
     surface: { roughness: 0.75, fade: 0.55 },
-    cloud: { roughness: 1 },
-    sun: { roughness: 0.7, fade: 0.4, shadow: false },
+    cloud: { roughness: 1, edges: false },
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`gas${i}`, { edges: false }])),
+    sun: { edges: false, roughness: 0.7, fade: 0.4, shadow: false },
     atmosphere: { roughness: 0.2 },
   },
 };

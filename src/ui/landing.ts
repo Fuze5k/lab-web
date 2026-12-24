@@ -1,8 +1,7 @@
 import { BRAND, FACTCHECK_URL, ISSUES_URL } from "../brand";
 import { byId, catalog } from "../catalog";
 import { clear, h } from "../dom";
-import { models } from "../models";
-import { SceneViewer } from "../viewer/viewer";
+import { load3d, type SceneViewer } from "../viewer/lazy";
 
 const HERO_ID = "four-stroke-engine";
 
@@ -14,6 +13,7 @@ export interface Landing {
 const thumbCache = new Map<string, string>();
 
 async function makeThumbnails(onReady: (id: string, url: string) => void, isAlive: () => boolean) {
+  const { SceneViewer: Viewer, models } = await load3d();
   const off = h("div", { class: "thumb-offscreen" });
   document.body.append(off);
   // One viewer draws all six pictures: a WebGL context per picture would be six times the start-up work.
@@ -22,7 +22,7 @@ async function makeThumbnails(onReady: (id: string, url: string) => void, isAliv
     if (!isAlive()) break;
     let url = thumbCache.get(entry.scene.id);
     if (!url) {
-      v ??= new SceneViewer(off, { interactive: false, pixelRatio: 1.5, margin: 26 });
+      v ??= new Viewer(off, { interactive: false, pixelRatio: 1.5, margin: 26 });
       v.load(entry.scene, models[entry.scene.id]);
       url = v.snapshot(entry.thumbStep);
       thumbCache.set(entry.scene.id, url);
@@ -42,23 +42,31 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
   const heroHost = h("div", { class: "hero-viewer" });
   const caption = h("div", { class: "hero-caption" });
   const heroStage = h("div", { class: "hero-stage" }, heroHost, caption);
-  const heroViewer = new SceneViewer(heroHost, { interactive: true, sway: true });
-  // The caption pill sits at the bottom of the stage.
-  heroViewer.setInsets({ top: 0, right: 0, bottom: 56, left: 0 });
-  heroViewer.load(hero, models[HERO_ID]);
+  let heroViewer: SceneViewer | null = null;
   let heroStep = 0;
   const showHeroStep = () => {
-    heroViewer.setStep(heroStep);
+    heroViewer?.setStep(heroStep);
     caption.replaceChildren(
       h("span", { class: "cap-num" }, `${heroStep + 1}/${hero.steps.length}`),
       h("span", { class: "cap-title" }, hero.steps[heroStep].title.replace(/^\d+\.\s*/, "")),
     );
   };
   showHeroStep();
-  const timer = window.setInterval(() => {
-    heroStep = (heroStep + 1) % hero.steps.length;
-    showHeroStep();
-  }, 4200);
+  let timer = 0;
+  load3d()
+    .then(({ SceneViewer: Viewer, models }) => {
+      if (!alive) return;
+      heroViewer = new Viewer(heroHost, { interactive: true, sway: true });
+      // The caption pill sits at the bottom of the stage.
+      heroViewer.setInsets({ top: 0, right: 0, bottom: 56, left: 0 });
+      heroViewer.load(hero, models[HERO_ID]);
+      // Turn the pages at the pace of the engine's strokes.
+      timer = window.setInterval(() => {
+        heroStep = (heroStep + 1) % hero.steps.length;
+        showHeroStep();
+      }, 4500);
+    })
+    .catch(() => {});
 
   const nav = h(
     "header",
@@ -183,7 +191,17 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
 
   host.append(nav, h("main", {}, heroSection, how, gallery, checked, askSection, who), footer);
 
-  void makeThumbnails(
+  // Pictures for the gallery are drawn when it comes near the screen, not while the page is opening.
+  const nearGallery = new IntersectionObserver(
+    (seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      nearGallery.disconnect();
+      void drawThumbnails();
+    },
+    { rootMargin: "500px" },
+  );
+  nearGallery.observe(gridEl);
+  const drawThumbnails = () => makeThumbnails(
     (id, url) => {
       const t = thumbs.get(id);
       if (!t) return;
@@ -197,8 +215,9 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
   return {
     dispose() {
       alive = false;
+      nearGallery.disconnect();
       clearInterval(timer);
-      heroViewer.dispose();
+      heroViewer?.dispose();
       clear(host);
     },
     scrollTo(section) {

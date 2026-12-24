@@ -155,10 +155,11 @@ export const hydroDam: SceneModel = {
     powerhouse: { roughness: 0.8, fade: 0.6 },
     reservoir: { roughness: 0.15, fade: 0.55 },
     tailwater: { roughness: 0.15, fade: 0.55 },
-    penstock: { roughness: 0.25, fade: 0.55 },
+    penstock: { edges: false, roughness: 0.25, fade: 0.55 },
     turbine: { metalness: 0.4, roughness: 0.35 },
     shaft: { metalness: 0.6, roughness: 0.3 },
     generator: { metalness: 0.3, roughness: 0.4 },
+    lines: { edges: false },
     coils: { metalness: 0.5, roughness: 0.4 },
   },
 };

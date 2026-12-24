@@ -219,6 +219,7 @@ function rig(parts: Map<string, Mesh>): Rig {
   };
 }
 
+const spring = () => coil(0, 0, -SPRING0 / 2, SPRING0 / 2, 0.0125, 0.0019, 6);
 const at = (id: string, g: BufferGeometry, pos = LOCK_POSITIONS[id]) => about(pos, g);
 export const lock: SceneModel = {
   view: { az: 24, el: 13 },
@@ -234,7 +235,7 @@ export const lock: SceneModel = {
         [`keypin${i + 1}`, () => at("", keyPin(i), LOCK_POSITIONS[`keypin${i + 1}`])],
         [`driver${i + 1}`, () => at("", driver(i), LOCK_POSITIONS[`driver${i + 1}`])],
         // Drawn at a fixed length; the rig squeezes it between the driver pin and the cap.
-        [`spring${i + 1}`, () => coil(0, 0, -SPRING0 / 2, SPRING0 / 2, 0.0125, 0.0019, 6)],
+        [`spring${i + 1}`, spring],
       ]),
     ),
   },
@@ -243,7 +244,7 @@ export const lock: SceneModel = {
     plug: { metalness: 0.3, roughness: 0.35, fade: 0.5 },
     blade: { metalness: 0.5, roughness: 0.35 },
     bow: { metalness: 0.5, roughness: 0.35 },
-    ...Object.fromEntries(N.flatMap((i) => [[`keypin${i + 1}`, { metalness: 0.4, roughness: 0.3 }], [`driver${i + 1}`, { metalness: 0.35, roughness: 0.3 }], [`spring${i + 1}`, { metalness: 0.5, roughness: 0.35 }]])),
+    ...Object.fromEntries(N.flatMap((i) => [[`keypin${i + 1}`, { metalness: 0.4, roughness: 0.3 }], [`driver${i + 1}`, { metalness: 0.35, roughness: 0.3 }], [`spring${i + 1}`, { metalness: 0.5, roughness: 0.35, edges: false }]])),
   },
   rig,
 };

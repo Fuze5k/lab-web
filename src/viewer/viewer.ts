@@ -7,7 +7,6 @@ import {
   CurvePath,
   CylinderGeometry,
   DirectionalLight,
-  EdgesGeometry,
   Euler,
   Group,
   LineBasicMaterial,
@@ -35,11 +34,12 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Flow, Part, Scene } from "../core/scene";
 import { pointAt, positionsAt } from "../core/steps";
 import type { Arrival, Rig, SceneModel, Timeline } from "../models/types";
+import { type Drawn, drawn, release } from "./drawn";
 import { centreOf, type Direction, type Fit, fitView, type Insets, NO_INSETS, outline, sphereDirections, towards, type XYZ } from "./framing";
+import { studioPanorama } from "./room-light";
 
 /** Opacity of a part that is not in this step but surrounds one that is. */
 const GHOST = 0.16;
@@ -64,8 +64,9 @@ export interface ViewerOptions {
 
 interface PartView {
   part: Part;
+  shape: Drawn;
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
-  edges: LineSegments<BufferGeometry, LineBasicMaterial>;
+  edges: LineSegments<BufferGeometry, LineBasicMaterial> | null;
   fadeUniform: { value: number };
   baseQuat: Quaternion;
   baseScale: Vector3;
@@ -135,8 +136,7 @@ function partMaterial(color: Color, vertexColors: boolean, metalness: number, ro
   return mat;
 }
 
-const DIRECTIONS = sphereDirections(60);
-const FINE_DIRECTIONS = sphereDirections(220);
+const FINE_DIRECTIONS = sphereDirections(180);
 const NO_FIT: Fit = { distance: 3, shiftX: 0, shiftY: 0 };
 
 export class SceneViewer {
@@ -173,11 +173,14 @@ export class SceneViewer {
   private last = performance.now();
   private down: { x: number; y: number } | null = null;
   private disposed = false;
+  private ready = false;
+  private warming = 0;
 
   // Framing: the outline of the model through all its steps, the point the camera looks at, and how far to stand.
   private points: Float32Array = new Float32Array([0, 0, 0, 0, 1, 0]);
   private home: Direction = DEFAULT_VIEW;
   private homeFit: Fit = NO_FIT;
+  private lastFit: { points: Float32Array; size: object; insets: Insets; dir: Direction; fit: Fit } | null = null;
   private zoom = 1;
   private radius = 3;
   private size = { w: 1, h: 1 };
@@ -203,12 +206,13 @@ export class SceneViewer {
     canvas.setAttribute("aria-label", "Interactive 3D model");
     container.appendChild(canvas);
 
-    // Light from a small drawn room, baked once: gives metal and rounded shapes something to reflect.
-    const room = new RoomEnvironment();
+    // Reading back compile errors makes the browser wait for every shader; the built site has none to report.
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
+    const panorama = studioPanorama();
     const pmrem = new PMREMGenerator(this.renderer);
-    this.environment = pmrem.fromScene(room, 0.04).texture;
+    this.environment = pmrem.fromEquirectangular(panorama).texture;
     pmrem.dispose();
-    room.dispose();
+    panorama.dispose();
     this.scene3.environment = this.environment;
     this.scene3.environmentIntensity = 0.62;
 
@@ -303,6 +307,7 @@ export class SceneViewer {
     this.camAnim = null;
     this.homeFit = NO_FIT;
     this.look(this.home, 1);
+    if (this.opts.interactive !== false) void this.warmUp();
   }
 
   get timeline(): Timeline | null {
@@ -321,10 +326,9 @@ export class SceneViewer {
     this.rig?.dispose();
     this.rig = null;
     for (const pv of this.parts) {
-      pv.mesh.geometry.dispose();
+      release(pv.shape);
       pv.mesh.material.dispose();
-      pv.edges.geometry.dispose();
-      pv.edges.material.dispose();
+      pv.edges?.material.dispose();
       this.root.remove(pv.mesh);
     }
     for (const fv of this.flows) {
@@ -343,8 +347,9 @@ export class SceneViewer {
 
   private buildPart(part: Part): PartView {
     const shape = this.model.shapes?.[part.id];
-    const geom = shape ? shape() : geometryFor(part.shape);
     const finish = this.model.finish?.[part.id];
+    const look = drawn(shape ?? part.shape, shape ?? (() => geometryFor(part.shape)), finish?.edges ?? part.shape !== "sphere");
+    const geom = look.geometry;
     const color = new Color(part.color);
     const fadeUniform = { value: 0 };
     const mat = partMaterial(color, geom.hasAttribute("color"), finish?.metalness ?? 0.05, finish?.roughness ?? 0.48, fadeUniform);
@@ -364,12 +369,15 @@ export class SceneViewer {
     mesh.quaternion.copy(baseQuat);
     mesh.position.set(...part.pos);
     mesh.userData.partId = part.id;
-    const edges = new LineSegments(new EdgesGeometry(geom, 32), new LineBasicMaterial({ color: 0x16203c, transparent: true, opacity: 0.3, toneMapped: false }));
-    edges.renderOrder = 2;
-    mesh.add(edges);
+    const edges = look.edges && new LineSegments(look.edges, new LineBasicMaterial({ color: 0x16203c, transparent: true, opacity: 0.3, toneMapped: false }));
+    if (edges) {
+      edges.renderOrder = 2;
+      mesh.add(edges);
+    }
     this.root.add(mesh);
     return {
       part,
+      shape: look,
       mesh,
       edges,
       fadeUniform,
@@ -436,10 +444,8 @@ export class SceneViewer {
     const all: number[] = [];
     const v = new Vector3();
     const m = new Matrix4();
-    const local = new Map<PartView, Float32Array>();
-    for (const pv of this.parts) local.set(pv, outline(pv.mesh.geometry.getAttribute("position").array as Float32Array, DIRECTIONS));
     const add = (pv: PartView, matrix: Matrix4) => {
-      const pts = local.get(pv)!;
+      const pts = pv.shape.outline;
       for (let i = 0; i < pts.length; i += 3) {
         v.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(matrix);
         all.push(v.x, v.y, v.z);
@@ -573,12 +579,20 @@ export class SceneViewer {
     return fit;
   }
 
+  /** The fit for a direction; remembered, because most frames look from where the last one did. */
+  private fitTo(dir: Direction): Fit {
+    const f = this.lastFit;
+    if (f && f.points === this.points && f.size === this.size && f.insets === this.insets && Math.abs(f.dir.az - dir.az) < 1e-4 && Math.abs(f.dir.el - dir.el) < 1e-4) return f.fit;
+    const fit = fitView(this.points, this.targetXYZ, dir, FOV, this.viewport());
+    this.lastFit = { points: this.points, size: this.size, insets: this.insets, dir, fit };
+    return fit;
+  }
+
   /** Put the camera in a direction, as close as the whole model allows (times the visitor's zoom). */
   private look(dir: Direction, zoom: number) {
     const vp = this.viewport();
-    const target = this.targetXYZ;
     if (this.homeFit === NO_FIT) this.homeFit = this.fitHome();
-    const fit = fitView(this.points, target, dir, FOV, vp);
+    const fit = this.fitTo(dir);
     // Stay at the starting distance while the visitor turns the model; step back only where it would be cut off.
     const distance = Math.max(fit.distance, this.homeFit.distance) * zoom;
     this.zoom = zoom;
@@ -592,6 +606,15 @@ export class SceneViewer {
     const shiftX = midX + (fit.shiftX - midX) / zoom;
     const shiftY = midY + (fit.shiftY - midY) / zoom;
     this.camera.setViewOffset(this.size.w, this.size.h, -shiftX, shiftY, this.size.w, this.size.h);
+  }
+
+  /** Let the browser build the shaders in the background; until then the page stays free and the stage empty. */
+  private async warmUp() {
+    const turn = ++this.warming;
+    this.ready = false;
+    // Never wait for ever: some browsers cannot report progress.
+    await Promise.race([this.renderer.compileAsync(this.scene3, this.camera), new Promise((r) => setTimeout(r, 1500))]);
+    if (turn === this.warming) this.ready = true;
   }
 
   private updateCamera(dt: number) {
@@ -669,7 +692,7 @@ export class SceneViewer {
     const now = performance.now();
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
-    if (!this.visible) return;
+    if (!this.visible || !this.ready) return;
     this.updateCamera(dt);
     this.update(dt);
     this.renderer.render(this.scene3, this.camera);
@@ -699,8 +722,10 @@ export class SceneViewer {
       pv.fadeUniform.value = pv.fade * pv.maxFade;
       mat.emissive.copy(tint).multiplyScalar(pv.glow + glow);
       const chosen = this.selected === part.id;
-      edges.material.opacity = chosen ? 0.9 : (0.34 - 0.16 * pv.fade) * (0.4 + 0.6 * pv.opacity);
-      edges.material.color.setHex(chosen ? 0x2a54ff : 0x16203c);
+      if (edges) {
+        edges.material.opacity = chosen ? 0.9 : (0.34 - 0.16 * pv.fade) * (0.4 + 0.6 * pv.opacity);
+        edges.material.color.setHex(chosen ? 0x2a54ff : 0x16203c);
+      }
       if (pv.driven) continue;
 
       mesh.position.lerp(pv.target, k);
@@ -790,7 +815,6 @@ export class SceneViewer {
       positions: Object.fromEntries(this.parts.map((p) => [p.part.id, p.mesh.position.toArray().map(round)])),
       canvas: [this.renderer.domElement.width, this.renderer.domElement.height],
       insets: this.insets,
-      free: this.measure(),
       machine: this.rig?.timeline ? { at: round(this.rig.timeline.position()), playing: this.rig.timeline.playing(), status: this.rig.timeline.status() } : null,
       calls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,

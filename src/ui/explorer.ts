@@ -2,8 +2,7 @@ import { BRAND } from "../brand";
 import { catalog } from "../catalog";
 import type { Scene } from "../core/scene";
 import { clear, h } from "../dom";
-import { models } from "../models";
-import { SceneViewer } from "../viewer/viewer";
+import { load3d, type SceneViewer } from "../viewer/lazy";
 import { timelineBar } from "./timeline";
 
 export interface ExplorerHandlers {
@@ -16,6 +15,7 @@ export interface ExplorerHandlers {
 export interface Explorer {
   show: (scene: Scene, step: number, custom: boolean) => void;
   debug: () => unknown;
+  free: () => unknown;
   screenOf: (id: string) => { x: number; y: number } | null;
   dispose: () => void;
 }
@@ -32,37 +32,63 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   const partCard = h("div", { class: "part-card", hidden: true, role: "status", "aria-live": "polite" });
   const dots = h("div", { class: "step-dots", role: "tablist", "aria-label": "Steps" });
   const hint = h("div", { class: "stage-hint" }, "Drag to orbit · scroll or pinch to zoom · click a part");
-  const resetBtn = h("button", { class: "icon-btn reset", type: "button", title: "Reset view", "aria-label": "Reset view", onclick: () => viewer.resetView() }, "⟲");
+  const resetBtn = h("button", { class: "icon-btn reset", type: "button", title: "Reset view", "aria-label": "Reset view", onclick: () => viewer?.resetView() }, "⟲");
   const viewerHost = h("div", { class: "viewer-host" });
   const bar3d = timelineBar();
   const controlsBox = h("div", { class: "stage-controls" }, bar3d.el, dots);
-  stage.append(viewerHost, tooltip, hint, resetBtn, partCard, controlsBox);
-
-  const viewer = new SceneViewer(viewerHost, { interactive: true });
-  viewer.onFrame = () => bar3d.sync();
+  const wait = h("div", { class: "stage-wait" }, "Drawing the model…");
+  stage.append(viewerHost, wait, tooltip, hint, resetBtn, partCard, controlsBox);
   /** Keep the model out from under the buttons: measure what they cover and hand it to the camera. */
   const layout = () => {
     const box = stage.getBoundingClientRect();
     if (!box.height) return;
     const covered = box.bottom - controlsBox.getBoundingClientRect().top;
     const hintBox = hint.getBoundingClientRect();
-    viewer.setInsets({ top: hintBox.height ? Math.round(hintBox.bottom - box.top) - 8 : 0, right: 0, bottom: Math.max(0, Math.round(covered) - 6), left: 0 });
+    viewer?.setInsets({ top: hintBox.height ? Math.round(hintBox.bottom - box.top) - 8 : 0, right: 0, bottom: Math.max(0, Math.round(covered) - 6), left: 0 });
     stage.style.setProperty("--covered", `${Math.round(covered)}px`);
   };
   const layoutWatch = new ResizeObserver(layout);
   layoutWatch.observe(stage);
   layoutWatch.observe(controlsBox);
-  viewer.onSelect = (id) => setSelected(id);
-  viewer.onHover = (id, x, y) => {
-    if (!id || !scene) {
-      tooltip.hidden = true;
-      return;
-    }
-    tooltip.textContent = scene.parts.find((p) => p.id === id)?.name ?? id;
-    tooltip.style.left = `${x + 14}px`;
-    tooltip.style.top = `${y + 14}px`;
-    tooltip.hidden = false;
-  };
+  // The text is on screen first; the model joins as soon as its code has arrived.
+  let viewer: SceneViewer | null = null;
+  let gone = false;
+  /** Put the current scene and step into the viewer. */
+  let place = (_sceneChanged: boolean) => {};
+  load3d()
+    .then(({ SceneViewer: Viewer, models }) => {
+      if (gone) return;
+      const v = new Viewer(viewerHost, { interactive: true });
+      viewer = v;
+      v.onSelect = (id) => setSelected(id);
+      v.onHover = (id, x, y) => {
+        if (!id || !scene) {
+          tooltip.hidden = true;
+          return;
+        }
+        tooltip.textContent = scene.parts.find((p) => p.id === id)?.name ?? id;
+        tooltip.style.left = `${x + 14}px`;
+        tooltip.style.top = `${y + 14}px`;
+        tooltip.hidden = false;
+      };
+      v.onFrame = () => {
+        wait.hidden = true;
+        bar3d.sync();
+      };
+      place = (sceneChanged) => {
+        if (!scene) return;
+        if (sceneChanged) {
+          v.load(scene, custom ? {} : models[scene.id]);
+          bar3d.attach(v.timeline);
+          layout();
+        }
+        v.setStep(step, sceneChanged ? "jump" : "glide");
+      };
+      place(true);
+    })
+    .catch(() => {
+      wait.textContent = "The 3D model could not be started here. The explanation still works.";
+    });
 
   const sceneSelect = h("select", { class: "scene-select", "aria-label": "Choose an explainer" });
   sceneSelect.addEventListener("change", () => {
@@ -116,7 +142,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
     if (document.querySelector("dialog[open]")) return;
     if (e.key === "ArrowRight") go(step + 1);
     else if (e.key === "ArrowLeft") go(step - 1);
-    else if (e.key === "Escape") viewer.select(null);
+    else if (e.key === "Escape") select(null);
   };
   window.addEventListener("keydown", onKey);
 
@@ -143,9 +169,14 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
     toastTimer = window.setTimeout(() => (toast.hidden = true), 2200);
   }
 
+  function select(id: string | null) {
+    if (viewer) viewer.select(id);
+    else setSelected(id);
+  }
+
   function setSelected(id: string | null) {
     selected = id;
-    viewer.setSelected(id);
+    viewer?.setSelected(id);
     renderPartCard();
     renderChips();
   }
@@ -163,7 +194,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
     const inStep = scene.steps[step].highlight?.includes(p.id) ?? false;
     clear(partCard);
     partCard.append(
-      h("div", { class: "part-card-head" }, h("span", { class: "swatch", style: `background:${p.color}` }), h("strong", {}, p.name), h("button", { class: "icon-btn", type: "button", "aria-label": "Close part card", onclick: () => viewer.select(null) }, "×")),
+      h("div", { class: "part-card-head" }, h("span", { class: "swatch", style: `background:${p.color}` }), h("strong", {}, p.name), h("button", { class: "icon-btn", type: "button", "aria-label": "Close part card", onclick: () => select(null) }, "×")),
       h("p", {}, p.info),
       ...(inStep ? [h("span", { class: "pill" }, "Highlighted in this step")] : []),
     );
@@ -171,7 +202,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   }
 
   function partButton(id: string, name: string, color: string) {
-    const b = h("button", { class: `chip${selected === id ? " on" : ""}`, type: "button", "data-part": id, onclick: () => viewer.select(selected === id ? null : id) }, h("span", { class: "swatch", style: `background:${color}` }), name);
+    const b = h("button", { class: `chip${selected === id ? " on" : ""}`, type: "button", "data-part": id, onclick: () => select(selected === id ? null : id) }, h("span", { class: "swatch", style: `background:${color}` }), name);
     return b;
   }
 
@@ -242,23 +273,22 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       step = Math.max(0, Math.min(next.steps.length - 1, nextStep));
       if (sceneChanged) {
         selected = null;
-        viewer.load(next, isCustom ? {} : models[next.id]);
-        bar3d.attach(viewer.timeline);
-        layout();
         fillSelect();
         sceneTitle.textContent = next.title;
         sceneSummary.textContent = next.summary;
         downloadBtn.hidden = !isCustom;
       }
-      viewer.setStep(step, sceneChanged ? "jump" : "glide");
       renderStep();
+      place(sceneChanged);
     },
-    debug: () => ({ ...viewer.debug(), selectedUi: selected, stepUi: step, cardOpen: !partCard.hidden }),
-    screenOf: (id) => viewer.screenOf(id),
+    debug: () => ({ ...viewer?.debug(), selectedUi: selected, stepUi: step, cardOpen: !partCard.hidden }),
+    free: () => viewer?.measure() ?? null,
+    screenOf: (id) => viewer?.screenOf(id) ?? null,
     dispose() {
       window.removeEventListener("keydown", onKey);
       layoutWatch.disconnect();
-      viewer.dispose();
+      gone = true;
+      viewer?.dispose();
       clear(host);
     },
   };
