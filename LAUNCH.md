@@ -37,7 +37,7 @@ Existing products in the space (from search, 2026-12-06): Explain 3D (iOS/Androi
 - Three steps: Pick a topic / Step through it / Turn it, tap it
 - Checked block (v2): who checked the texts and models (an AI, no outside expert), what the numbers were compared with, what the models are not
 - Ask block: Ask for something we did not build. Paste your own Anthropic API key, type a topic, and Claude assembles a new explainer in the same open format. A strict checker rejects anything malformed and sends the exact problems back once so the model can fix them.
-- Footer: open source under MIT, built with three.js; no ads, no analytics, no cookies; "check anything you rely on for work or study against a textbook".
+- Footer: open source under MIT, built with three.js; no ads, no cookies, visits counted with cookieless Cloudflare Web Analytics; "check anything you rely on for work or study against a textbook".
 
 Analytics were added 2026-12-06 (Cloudflare Web Analytics, cookieless); the footer line changed in the same release.
 
