@@ -108,11 +108,24 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .tooltip { position: absolute; pointer-events: none; z-index: 5; background: var(--ink); color: #fff; font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
 .stage-hint { position: absolute; left: 16px; top: 14px; font-size: .8rem; color: var(--muted); background: rgba(255,255,255,.7); padding: 4px 10px; border-radius: 999px; pointer-events: none; }
 .reset { position: absolute; right: 14px; top: 12px; z-index: 3; }
-.step-dots { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(255,255,255,.88); backdrop-filter: blur(8px); border: 1px solid var(--line); padding: 6px; border-radius: 999px; box-shadow: var(--shadow); z-index: 3; }
+.stage-controls { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(620px, calc(100% - 24px)); pointer-events: none; }
+.stage-controls > * { pointer-events: auto; }
+.timeline { width: 100%; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px 7px; box-shadow: var(--shadow); }
+.tl-row { display: flex; align-items: center; gap: 10px; }
+.tl-play { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: .72rem; cursor: pointer; display: grid; place-items: center; }
+.tl-track { position: relative; flex: 1; height: 30px; }
+.tl-segments { position: absolute; inset: 0; display: flex; gap: 3px; border-radius: 9px; overflow: hidden; }
+.tl-seg { display: grid; place-items: center; min-width: 0; overflow: hidden; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--c) 22%, #fff); transition: background .15s ease; }
+.tl-seg.on { background: var(--c); color: #fff; }
+.tl-knob { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.tl-range { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
+.tl-track:focus-within { outline: 3px solid rgba(59, 91, 255, .45); outline-offset: 4px; border-radius: 9px; }
+.tl-status { margin-top: 5px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step-dots { display: flex; gap: 8px; background: rgba(255,255,255,.88); backdrop-filter: blur(8px); border: 1px solid var(--line); padding: 6px; border-radius: 999px; box-shadow: var(--shadow); }
 .dot { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; font-weight: 700; color: var(--muted); }
 .dot:hover { background: var(--bg); }
 .dot.on { background: var(--accent); color: #fff; }
-.part-card { position: absolute; left: 14px; bottom: 66px; width: min(340px, calc(100% - 28px)); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 16px; box-shadow: var(--shadow); z-index: 4; }
+.part-card { position: absolute; left: 14px; bottom: calc(var(--covered, 60px) + 8px); width: min(340px, calc(100% - 28px)); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 16px; box-shadow: var(--shadow); z-index: 4; }
 .part-card p { font-size: .94rem; color: var(--text); margin-top: 8px; }
 .part-card-head { display: flex; align-items: center; gap: 10px; }
 .part-card-head strong { flex: 1; color: var(--ink); }
@@ -174,7 +187,6 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
   .stage { min-height: 62vh; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .stage-hint { display: none; }
-  .part-card { bottom: 62px; }
   .ex-bar-actions { margin-left: 0; width: 100%; }
   .ex-bar-actions .btn { flex: 1; }
   .scene-select { flex-basis: 100%; max-width: none; order: 3; }

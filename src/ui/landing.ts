@@ -15,20 +15,21 @@ const thumbCache = new Map<string, string>();
 async function makeThumbnails(onReady: (id: string, url: string) => void, isAlive: () => boolean) {
   const off = h("div", { class: "thumb-offscreen" });
   document.body.append(off);
+  // One viewer draws all six pictures: a WebGL context per picture would be six times the start-up work.
+  let v: SceneViewer | null = null;
   for (const entry of catalog) {
     if (!isAlive()) break;
     let url = thumbCache.get(entry.scene.id);
     if (!url) {
-      const v = new SceneViewer(off, { interactive: false, pixelRatio: 1.5, fit: 1.1 });
+      v ??= new SceneViewer(off, { interactive: false, pixelRatio: 1.5, margin: 26 });
       v.load(entry.scene);
-      v.setStep(entry.thumbStep, true);
-      url = v.snapshot();
-      v.dispose();
+      url = v.snapshot(entry.thumbStep);
       thumbCache.set(entry.scene.id, url);
     }
     onReady(entry.scene.id, url);
     await new Promise((r) => setTimeout(r, 30));
   }
+  v?.dispose();
   off.remove();
 }
 
@@ -40,7 +41,9 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
   const heroHost = h("div", { class: "hero-viewer" });
   const caption = h("div", { class: "hero-caption" });
   const heroStage = h("div", { class: "hero-stage" }, heroHost, caption);
-  const heroViewer = new SceneViewer(heroHost, { interactive: true, autoRotate: true, fit: 0.97 });
+  const heroViewer = new SceneViewer(heroHost, { interactive: true, autoRotate: true });
+  // The caption pill sits at the bottom of the stage.
+  heroViewer.setInsets({ top: 0, right: 0, bottom: 56, left: 0 });
   heroViewer.load(hero);
   let heroStep = 0;
   const showHeroStep = () => {

@@ -3,6 +3,7 @@ import { catalog } from "../catalog";
 import type { Scene } from "../core/scene";
 import { clear, h } from "../dom";
 import { SceneViewer } from "../viewer/viewer";
+import { timelineBar } from "./timeline";
 
 export interface ExplorerHandlers {
   /** Called when the user moves to another bundled scene or step; the router updates the URL. */
@@ -32,9 +33,24 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   const hint = h("div", { class: "stage-hint" }, "Drag to orbit · scroll or pinch to zoom · click a part");
   const resetBtn = h("button", { class: "icon-btn reset", type: "button", title: "Reset view", "aria-label": "Reset view", onclick: () => viewer.resetView() }, "⟲");
   const viewerHost = h("div", { class: "viewer-host" });
-  stage.append(viewerHost, tooltip, hint, resetBtn, partCard, dots);
+  const bar3d = timelineBar();
+  const controlsBox = h("div", { class: "stage-controls" }, bar3d.el, dots);
+  stage.append(viewerHost, tooltip, hint, resetBtn, partCard, controlsBox);
 
   const viewer = new SceneViewer(viewerHost, { interactive: true });
+  viewer.onFrame = () => bar3d.sync();
+  /** Keep the model out from under the buttons: measure what they cover and hand it to the camera. */
+  const layout = () => {
+    const box = stage.getBoundingClientRect();
+    if (!box.height) return;
+    const covered = box.bottom - controlsBox.getBoundingClientRect().top;
+    const hintBox = hint.getBoundingClientRect();
+    viewer.setInsets({ top: hintBox.height ? Math.round(hintBox.bottom - box.top) - 8 : 0, right: 0, bottom: Math.max(0, Math.round(covered) - 6), left: 0 });
+    stage.style.setProperty("--covered", `${Math.round(covered)}px`);
+  };
+  const layoutWatch = new ResizeObserver(layout);
+  layoutWatch.observe(stage);
+  layoutWatch.observe(controlsBox);
   viewer.onSelect = (id) => setSelected(id);
   viewer.onHover = (id, x, y) => {
     if (!id || !scene) {
@@ -226,18 +242,21 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       if (sceneChanged) {
         selected = null;
         viewer.load(next);
+        bar3d.attach(viewer.timeline);
+        layout();
         fillSelect();
         sceneTitle.textContent = next.title;
         sceneSummary.textContent = next.summary;
         downloadBtn.hidden = !isCustom;
       }
-      viewer.setStep(step);
+      viewer.setStep(step, sceneChanged ? "jump" : "glide");
       renderStep();
     },
     debug: () => ({ ...viewer.debug(), selectedUi: selected, stepUi: step, cardOpen: !partCard.hidden }),
     screenOf: (id) => viewer.screenOf(id),
     dispose() {
       window.removeEventListener("keydown", onKey);
+      layoutWatch.disconnect();
       viewer.dispose();
       clear(host);
     },
