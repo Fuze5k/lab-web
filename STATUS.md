@@ -1,8 +1,8 @@
 # lab-web: status (2026-12-25)
 
-## v2 (2026-12-24, local branch `v2`, not pushed, not deployed)
+## v2 (live since 2026-12-25)
 
-The live site is still `main`. v2 answers a strict review; the list of what was wrong is in `evidence/v2/defects-before.txt`.
+v2 was merged into `main` and deployed on 2026-12-25. It answers a strict review; the list of what was wrong is in `evidence/v2/defects-before.txt`.
 
 | Finding | What v2 does |
 |---|---|
@@ -57,7 +57,7 @@ with the graphics drawn by the processor gave no usable numbers on the overloade
 Not verified: a real phone and any weak graphics chip; Safari and Firefox; a real generation with a key (the cost line is an estimate); nobody
 outside has read the texts or used v2; the sources were read by an automated reader that returned quotes.
 
-To publish (needs the user's yes): merge `v2` into `main` and push; the push deploys by itself. The new page says openly that an AI wrote and checked
+Published on 2026-12-25; a push to `main` deploys by itself. The new page says openly that an AI wrote and checked
 the texts: the user should know that line before it goes live.
 
 
