@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../src/core/scene";
+import { WHOLE } from "../src/core/steps";
 import { Box3, type BufferGeometry, Group, Mesh, MeshStandardMaterial } from "three";
 import { dotAt, engine } from "../src/models/engine";
 import { advance, CAM_Y, camLift, camOutline, ENGINE as E, FULLY_OPEN, PACE, pose, SHOWN, SPARK_AT, strokeOf, strokeShownAt, valveOpening } from "../src/models/engine-math";
@@ -208,18 +209,24 @@ describe("engine: the bar, the text and the machine say the same", () => {
     rig.setStep(1, "glide");
     expect(cuts).toBe(2);
   });
-  it("the page can turn when a step has been shown once", () => {
+  it("before the steps the whole engine runs: all four strokes, evenly, without a stop or a cut", () => {
     const rig = machine();
-    rig.setStep(0, "jump");
-    let turned = 0;
-    rig.timeline!.onEnd = () => {
-      turned++;
-      rig.setStep(1, "glide");
-      return true;
-    };
-    for (let i = 0; i < 60 * (PACE.slow + PACE.pause + 0.2) && !turned; i++) rig.update(1 / 60);
-    expect(turned).toBe(1);
-    expect(rig.timeline!.position() * 720).toBeGreaterThan(178);
+    let cuts = 0;
+    rig.onCut = () => cuts++;
+    rig.setStep(WHOLE, "jump");
+    let before = rig.timeline!.position() * 720;
+    const strokes = new Set<number>();
+    for (let i = 0; i < 60 * PACE.lively * 9; i++) {
+      rig.update(1 / 60);
+      const now = rig.timeline!.position() * 720;
+      const moved = (now - before + 720) % 720;
+      expect(moved).toBeCloseTo(180 / PACE.lively / 60, 6);
+      strokes.add(strokeShownAt(now));
+      before = now;
+    }
+    expect(strokes.size).toBe(4);
+    expect(cuts).toBe(0);
+    expect([0.1, 0.4, 0.6, 0.9].map((p) => rig.timeline!.stepAt(p, WHOLE))).toEqual([WHOLE, WHOLE, WHOLE, WHOLE]);
   });
 });
 

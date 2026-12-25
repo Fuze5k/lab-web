@@ -33,6 +33,12 @@ The pages in this table were fetched by an automated reader that returned quotes
 Everything not in the table (for example why a dam is widest at the bottom, or how the engine's cylinders take turns) rests on
 the model's own knowledge and was not looked up.
 
+## The words of the first view, 2026-12-25
+
+Every explainer now opens with one or two sentences beside the running model (`src/catalog.ts`). They repeat, in shorter words, what the
+steps say and what the tables above were checked for; no new figure was added. "Catch much of it" (greenhouse) stands on the NASA page above: only about 12 percent
+of the infrared goes straight out to space.
+
 ## The models
 
 They are simplified and not to scale. What automatic tests check (`tests/`):

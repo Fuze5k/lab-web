@@ -1,5 +1,6 @@
 // Stills of scenes at several window sizes, for looking at them (not a pass/fail check; that is verify.mjs).
-// Usage: node scripts/stills.mjs <built-site-dir> <out-dir> [--scenes a,b] [--steps 1,3] [--sizes 1440x900,390x844] [--turn 150,20] [--jpg]
+// Usage: node scripts/stills.mjs <built-site-dir> <out-dir> [--scenes a,b] [--steps 0,1,3] [--sizes 1440x900,390x844] [--turn 150,20] [--jpg]
+//   --steps  0 is the whole thing at work, before the steps
 //   --turn   drag the model this far (pixels right, pixels down) before the picture is taken
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
@@ -60,10 +61,10 @@ try {
       await shot("landing-gallery");
     }
     for (const id of scenes) {
-      const list = steps === "all" ? Array.from({ length: ALL[id] }, (_, i) => i + 1) : steps.split(",").map(Number).filter((s) => s <= ALL[id]);
+      const list = steps === "all" ? Array.from({ length: ALL[id] + 1 }, (_, i) => i) : steps.split(",").map(Number).filter((s) => s <= ALL[id]);
       for (const s of list) {
         await page.goto("about:blank");
-        await page.goto(`${base}${query}#/s/${id}/${s}`);
+        await page.goto(`${base}${query}#/s/${id}${s ? `/${s}` : ""}`);
         await page.waitForFunction(() => document.querySelector(".stage-wait")?.hidden, null, { timeout: 30000 });
         await page.waitForTimeout(wait);
         if (turn.length) {

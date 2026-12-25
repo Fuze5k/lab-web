@@ -1,5 +1,15 @@
 # lab-web: status (2026-12-25)
 
+## The whole thing first (2026-12-25)
+
+The first person outside the making of it (the owner, on their phone) said that the stages stop and start and the machine is seen
+whole only at the end. Now every explainer opens with everything at work, without a stop; "Step by step" then takes it apart.
+
+- The view before step 1 is `WHOLE` (`src/core/steps.ts`), its words are in `src/catalog.ts`. The scene files and their format did not change; a generated scene shows its summary there.
+- The engine runs all four strokes at 0.8 s each; the key goes in, turns, turns back and comes out; all paths of the other scenes flow at once; in the neural network forward and backward take turns and the error sinks for five rounds, then it starts over.
+- Links: `#/s/<scene>` is the new view; links to a step mean the same step as before.
+- The front page shows the running engine instead of turning through its steps.
+
 ## v2 (live since 2026-12-25)
 
 v2 was merged into `main` and deployed on 2026-12-25. It answers a strict review; the list of what was wrong is in `evidence/v2/defects-before.txt`.
@@ -73,7 +83,7 @@ Repo: this folder is its own git repo (branch `main`, MIT), no remote yet. Nothi
 | Part cards | click or tap a part in 3D (faint casings do not swallow clicks), or pick from the list; Esc closes |
 | Controls | mouse orbit, wheel zoom, reset view; one-finger touch orbit; tap to select (all driven in the check) |
 | Share | `#/s/<scene>/<step>` per scene and step, "Copy link" copies it, browser Back works, step past the end clamps, unknown scene shows a not-found page |
-| Landing page | own design (light, indigo accent), live auto-rotating hero cycling through a scene's steps, gallery with six thumbnails rendered from the real scenes at load, how it works, Ask section, who it is for, footer. Works at 390 px wide without horizontal scroll |
+| Landing page | own design (light, indigo accent), live hero with the engine running, gallery with six thumbnails rendered from the real scenes at load, how it works, Ask section, who it is for, footer. Works at 390 px wide without horizontal scroll |
 | "Ask anything" | dialog: topic, API key (password field), model (Sonnet 5.5 default, Opus 5.5, Haiku 5.5). Browser calls `api.anthropic.com` directly, validator gate, one repair round with the exact issues, then gives up and renders nothing. Download JSON for the result. A generated scene lives in memory only |
 | Validator | TypeScript port of `tools/validate.py`; same 24 broken fixtures; on all 24 it returns exactly the same error codes and paths as the Python validator (compared once, not kept as a test) |
 | Fact check | six scenes edited, table in `FACTCHECK.md` |

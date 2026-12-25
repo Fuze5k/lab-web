@@ -15,7 +15,7 @@ export const greenhouse: SceneModel = {
   finish: {
     surface: { roughness: 0.75, fade: 0.55 },
     cloud: { roughness: 1, edges: false },
-    ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`gas${i + 1}`, { edges: false, fade: 0.8, from: i < 6 ? 0 : MORE }])),
+    ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`gas${i + 1}`, { edges: false, fade: 0.8, from: i < 6 ? 0 : MORE, inWhole: i < 6 }])),
     sun: { edges: false, roughness: 0.7, fade: 0.4, shadow: false },
     atmosphere: { roughness: 0.2 },
   },

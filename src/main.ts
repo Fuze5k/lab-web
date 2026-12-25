@@ -2,6 +2,7 @@ import "./style.css";
 import { BRAND } from "./brand";
 import { byId, catalog } from "./catalog";
 import type { Scene } from "./core/scene";
+import { WHOLE } from "./core/steps";
 import { h } from "./dom";
 import { openAsk } from "./ui/ask";
 import { askForShapes, load3d } from "./viewer/lazy";
@@ -15,9 +16,10 @@ type Route =
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  // Steps are counted from 1 in links; a link without a number opens the whole thing at work.
   const toStep = (s: string | undefined) => {
-    const n = Number.parseInt(s ?? "1", 10);
-    return Number.isFinite(n) && n >= 1 ? n - 1 : 0;
+    const n = Number.parseInt(s ?? "", 10);
+    return Number.isFinite(n) && n >= 1 ? n - 1 : WHOLE;
   };
   if (parts[0] === "s" && parts[1]) return { kind: "scene", id: parts[1], step: toStep(parts[2]) };
   if (parts[0] === "custom") return { kind: "custom", step: toStep(parts[1]) };
@@ -47,7 +49,7 @@ function unmount() {
 const ask = () =>
   openAsk((scene) => {
     customScene = scene;
-    location.hash = "#/custom/1";
+    location.hash = "#/custom";
   });
 
 function setTitle(t?: string) {
@@ -80,7 +82,7 @@ function renderRoute() {
     unmount();
     explorer = mountExplorer(app, {
       navigate: (id, step, opts) => {
-        const hash = id === customScene?.id && custom ? `#/custom/${step + 1}` : `#/s/${id}/${step + 1}`;
+        const hash = (id === customScene?.id && custom ? "#/custom" : `#/s/${id}`) + (step === WHOLE ? "" : `/${step + 1}`);
         if (opts.replace) {
           history.replaceState(null, "", hash);
           renderRoute();
@@ -110,7 +112,7 @@ function showNotFound(what: string) {
       h("h1", {}, "That explainer is not here"),
       h("p", {}, what === "custom" ? "Generated explainers live only in the tab that made them. Make a new one or pick a bundled one." : `There is no explainer called “${what}”.`),
       h("a", { class: "btn primary", href: "#/" }, "Back to the start"),
-      h("ul", {}, ...catalog.map((c) => h("li", {}, h("a", { href: `#/s/${c.scene.id}/1` }, c.scene.title)))),
+      h("ul", {}, ...catalog.map((c) => h("li", {}, h("a", { href: `#/s/${c.scene.id}` }, c.scene.title)))),
     ),
   );
 }

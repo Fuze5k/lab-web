@@ -1,6 +1,7 @@
 // The engine's moving part: every position comes from pose(crank angle) in engine-math.ts. Its shapes are in engine-shapes.ts.
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, type MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
-import { advance, CYCLE, ENGINE as E, type EnginePose, pose, puff, SHOWN, smooth, SPRING, strokeShownAt, type StrokeIndex, wrap } from "./engine-math";
+import { WHOLE } from "../core/steps";
+import { advance, CYCLE, ENGINE as E, type EnginePose, PACE, pose, puff, SHOWN, smooth, SPRING, strokeShownAt, type StrokeIndex, wrap } from "./engine-math";
 import type { P3, Rig, SceneModel, Timeline } from "./types";
 
 const PORT_Y = E.portY;
@@ -135,6 +136,7 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
 
   let deg = 0;
   let focus: StrokeIndex | null = 0;
+  let rate = 1;
   let hold = 0;
   let playing = true;
   const m = new Matrix4();
@@ -209,8 +211,8 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
     },
     status: () => statusLine(deg),
     resting: () => false,
-    // The last step is about all four strokes, so it fits every place on the bar.
-    stepAt: (position, step) => (step === 4 ? step : strokeShownAt(Math.min(CYCLE - 0.1, position * CYCLE))),
+    // The last step is about all four strokes, as is the whole engine before the first, so they fit every place on the bar.
+    stepAt: (position, step) => (step === 4 || step === WHOLE ? step : strokeShownAt(Math.min(CYCLE - 0.1, position * CYCLE))),
   };
 
   place();
@@ -218,12 +220,13 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
     driven: new Set(moving),
     timeline,
     setStep(step, arrival) {
-      focus = step < 4 ? (step as StrokeIndex) : null;
+      focus = step >= 0 && step < 4 ? (step as StrokeIndex) : null;
+      rate = step === WHOLE ? PACE.steady / PACE.lively : 1;
       hold = 0;
       // Turned here by hand: the text follows, the crank stays where the visitor put it.
       if (arrival === "hand") return;
       playing = arrival !== "still";
-      if (arrival === "still") deg = TELLING[step] ?? 0;
+      if (arrival === "still") deg = TELLING[step] ?? TELLING[4];
       else if (focus === null) deg = arrival === "jump" || deg > CYCLE - 1 ? 0 : deg;
       else {
         const [from, to] = SHOWN[focus];
@@ -237,9 +240,7 @@ function rig(parts: Map<string, Mesh>, extras: Group): Rig {
     },
     update(dt) {
       if (!playing || dt <= 0) return;
-      const next = advance(deg, dt, focus, hold);
-      // Whoever listens may turn the page now; otherwise the same stroke starts over.
-      if (next.ended && timeline.onEnd?.()) return;
+      const next = advance(deg, dt * rate, focus, hold);
       if (next.ended && focus !== null) machine.onCut?.();
       deg = next.deg;
       hold = next.paused;

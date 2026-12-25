@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../src/core/scene";
-import { positionsAt } from "../src/core/steps";
+import { positionsAt, WHOLE } from "../src/core/steps";
 import { Group, Mesh, MeshStandardMaterial } from "three";
 import { lock, LOCK_POSITIONS } from "../src/models/lock";
 import { keyHeight, keyPinLength, LOCK as L, lockAt, lockPose, STAGES } from "../src/models/lock-math";
@@ -62,6 +62,26 @@ describe("lock: the bar and the steps", () => {
       expect(t.resting(), `step ${step + 1}`).toBe(rests);
       expect(t.playing()).toBe(!rests);
     });
+  });
+  it("before the steps the key goes in, turns, turns back and comes out, over and over", () => {
+    const rig = machine();
+    const t = rig.timeline!;
+    rig.setStep(WHOLE, "jump");
+    expect(t.resting()).toBe(false);
+    let before = t.position();
+    let ends = 0;
+    let still = 0;
+    for (let i = 0; i < 60 * 20; i++) {
+      rig.update(1 / 60);
+      const now = t.position();
+      expect(Math.abs(now - before)).toBeLessThan(0.01);
+      still = now === before ? still + 1 : 0;
+      expect(still / 60).toBeLessThan(0.5);
+      if (now !== before && (now === 0 || now === 1)) ends++;
+      before = now;
+    }
+    expect(ends).toBeGreaterThanOrEqual(4);
+    expect(t.stepAt(0.2, WHOLE)).toBe(WHOLE);
   });
   it("a place on the bar belongs to the step that tells about it, and the key stays where it was put", () => {
     const rig = machine();

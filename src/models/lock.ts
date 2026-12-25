@@ -1,5 +1,6 @@
 // The lock's moving part: every position comes from lock-math.ts. Its shapes are in lock-shapes.ts.
 import type { Mesh } from "three";
+import { WHOLE } from "../core/steps";
 import { keyPinLength, LOCK as L, lockAt, type LockPose, STAGES } from "./lock-math";
 import type { P3, Rig, SceneModel, Timeline } from "./types";
 
@@ -50,6 +51,8 @@ const PLAY: { from: number; to: number; seconds: number }[] = [
 ];
 const TELLING = [0, 0.27, 0.6, 1];
 const PAUSE = 1.4;
+/** Before the steps: in, turn, back and out in one go. */
+const ALL = { from: 0, to: 1, seconds: 4.4 };
 
 function rig(parts: Map<string, Mesh>): Rig {
   const get = (id: string) => parts.get(id)!;
@@ -61,6 +64,7 @@ function rig(parts: Map<string, Mesh>): Rig {
   let way: 1 | -1 = 1;
   let arriving = false;
   let playing = true;
+  const play = () => (step === WHOLE ? ALL : PLAY[step]);
   let now = rest;
 
   /** Put a part at its place in the plug, turned with the plug about the plug's axis. */
@@ -102,8 +106,8 @@ function rig(parts: Map<string, Mesh>): Rig {
     setPlaying(on) {
       playing = on;
     },
-    resting: () => PLAY[step].from === PLAY[step].to && !arriving,
-    stepAt: (p) => (p < 0.015 ? 0 : p < STAGES.inBy ? 1 : p < STAGES.turnFrom ? 2 : 3),
+    resting: () => play().from === play().to && !arriving,
+    stepAt: (p, step) => (step === WHOLE ? step : p < 0.015 ? 0 : p < STAGES.inBy ? 1 : p < STAGES.turnFrom ? 2 : 3),
     status: () => lockStatus(now),
   };
   place();
@@ -118,13 +122,13 @@ function rig(parts: Map<string, Mesh>): Rig {
       // Moved here by hand: the text follows, the key stays where the visitor put it.
       if (arrival === "hand") return;
       playing = arrival !== "still";
-      if (arrival !== "glide") at = arrival === "still" ? TELLING[step] : PLAY[step].from;
+      if (arrival !== "glide") at = arrival === "still" ? (TELLING[step] ?? 1) : play().from;
       arriving = arrival === "glide";
       place();
     },
     update(dt) {
       if (!playing || dt <= 0) return;
-      const { from, to, seconds } = PLAY[step];
+      const { from, to, seconds } = play();
       if (arriving) {
         // Coming from another step: move along the bar to where this one begins, never jumping.
         const d = from - at;
@@ -134,11 +138,12 @@ function rig(parts: Map<string, Mesh>): Rig {
       } else if (from !== to) {
         if (wait > 0) wait -= dt;
         else {
-          // Back again three times as fast.
-          at += ((way * dt * (to - from)) / seconds) * (way < 0 ? 3 : 1);
+          // Back again three times as fast; the whole way in and out at one even speed.
+          const whole = step === WHOLE;
+          at += ((way * dt * (to - from)) / seconds) * (way < 0 && !whole ? 3 : 1);
           if (at >= to || at <= from) {
             at = Math.min(to, Math.max(from, at));
-            wait = way > 0 ? PAUSE : 0.5;
+            wait = whole ? 0.35 : way > 0 ? PAUSE : 0.5;
             way = way > 0 ? -1 : 1;
           }
         }

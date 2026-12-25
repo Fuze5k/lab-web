@@ -1,11 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { Box3, Color } from "three";
+import { Box3, Color, Group, Mesh } from "three";
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../src/core/scene";
+import { positionsAt, WHOLE } from "../src/core/steps";
 import { models } from "../src/models";
 import { build, builders } from "../src/models/builders";
 import { COLD, HEAT_PUMP_POSITIONS, HOT } from "../src/models/heat-pump-shapes";
 import { DAM_POSITIONS, PENSTOCK, POWER } from "../src/models/hydro-dam-shapes";
+import { LOW, neuralNetwork } from "../src/models/neural-network";
 import { pack } from "../src/models/pack";
 import { unpack } from "../src/viewer/unpack";
 
@@ -96,6 +98,41 @@ describe("the texts, the files and the drawings belong together", () => {
   it("a cut-open part that can turn to glass is never one that a step needs solid to be understood", () => {
     for (const [id, model] of Object.entries(models))
       for (const [part, f] of Object.entries(model.finish ?? {})) if (f.glassFrom) expect(f.glassFrom, `${id} ${part}`).toBeGreaterThan(Math.hypot(model.view!.az, model.view!.el) + 15);
+  });
+  it("neural network: while it learns, the error only sinks, ends where the last step has it, and starts over", () => {
+    const at = (n: number) => positionsAt(byId("neural-network"), n).get("loss")!;
+    expect(at(4)[1]).toBe(LOW);
+    const loss = new Mesh();
+    loss.position.set(...at(WHOLE));
+    const rig = neuralNetwork.rig!(new Map([["loss", loss]]), new Group());
+    let cuts = 0;
+    rig.onCut = () => cuts++;
+    rig.setStep(WHOLE, "jump");
+    let before = loss.position.y;
+    let lowest = 1;
+    const shown = new Set<string>();
+    let last: string[] = [];
+    for (let i = 0; i < 60 * 35; i++) {
+      const seen = cuts;
+      rig.update(1 / 60);
+      if (cuts === seen) expect(loss.position.y).toBeLessThanOrEqual(before + 1e-9);
+      const now = [...rig.flowsNow!()!];
+      now.forEach((f) => shown.add(f));
+      // The error only drops while the arrows run back, and the two directions are never there together.
+      if (cuts === seen && loss.position.y < before - 1e-6) expect([...last, ...now]).toContain("backward");
+      last = now;
+      expect(now.includes("backward") && now.includes("forward_a")).toBe(false);
+      before = loss.position.y;
+      lowest = Math.min(lowest, before);
+    }
+    expect(cuts).toBe(2);
+    expect(lowest).toBeCloseTo(LOW, 6);
+    expect([...shown].sort()).toEqual(byId("neural-network").flows!.map((f) => f.id).sort());
+    rig.setStep(4, "jump");
+    expect(loss.position.y).toBe(LOW);
+    expect(rig.flowsNow!()).toBeNull();
+    rig.setStep(2, "still");
+    expect(loss.position.y).toBe(at(2)[1]);
   });
   it("a part that comes in later is not named by an earlier step", () => {
     for (const [id, model] of Object.entries(models))

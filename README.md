@@ -1,7 +1,7 @@
 # lab-web (working name: Cutaway)
 
 Interactive 3D explainers in the browser. A static site: no backend, no ads, no cookies, only an anonymous visit counter (Cloudflare Web Analytics).
-Open a link, orbit the model, step through it, tap a part for its card. An optional "Ask anything" box lets a
+Open a link, see the whole thing run, orbit the model, step through it, tap a part for its card. An optional "Ask anything" box lets a
 visitor paste their own Anthropic API key and generate a new explainer; the key stays in memory and the browser
 calls the API directly.
 
@@ -55,4 +55,4 @@ The `og:url` and `og:image` addresses in `index.html` assume `fuze5k.github.io/l
 
 ## Routes
 
-`#/` landing · `#/s/<scene>/<step>` a scene at a step (1-based) · `#/custom/<step>` a scene generated in this tab (memory only).
+`#/` landing · `#/s/<scene>` a scene with everything at work · `#/s/<scene>/<step>` the same scene at a step (1-based) · `#/custom` and `#/custom/<step>` a scene generated in this tab (memory only).

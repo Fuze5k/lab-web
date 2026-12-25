@@ -8,17 +8,60 @@ export interface CatalogEntry {
   tag: string;
   /** Step shown in the gallery thumbnail (0-based). */
   thumbStep: number;
+  /** What the page says while the whole thing is at work, before the steps. */
+  whole: Words;
+}
+
+export interface Words {
+  title: string;
+  text: string;
 }
 
 const files = import.meta.glob<Scene>("./scenes/*.json", { eager: true, import: "default" });
 
-const META: Record<string, { short: string; tag: string; thumbStep: number; order: number }> = {
-  "heat-pump": { short: "Heat pump", tag: "Energy", thumbStep: 2, order: 0 },
-  "four-stroke-engine": { short: "Four-stroke engine", tag: "Engines", thumbStep: 2, order: 1 },
-  "pin-tumbler-lock": { short: "Pin tumbler lock", tag: "Mechanisms", thumbStep: 1, order: 2 },
-  "hydro-dam": { short: "Hydro dam", tag: "Energy", thumbStep: 3, order: 3 },
-  "greenhouse-effect": { short: "Greenhouse effect", tag: "Earth science", thumbStep: 2, order: 4 },
-  "neural-network": { short: "Neural network", tag: "Computing", thumbStep: 4, order: 5 },
+const META: Record<string, { short: string; tag: string; thumbStep: number; order: number; whole: Words }> = {
+  "heat-pump": {
+    short: "Heat pump",
+    tag: "Energy",
+    thumbStep: 2,
+    order: 0,
+    whole: { title: "The whole heat pump, running", text: "One fluid goes round and round. It picks up heat from the cold air outside and gives it off inside the house." },
+  },
+  "four-stroke-engine": {
+    short: "Four-stroke engine",
+    tag: "Engines",
+    thumbStep: 2,
+    order: 1,
+    whole: { title: "The whole engine, running", text: "Fuel burns above the piston and pushes it down. The rod and the crank turn that push into rotation, again and again." },
+  },
+  "pin-tumbler-lock": {
+    short: "Pin tumbler lock",
+    tag: "Mechanisms",
+    thumbStep: 1,
+    order: 2,
+    whole: { title: "The right key, in one go", text: "The key slides in, all five stacks of pins line up, and the plug turns. Then it turns back and the key comes out." },
+  },
+  "hydro-dam": {
+    short: "Hydro dam",
+    tag: "Energy",
+    thumbStep: 3,
+    order: 3,
+    whole: { title: "The whole dam at work", text: "Water falls from the lake, spins the turbine with the generator above it, and leaves into the river. Wires carry the electricity away." },
+  },
+  "greenhouse-effect": {
+    short: "Greenhouse effect",
+    tag: "Earth science",
+    thumbStep: 2,
+    order: 4,
+    whole: { title: "Everything at once", text: "Sunlight comes in and warms the ground. The ground sends heat up; gases in the air catch much of it and send part of it down again." },
+  },
+  "neural-network": {
+    short: "Neural network",
+    tag: "Computing",
+    thumbStep: 4,
+    order: 5,
+    whole: { title: "The whole network, learning", text: "Numbers run forward to an answer, the error runs back, the weights are nudged. Round after round the error shrinks." },
+  },
 };
 
 export const catalog: CatalogEntry[] = Object.entries(files)
@@ -28,10 +71,10 @@ export const catalog: CatalogEntry[] = Object.entries(files)
     if (issues.length) throw new Error(`Bundled scene ${path} is invalid: ${issues[0].path} ${issues[0].message}`);
     const meta = META[scene.id];
     if (!meta) throw new Error(`Bundled scene ${scene.id} has no catalog entry`);
-    return { scene, short: meta.short, tag: meta.tag, thumbStep: meta.thumbStep, order: meta.order };
+    return { scene, short: meta.short, tag: meta.tag, thumbStep: meta.thumbStep, whole: meta.whole, order: meta.order };
   })
   .sort((a, b) => a.order - b.order)
-  .map(({ scene, short, tag, thumbStep }) => ({ scene, short, tag, thumbStep }));
+  .map(({ scene, short, tag, thumbStep, whole }) => ({ scene, short, tag, thumbStep, whole }));
 
 export const byId = (id: string) => catalog.find((c) => c.scene.id === id);
 

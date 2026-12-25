@@ -22,6 +22,8 @@ export interface Finish {
   glassFrom?: number;
   /** The first step (counted from 0) in which the part is there at all. */
   from?: number;
+  /** false: not there either while the whole thing is at work, before the steps. */
+  inWhole?: boolean;
 }
 
 /** What a rig offers to the page: a bar the visitor can drag to turn the machine by hand. */
@@ -40,8 +42,6 @@ export interface Timeline {
   stepAt(position: number, step: number): number;
   /** One short line about this instant. */
   status(): string;
-  /** Called when a step has been shown once; answer true if the page has moved on to another step. */
-  onEnd?: () => boolean;
 }
 
 /**
@@ -54,11 +54,14 @@ export type Arrival = "glide" | "jump" | "still" | "hand";
 export interface Rig {
   /** Parts the rig places itself; the viewer leaves their position, rotation and scale alone. */
   driven: ReadonlySet<string>;
+  /** `step` counts from 0; WHOLE: everything at work without a stop. */
   setStep(step: number, arrival: Arrival): void;
   update(dt: number): void;
   /** Poses that together cover everything the machine sweeps through; used for framing and in tests. */
   poses: number;
   pose(i: number): void;
+  /** The only paths to show at this moment, when they take turns; null: all that belong to the step. */
+  flowsNow?(): ReadonlySet<string> | null;
   timeline?: Timeline;
   /** Set by the viewer: called just before the machine jumps to another place, so that the old picture can fade out. */
   onCut?: () => void;
@@ -72,7 +75,7 @@ export interface Label {
   color: string;
   /** Height of the letters in scene units. */
   size: number;
-  /** The first step (counted from 0) in which it is there. */
+  /** The first step (counted from 0) in which it is there; it is always there while the whole thing is at work. */
   from?: number;
 }
 

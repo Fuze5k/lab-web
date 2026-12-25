@@ -181,8 +181,8 @@ export function puff(order: number, degrees: number): Puff {
 
 // ---------- playing a stroke ----------
 
-/** Seconds: one stroke in slow motion, a pause to look at it, then the stroke starts over. */
-export const PACE = { slow: 3.4, pause: 1.1, quick: 0.55, steady: 1.5 } as const;
+/** Seconds: one stroke in slow motion, a pause to look at it, then the stroke starts over. `lively`: a stroke of the whole engine running. */
+export const PACE = { slow: 3.4, pause: 1.1, quick: 0.55, steady: 1.5, lively: 0.8 } as const;
 
 /** What each step shows in slow motion. The spark belongs to "power", so that step begins a little before the top. */
 export const SHOWN: [number, number][] = [

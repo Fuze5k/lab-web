@@ -1,6 +1,7 @@
 import { BRAND } from "../brand";
-import { after, catalog } from "../catalog";
+import { after, byId, catalog } from "../catalog";
 import type { Scene, Step } from "../core/scene";
+import { WHOLE } from "../core/steps";
 import { clear, h } from "../dom";
 import { load3d, type SceneViewer } from "../viewer/lazy";
 import { timelineBar } from "./timeline";
@@ -24,7 +25,8 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   clear(host);
   let scene: Scene | null = null;
   let custom = false;
-  let step = 0;
+  /** Counted from 0; WHOLE comes first: everything at work, then the steps. */
+  let step = WHOLE;
   let selected: string | null = null;
   /** The text is changing because the visitor turned the machine: the machine itself must stay where it is. */
   let byHand = false;
@@ -127,7 +129,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
 
   const sceneSelect = h("select", { class: "scene-select", "aria-label": "Choose an explainer" });
   sceneSelect.addEventListener("change", () => {
-    if (sceneSelect.value) handlers.navigate(sceneSelect.value, 0, { replace: false });
+    if (sceneSelect.value) handlers.navigate(sceneSelect.value, WHOLE, { replace: false });
   });
   const shareBtn = h("button", { class: "btn ghost", type: "button", onclick: () => void share() }, "Copy link");
   const askBtn = h("button", { class: "btn primary small", type: "button", onclick: () => handlers.openAsk() }, "Ask anything");
@@ -155,6 +157,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   const sceneSummary = h("p", { class: "scene-summary" });
   const partList = h("div", { class: "part-list" });
   const partsHere = h("div", { class: "part-chips" });
+  const partsBlock = h("div", { class: "panel-section" }, h("h3", {}, "In this step"), partsHere);
   const partsAll = h("details", { class: "all-parts" }, h("summary", {}, "All parts"), partList);
 
   const panel = h(
@@ -164,7 +167,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
     stepHead,
     stepBlock,
     stepNav,
-    h("div", { class: "panel-section" }, h("h3", {}, "In this step"), partsHere),
+    partsBlock,
     partsAll,
   );
 
@@ -183,7 +186,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       page.style.removeProperty("--below");
       return;
     }
-    const probe = h("div", { class: "step-probe", "aria-hidden": "true" }, ...scene.steps.map((s) => h("div", { class: "step-block" }, h("h2", { class: "step-title" }, titleOf(s)), h("p", { class: "step-text" }, s.text), h("div", { class: "flow-chips" }, ...chipsOf(s)))));
+    const probe = h("div", { class: "step-probe", "aria-hidden": "true" }, ...[wholeOf(scene), ...scene.steps].map((s) => h("div", { class: "step-block" }, h("h2", { class: "step-title" }, titleOf(s)), h("p", { class: "step-text" }, s.text), h("div", { class: "flow-chips" }, ...chipsOf(s)))));
     panel.append(probe);
     const text = Math.max(...[...probe.children].map((c) => (c as HTMLElement).offsetHeight));
     probe.remove();
@@ -212,12 +215,12 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   function onward() {
     if (!scene) return;
     if (step < scene.steps.length - 1) go(step + 1);
-    else if (custom) go(0);
-    else handlers.navigate(after(scene.id).scene.id, 0, { replace: false });
+    else if (custom) go(WHOLE);
+    else handlers.navigate(after(scene.id).scene.id, WHOLE, { replace: false });
   }
 
   function go(n: number) {
-    if (!scene || n < 0 || n >= scene.steps.length) return;
+    if (!scene || n < WHOLE || n >= scene.steps.length) return;
     handlers.navigate(scene.id, n, { replace: true });
   }
 
@@ -261,7 +264,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       partCard.hidden = true;
       return;
     }
-    const inStep = scene.steps[step].highlight?.includes(p.id) ?? false;
+    const inStep = scene.steps[step]?.highlight?.includes(p.id) ?? false;
     clear(partCard);
     partCard.append(
       h("div", { class: "part-card-head" }, h("span", { class: "swatch", style: `background:${p.color}` }), h("strong", {}, p.name), h("button", { class: "icon-btn", type: "button", "aria-label": "Close part card", onclick: () => select(null) }, "×")),
@@ -279,7 +282,8 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
   function renderChips() {
     if (!scene) return;
     clear(partsHere);
-    const hl = scene.steps[step].highlight;
+    partsBlock.hidden = step === WHOLE;
+    const hl = scene.steps[step]?.highlight;
     const seen = new Set<string>();
     if (hl && hl.length) {
       for (const id of hl) {
@@ -296,6 +300,13 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       names.add(p.name);
       partList.append(partButton(p.id, p.name, p.color));
     }
+  }
+
+  /** What stands beside the whole thing at work; a generated explainer has only its summary for that. */
+  function wholeOf(s: Scene): Step {
+    const words = (!custom && byId(s.id)?.whole) || { title: "The whole thing", text: s.summary };
+    const shown = new Set(s.steps.flatMap((x) => x.flows ?? []));
+    return { ...words, flows: (s.flows ?? []).filter((f) => shown.has(f.id)).map((f) => f.id) };
   }
 
   function titleOf(s: Step) {
@@ -315,22 +326,24 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
 
   function renderStep() {
     if (!scene) return;
-    const s = scene.steps[step];
+    const whole = step === WHOLE;
+    const s = whole ? wholeOf(scene) : scene.steps[step];
     const total = scene.steps.length;
-    stepCount.textContent = `Step ${step + 1} of ${total}`;
+    stepCount.textContent = whole ? "" : `Step ${step + 1} of ${total}`;
     stepTitle.textContent = titleOf(s);
     stepText.textContent = s.text;
-    prevBtn.disabled = step === 0;
+    prevBtn.disabled = whole;
     const last = step === total - 1;
-    nextBtn.textContent = !last ? "Next →" : custom ? "Start again" : `Next: ${after(scene.id).short} →`;
+    nextBtn.textContent = whole ? "Step by step →" : !last ? "Next →" : custom ? "Start again" : `Next: ${after(scene.id).short} →`;
     stepNav.classList.toggle("last", last && !custom);
     flowChips.replaceChildren(...chipsOf(s));
     // Kept, not rebuilt: a number that was just pressed keeps the keyboard's focus.
-    if (dots.childElementCount !== total) dots.replaceChildren(...scene.steps.map((_, i) => h("button", { class: "dot", type: "button", role: "tab", onclick: () => go(i) }, String(i + 1))));
+    if (dots.childElementCount !== total + 1) dots.replaceChildren(...[WHOLE, ...scene.steps.keys()].map((n) => h("button", { class: "dot", type: "button", role: "tab", onclick: () => go(n) }, n === WHOLE ? "All" : String(n + 1))));
     [...dots.children].forEach((d, i) => {
-      d.className = `dot${i === step ? " on" : i < step ? " past" : ""}`;
-      d.setAttribute("aria-selected", String(i === step));
-      d.setAttribute("aria-label", `Step ${i + 1}: ${titleOf(scene!.steps[i])}`);
+      const n = i + WHOLE;
+      d.className = `dot${n === WHOLE ? " all" : ""}${n === step ? " on" : n < step ? " past" : ""}`;
+      d.setAttribute("aria-selected", String(n === step));
+      d.setAttribute("aria-label", n === WHOLE ? `All at work: ${wholeOf(scene!).title}` : `Step ${n + 1}: ${titleOf(scene!.steps[n])}`);
     });
     renderChips();
     renderPartCard();
@@ -349,7 +362,7 @@ export function mountExplorer(host: HTMLElement, handlers: ExplorerHandlers): Ex
       const before = step;
       scene = next;
       custom = isCustom;
-      step = Math.max(0, Math.min(next.steps.length - 1, nextStep));
+      step = Math.max(WHOLE, Math.min(next.steps.length - 1, nextStep));
       if (sceneChanged) {
         selected = null;
         fillSelect();

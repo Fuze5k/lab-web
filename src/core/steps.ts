@@ -1,8 +1,11 @@
 import type { Scene, Vec3 } from "./scene";
 
-/** Where each part sits at a step: base positions with every move up to and including that step applied. */
+/** The page before the first step: the whole thing at work, without a stop. The steps then take it apart. */
+export const WHOLE = -1;
+
+/** Where each part sits at a step: base positions with every move up to and including that step applied; WHOLE: the base positions. */
 export function positionsAt(scene: Scene, step: number): Map<string, Vec3> {
-  if (!Number.isInteger(step) || step < 0 || step >= scene.steps.length) throw new RangeError(`step ${step} out of range`);
+  if (!Number.isInteger(step) || step < WHOLE || step >= scene.steps.length) throw new RangeError(`step ${step} out of range`);
   const pos = new Map<string, Vec3>(scene.parts.map((p) => [p.id, p.pos]));
   for (const s of scene.steps.slice(0, step + 1)) for (const m of s.moves ?? []) pos.set(m.part, m.pos);
   return pos;

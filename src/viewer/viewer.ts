@@ -40,7 +40,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import light from "virtual:room-light";
 import type { Flow, Part, Scene } from "../core/scene";
-import { pointAt, positionsAt } from "../core/steps";
+import { pointAt, positionsAt, WHOLE } from "../core/steps";
 import type { Arrival, Label, Rig, SceneModel, Shapes, Timeline } from "../models/types";
 import { type Drawn, drawn, release } from "./drawn";
 import { centreOf, type Direction, type Fit, fitView, type Insets, NO_INSETS, outline, sphereDirections, towards, type XYZ } from "./framing";
@@ -94,13 +94,18 @@ interface PartView {
   glass: boolean;
   /** First step in which the part is there. */
   from: number;
+  /** Is it there while the whole thing is at work? */
+  inWhole: boolean;
 }
 
 interface FlowView {
   flow: Flow;
-  /** Steps that show it. */
+  /** Steps that show it, WHOLE among them. */
   steps: Set<number>;
   group: Group;
+  /** 0..1, for fading in and out. */
+  shown: number;
+  line: Mesh<BufferGeometry, MeshBasicMaterial> | null;
   arrows: InstancedMesh;
   /** The same arrowheads a little larger, inside out and white: an outline that sets them off from a pipe of their own colour. */
   rims: InstancedMesh;
@@ -397,7 +402,10 @@ export class SceneViewer {
     this.step = 0;
     this.selected = null;
     for (const part of scene.parts) this.parts.push(this.buildPart(part));
-    for (const flow of scene.flows ?? []) this.flows.push(this.buildFlow(flow, new Set(scene.steps.flatMap((s, i) => (s.flows?.includes(flow.id) ? [i] : [])))));
+    for (const flow of scene.flows ?? []) {
+      const steps = scene.steps.flatMap((s, i) => (s.flows?.includes(flow.id) ? [i] : []));
+      this.flows.push(this.buildFlow(flow, new Set(steps.length ? [WHOLE, ...steps] : [])));
+    }
     for (const { flow, steps } of model.flows ?? []) this.flows.push(this.buildFlow(flow, new Set(steps)));
     for (const label of model.labels ?? []) {
       const view = writeLabel(label);
@@ -514,6 +522,7 @@ export class SceneViewer {
       glassFrom: finish?.glassFrom ?? 360,
       glass: false,
       from: finish?.from ?? 0,
+      inWhole: finish?.inWhole ?? true,
     };
   }
 
@@ -524,8 +533,9 @@ export class SceneViewer {
     const path = new CurvePath<Vector3>();
     for (let i = 1; i < pts.length; i++) if (pts[i].distanceTo(pts[i - 1]) > 1e-6) path.add(new LineCurve3(pts[i - 1], pts[i]));
     const g = new Group();
+    let line: FlowView["line"] = null;
     if (path.curves.length) {
-      const line = new Mesh(new TubeGeometry(path, Math.min(160, 16 * path.curves.length), 0.0035, 6), new MeshBasicMaterial({ color, transparent: true, opacity: 0.5, toneMapped: false }));
+      line = new Mesh(new TubeGeometry(path, Math.min(160, 16 * path.curves.length), 0.0035, 6), new MeshBasicMaterial({ color, transparent: true, opacity: 0.5, toneMapped: false }));
       line.renderOrder = 3;
       g.add(line);
     }
@@ -539,7 +549,7 @@ export class SceneViewer {
     g.add(rims, arrows);
     g.visible = false;
     this.root.add(g);
-    return { flow, steps, group: g, arrows, rims };
+    return { flow, steps, group: g, shown: 0, line, arrows, rims };
   }
 
   private get arrowSize() {
@@ -577,7 +587,7 @@ export class SceneViewer {
       }
     };
     const q = new Quaternion();
-    for (let s = 0; s < this.scene!.steps.length; s++) {
+    for (let s = WHOLE; s < this.scene!.steps.length; s++) {
       const at = positionsAt(this.scene!, s);
       for (const pv of this.parts) {
         if (pv.driven) continue;
@@ -631,9 +641,9 @@ export class SceneViewer {
 
   setStep(index: number, arrival: Arrival = "glide") {
     if (!this.scene) return;
-    this.step = Math.max(0, Math.min(this.scene.steps.length - 1, index));
-    const s = this.scene.steps[this.step];
-    this.highlight = s.highlight && s.highlight.length ? new Set(s.highlight) : null;
+    this.step = Math.max(WHOLE, Math.min(this.scene.steps.length - 1, index));
+    const about = this.step === WHOLE ? [] : (this.scene.steps[this.step].highlight ?? []);
+    this.highlight = about.length ? new Set(about) : null;
     this.activeFlows = new Set(this.flows.filter((f) => f.steps.has(this.step)).map((f) => f.flow.id));
     const pos = positionsAt(this.scene, this.step);
     for (const pv of this.parts) {
@@ -641,7 +651,6 @@ export class SceneViewer {
       pv.target.set(p[0], p[1], p[2]);
       if (arrival !== "glide" && !pv.driven) pv.mesh.position.copy(pv.target);
     }
-    for (const fv of this.flows) fv.group.visible = this.activeFlows.has(fv.flow.id);
     this.rig?.setStep(this.step, this.calm && arrival !== "hand" ? "still" : arrival);
     if (arrival === "jump" || arrival === "still") this.settle();
   }
@@ -668,13 +677,24 @@ export class SceneViewer {
   /** Jump visual state (opacity, colour, glow) to its target without easing; used for thumbnails and on load. */
   private settle() {
     this.findGlass();
+    for (const fv of this.flows) fv.shown = this.isShown(fv) ? 1 : 0;
     for (const pv of this.parts) {
       const t = this.targetLook(pv);
       pv.opacity = t.opacity;
       pv.fade = t.fade;
       pv.glow = t.glow;
     }
-    for (const { label, sprite } of this.labels) sprite.material.opacity = this.step >= (label.from ?? 0) ? 1 : 0;
+    for (const { label, sprite } of this.labels) sprite.material.opacity = this.isHere(label) ? 1 : 0;
+  }
+
+  private isShown(fv: FlowView): boolean {
+    const only = this.rig?.flowsNow?.();
+    return this.activeFlows.has(fv.flow.id) && (!only || only.has(fv.flow.id));
+  }
+
+  /** Some parts and words come in only when the text gets to them. */
+  private isHere({ from = 0, inWhole = true }: { from?: number; inWhole?: boolean }): boolean {
+    return this.step === WHOLE ? inWhole : this.step >= from;
   }
 
   /** Has the model been turned so far that a part cut open to the front shows its closed side? */
@@ -698,7 +718,7 @@ export class SceneViewer {
     const base = pv.part.opacity ?? 1;
     const id = pv.part.id;
     if (this.selected === id) return { opacity: Math.max(base, 0.75), fade: 0, glow: 0.3 };
-    if (this.step < pv.from) return { opacity: 0, fade: 1, glow: 0 };
+    if (!this.isHere(pv)) return { opacity: 0, fade: 1, glow: 0 };
     if (this.highlight?.has(id)) return { opacity: base, fade: 0, glow: 0.1 };
     if (!this.highlight) return { opacity: pv.glass ? GHOST : base, fade: 0, glow: 0 };
     const hides = base > GHOST && (pv.glass || [...this.highlight].some((h) => pv.wraps.has(h)));
@@ -918,14 +938,17 @@ export class SceneViewer {
       }
     }
     for (const { label, sprite } of this.labels) {
-      const want = this.step >= (label.from ?? 0) ? 1 : 0;
+      const want = this.isHere(label) ? 1 : 0;
       sprite.material.opacity += (want - sprite.material.opacity) * k;
       sprite.visible = sprite.material.opacity > 0.02;
     }
     // Arrowheads sit a little nearer to the eye than their path: in front of a pipe, not buried in it.
     const lift = 0.021 * this.arrowSize;
     for (const fv of this.flows) {
+      fv.shown += ((this.isShown(fv) ? 1 : 0) - fv.shown) * k;
+      fv.group.visible = fv.shown > 0.02;
       if (!fv.group.visible) continue;
+      if (fv.line) fv.line.material.opacity = 0.5 * fv.shown;
       const n = fv.arrows.count;
       for (let i = 0; i < n; i++) {
         const at = (t * fv.flow.speed + (i + 0.5) / n) % 1;
@@ -939,7 +962,7 @@ export class SceneViewer {
         if (this.along.lengthSq() > 1e-12) this.spare.setFromUnitVectors(UP, this.along.normalize());
         this.spot.addScaledVector(this.toEye, lift);
         // Grow in at the start and shrink away at the end instead of popping.
-        this.matrix.compose(this.spot, this.spare, this.big.setScalar(Math.max(0.001, Math.min(1, at * 14, (1 - at) * 14))));
+        this.matrix.compose(this.spot, this.spare, this.big.setScalar(Math.max(0.001, Math.min(1, at * 14, (1 - at) * 14) * fv.shown)));
         fv.arrows.setMatrixAt(i, this.matrix);
         fv.rims.setMatrixAt(i, this.matrix);
       }

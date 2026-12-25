@@ -1,5 +1,6 @@
 import { BRAND, FACTCHECK_URL, ISSUES_URL } from "../brand";
 import { byId, catalog } from "../catalog";
+import { WHOLE } from "../core/steps";
 import { clear, h } from "../dom";
 import { load3d, type SceneViewer } from "../viewer/lazy";
 
@@ -45,16 +46,8 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
   const caption = h("div", { class: "hero-caption" });
   const heroStage = h("div", { class: "hero-stage" }, heroHost, caption);
   let heroViewer: SceneViewer | null = null;
-  let heroStep = 0;
-  const showHeroStep = () => {
-    heroViewer?.setStep(heroStep);
-    caption.replaceChildren(
-      h("span", { class: "cap-num" }, `${heroStep + 1}/${hero.steps.length}`),
-      h("span", { class: "cap-title" }, hero.steps[heroStep].title.replace(/^\d+\.\s*/, "")),
-    );
-  };
-  showHeroStep();
-  let timer = 0;
+  const title = h("span", { class: "cap-title" }, byId(HERO_ID)!.whole.title);
+  caption.append(title);
   load3d()
     .then(async ({ SceneViewer: Viewer, lookOf }) => {
       if (!alive) return;
@@ -65,14 +58,8 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       const look = await lookOf(HERO_ID);
       if (!alive) return;
       v.load(hero, look);
-      const next = () => {
-        heroStep = (heroStep + 1) % hero.steps.length;
-        showHeroStep();
-        return true;
-      };
-      // The page turns when a stroke has been shown, not by the clock; without motion there is only the clock.
-      if (v.timeline?.playing()) v.timeline.onEnd = next;
-      else timer = window.setInterval(next, 4500);
+      // The engine simply runs; taking it apart is what its own page is for.
+      v.setStep(WHOLE, "jump");
     })
     .catch(() => {});
 
@@ -102,7 +89,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       h(
         "div",
         { class: "cta-row" },
-        h("a", { class: "btn primary big", href: "#/s/four-stroke-engine/1" }, "Open the engine"),
+        h("a", { class: "btn primary big", href: "#/s/four-stroke-engine" }, "Open the engine"),
         h("a", { class: "btn ghost big", href: "#/gallery" }, "Browse six explainers"),
       ),
       h("p", { class: "fine" }, "Free and open source. Made for phones, tablets and laptops; tested in Chrome."),
@@ -118,7 +105,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       "div",
       { class: "grid3" },
       card("1", "Pick a topic", "Six explainers are ready: engines, energy, locks, climate and machine learning. Each has four or five steps."),
-      card("2", "Step through it", "Every step colours the parts that matter, pales the rest, and shows what flows or moves. The engine and the lock have a bar: drag it and turn them by hand."),
+      card("2", "See it work, then step through it", "First everything runs at once. Then every step colours the parts that matter and pales the rest. The engine and the lock have a bar: drag it and turn them by hand."),
       card("3", "Turn it, tap it", "Orbit with a finger or mouse. Tap any part for a card that says what it is and why it is there. Every step has its own link to share."),
     ),
   );
@@ -131,7 +118,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     gridEl.append(
       h(
         "a",
-        { class: "gcard", href: `#/s/${c.scene.id}/1` },
+        { class: "gcard", href: `#/s/${c.scene.id}` },
         img,
         h("div", { class: "gcard-body" }, h("span", { class: "tag" }, c.tag), h("h3", {}, c.scene.title), h("p", {}, c.scene.summary), h("span", { class: "gcard-meta" }, `${c.scene.steps.length} steps · ${c.scene.parts.length} parts`)),
       ),
@@ -224,7 +211,6 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     dispose() {
       alive = false;
       nearGallery.disconnect();
-      clearInterval(timer);
       heroViewer?.dispose();
       clear(host);
     },

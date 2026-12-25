@@ -85,10 +85,12 @@ async function drawGallery(page) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 const settle = (page, ms = 1500) => page.waitForTimeout(ms);
+/** Address of a step; 0 is the whole thing at work, before the steps. */
+const link = (id, step) => `${base}#/s/${id}${step ? `/${step}` : ""}`;
 /** Open a scene from scratch and wait for its first picture. */
 async function openScene(page, id, step, ms = 700) {
   await page.goto("about:blank");
-  await page.goto(`${base}#/s/${id}/${step}`);
+  await page.goto(link(id, step));
   await page.waitForFunction(() => window.__lab && document.querySelector(".stage-wait")?.hidden, null, { timeout: 30000 });
   await settle(page, ms);
 }
@@ -120,10 +122,13 @@ try {
   check("landing: hero 3D canvas is not blank", rich > 60, `${rich} distinct colours`);
   await page.screenshot({ path: join(evidence, "landing-desktop.png") });
   await page.screenshot({ path: join(evidence, "landing-desktop-full.png"), fullPage: true });
-  const heroCaption1 = await page.locator(".hero-caption .cap-title").textContent();
-  await page.waitForTimeout(5600);
-  const heroCaption2 = await page.locator(".hero-caption .cap-title").textContent();
-  check("landing: hero cycles through the steps", heroCaption1 !== heroCaption2, `${heroCaption1} -> ${heroCaption2}`);
+  const hero = [];
+  for (let i = 0; i < 3; i++) {
+    hero.push((await page.locator(".hero-stage").screenshot()).toString("base64"));
+    await page.waitForTimeout(500);
+  }
+  const heroCaption = await page.locator(".hero-caption .cap-title").textContent();
+  check("landing: the whole engine runs", new Set(hero).size === 3 && heroCaption === "The whole engine, running", heroCaption);
   const thumbUrl = await page.locator(".thumb[data-ready]").first().evaluate((el) => getComputedStyle(el).backgroundImage.slice(0, 40));
   check("landing: thumbnails are images", thumbUrl.startsWith("url("), thumbUrl);
 
@@ -135,22 +140,22 @@ try {
   await page.goto(`${base}#/`);
   await settle(page, 400);
 
-  // gallery link opens the right scene and step 1
+  // gallery link opens the right scene, all at work
   await page.locator(".gcard").nth(2).click();
   await settle(page);
   d = await dbg(page);
-  check("gallery card opens its scene at step 1", d.scene === "pin-tumbler-lock" && d.step === 0 && page.url().endsWith("#/s/pin-tumbler-lock/1"), `${d.scene} step ${d.step} ${page.url().split("#")[1]}`);
+  check("gallery card opens its scene with everything at work", d.scene === "pin-tumbler-lock" && d.step === -1 && d.machine.playing && page.url().endsWith("#/s/pin-tumbler-lock"), `${d.scene} step ${d.step} ${page.url().split("#")[1]}`);
 
   // ---------- every scene, every step ----------
   for (const [id, n] of Object.entries(SCENES)) {
-    for (let s = 1; s <= n; s++) {
+    for (let s = 0; s <= n; s++) {
       await openScene(page, id, s, 900);
       d = await dbg(page);
       const shot = await page.locator(".stage").screenshot({ path: join(evidence, `${id}-step${s}.png`) });
       const richStage = await pixelRichness(page, shot);
       const title = await page.locator(".step-title").textContent();
       const countText = await page.locator(".step-count").textContent();
-      const ok = d.scene === id && d.step === s - 1 && richStage > 80 && countText?.includes(`Step ${s} of ${n}`) && !!title;
+      const ok = d.scene === id && d.step === s - 1 && richStage > 80 && countText === (s ? `Step ${s} of ${n}` : "") && (s > 0 || d.faded.every((x) => d.hidden.includes(x))) && !!title;
       check(`scene ${id} step ${s}/${n} renders (URL -> scene+step, canvas has content)`, ok, `title="${title}", ${richStage} colours, highlighted=${d.highlighted.length}, flows=${d.activeFlows.join("+") || "-"}`);
     }
   }
@@ -180,8 +185,8 @@ try {
     await openScene(page, id, 1);
     for (const [w, hgt] of SIZES) {
       await page.setViewportSize({ width: w, height: hgt });
-      for (let step = 1; step <= n; step++) {
-        await page.goto(`${base}#/s/${id}/${step}`);
+      for (let step = 0; step <= n; step++) {
+        await page.goto(link(id, step));
         await settle(page, 230);
         const seen = await dbg(page);
         const room = least(seen);
@@ -313,7 +318,7 @@ try {
   await page.getByRole("button", { name: "Next: Hydro dam" }).click();
   await settle(page, 1200);
   d = await dbg(page);
-  check("the last step leads on to the next explainer", d.scene === "hydro-dam" && d.step === 0 && page.url().endsWith("#/s/hydro-dam/1"), `${d.scene} step ${d.step + 1}`);
+  check("the last step leads on to the next explainer", d.scene === "hydro-dam" && d.step === -1 && page.url().endsWith("#/s/hydro-dam"), `${d.scene} step ${d.step + 1}`);
   await openScene(page, "neural-network", 5);
   await page.getByRole("button", { name: "Next: Heat pump" }).click();
   await settle(page, 900);
@@ -382,7 +387,7 @@ try {
   await page.locator(".scene-select").selectOption("greenhouse-effect");
   await settle(page, 1500);
   d = await dbg(page);
-  check("scene switcher loads another scene at step 1", d.scene === "greenhouse-effect" && d.step === 0 && page.url().endsWith("#/s/greenhouse-effect/1"), `${d.scene}`);
+  check("scene switcher loads another scene, all at work", d.scene === "greenhouse-effect" && d.step === -1 && page.url().endsWith("#/s/greenhouse-effect"), `${d.scene}`);
 
   // ---------- browser back goes to the previous scene ----------
   await page.goBack();
@@ -414,7 +419,7 @@ try {
   await page.locator("#ask-key").fill(FAKE_KEY);
   await page.locator("#ask-topic").fill("How does a refrigerator work?");
   await page.getByRole("button", { name: "Generate explainer" }).click();
-  await page.waitForFunction(() => location.hash === "#/custom/1", null, { timeout: 15000 });
+  await page.waitForFunction(() => location.hash === "#/custom", null, { timeout: 15000 });
   await settle(page, 1500);
   d = await dbg(page);
   check("Ask (mocked API): invalid scene -> one repair round -> rendered", apiCalls.length === 2 && d.scene === "mock-fridge", `calls=${apiCalls.length}, scene=${d.scene}`);
@@ -510,8 +515,8 @@ try {
     for (const [id, n] of Object.entries(SCENES)) {
       await openScene(mp, id, 1, 200);
       const tops = new Set();
-      for (let step = 1; step <= n; step++) {
-        await mp.goto(`${base}#/s/${id}/${step}`);
+      for (let step = 0; step <= n; step++) {
+        await mp.goto(link(id, step));
         await mp.waitForTimeout(120);
         const at = await mp.evaluate(() => {
           const box = (s) => document.querySelector(s).getBoundingClientRect();
