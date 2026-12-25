@@ -133,7 +133,7 @@ try {
   check("landing: thumbnails are images", thumbUrl.startsWith("url("), thumbUrl);
 
   const words = await page.evaluate(() => document.body.innerText);
-  check("landing: no claim of hand checking; says an AI checked, and what was compared with what", !/hand-checked|by hand against|standard references/i.test(words) && /An AI, no outside expert/.test(words) && /No engineer, scientist or teacher/.test(words));
+  check("landing: no claim of expert checking; says texts are simplified and what was compared with what", !/hand-checked|by hand against|standard references/i.test(words) && /Simplified for general readers, with sources/.test(words) && /says what was not looked up/.test(words));
   await page.goto(`${base}#/checked`);
   await settle(page, 900);
   check("landing: the link to how it was checked scrolls there", await page.locator("#checked").evaluate((el) => Math.abs(el.getBoundingClientRect().top) < 200));

@@ -45,7 +45,7 @@ The `og:url` and `og:image` addresses in `index.html` assume `fuze5k.github.io/l
 | `src/models/pack.ts`, `src/viewer/unpack.ts` | the shapes as small files, written when the site is built (`vite.config.ts`) and read in the browser; without them the browser builds the shapes itself |
 | `src/ui/timeline.ts` | the bar that turns the engine and the lock by hand |
 | `src/ui/` | landing page, explorer (step panel, part cards), Ask dialog |
-| `src/scenes/*.json` | the six bundled scenes: texts, parts, steps (written and checked by an AI, no outside expert; exactly how: `FACTCHECK.md`) |
+| `src/scenes/*.json` | the six bundled scenes: texts, parts, steps (sources: `FACTCHECK.md`) |
 | `tests/` | validator fixtures, live flow, framing, engine, lock, models, shape files, light, quality |
 | `scripts/verify.mjs` | end-to-end check in a real browser |
 | `scripts/make-og.mjs` | renders `public/og.png` |

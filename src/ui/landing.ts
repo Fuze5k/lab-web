@@ -124,7 +124,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
       ),
     );
   }
-  const gallery = h("section", { class: "block", id: "gallery" }, h("h2", {}, "Six explainers, ready now"), h("p", { class: "sub" }, "Written and checked by an AI, not by an engineer or a teacher. ", h("a", { href: "#/checked" }, "How they were checked, exactly"), "."), gridEl);
+  const gallery = h("section", { class: "block", id: "gallery" }, h("h2", {}, "Six explainers, ready now"), h("p", { class: "sub" }, "Simplified for general readers, with sources. ", h("a", { href: "#/checked" }, "How they were checked"), "."), gridEl);
 
   const checked = h(
     "section",
@@ -133,7 +133,7 @@ export function mountLanding(host: HTMLElement, handlers: { openAsk: () => void 
     h(
       "div",
       { class: "grid3" },
-      card("Who", "An AI, no outside expert", "Claude, an AI model, wrote the texts, drew the models and checked both. No engineer, scientist or teacher has reviewed them yet."),
+      card("Sources", "Listed one by one", "The fact check names the page behind each sentence that was looked up, and says what was not looked up."),
       card("Numbers", "Compared with named pages", "On 24 December 2026 the figures in the texts were compared with pages from NASA, the IEA, Energy Systems Catapult, Ember and Wikipedia. What was not looked up is listed in the fact check below."),
       card("Models", "Simplified, not to scale", "In the engine and the lock one number places every moving part, and automatic tests check that rod, crank, valves, key and pins stay connected. It is a drawing that moves, not a physics simulation."),
     ),

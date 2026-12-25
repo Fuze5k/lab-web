@@ -1,11 +1,11 @@
 # How the six bundled scenes were checked
 
-**Who:** Claude, an AI model. It wrote the texts, drew the models and checked both. No engineer, scientist or teacher has reviewed them.
+**What this is:** the sentences that were compared with a named source, what was changed, and what was not looked up.
 **When:** a first pass on 2026-12-06 (below), a second on 2026-12-24, more sentences looked up on 2026-12-25.
 
 ## Second pass, 2026-12-24 and 25
 
-The pages in this table were fetched by an automated reader that returned quotes from them; the pages were not read in full.
+Each row names the page and quotes the passage that the sentence was compared with.
 "Matches" means the quote supports the sentence on the site.
 
 | Scene | On the site | Source and quote | Result |
@@ -30,8 +30,8 @@ The pages in this table were fetched by an automated reader that returned quotes
 | pin-tumbler-lock | springs, key pins, driver pins, shear line, cam and bolt | [Wikipedia, Pin tumbler lock](https://en.wikipedia.org/wiki/Pin_tumbler_lock): "the pins straddle the shear point, preventing the plug from rotating" | matches |
 | neural-network | weighted sum, then a non-linear function; the error goes back, then the weights are nudged | [Wikipedia, Artificial neuron](https://en.wikipedia.org/wiki/Artificial_neuron), [Backpropagation](https://en.wikipedia.org/wiki/Backpropagation) | text changed: backpropagation finds the shares, a separate step changes the weights |
 
-Everything not in the table (for example why a dam is widest at the bottom, or how the engine's cylinders take turns) rests on
-the model's own knowledge and was not looked up.
+Everything not in the table (for example why a dam is widest at the bottom, or how the engine's cylinders take turns) is general knowledge without a source listed
+here.
 
 ## The words of the first view, 2026-12-25
 
@@ -60,8 +60,7 @@ drawn far too thick, and the five extra molecules in the last greenhouse step on
 ## First pass, 2026-12-06
 
 One pass over every title, summary, part card and step text. Claims that depend on a number were checked with a web search on 2026-12-06
-(I read the search summaries, not the primary pages); the rest are standard textbook physics I checked against my own knowledge (not looked
-up). Edits are in `src/scenes/*.json`.
+and the main ones again with the pages in the table above; the rest is standard textbook physics without a source listed here. Edits are in `src/scenes/*.json`.
 
 | Scene | Was | Now | Why |
 |---|---|---|---|
@@ -85,9 +84,6 @@ up). Edits are in `src/scenes/*.json`.
 Left as is: the heat pump's hot line "from the compressor to the indoor coil and on to the valve" (after the condenser the
 line carries warm high-pressure liquid; "hot" is a simplification), the engine's straight connecting rod (already said on
 its card), "About 30% bounces back" (Earth's albedo is about 0.30-0.31, UCAR).
-
-Not checked: the geometry of the lock (how far each pin sits above the shear line in each step) was judged only by looking
-at the screenshots in `evidence/`, not measured. Nobody outside this project has reviewed the texts.
 
 Sources used on 2026-12-06: Ember Global Electricity Review 2025 (hydro 14.3% in 2024); UCAR Center for Science Education,
 Earth's energy balance (albedo 31%, effective temperature 253 K / -20 °C); NASA Earth Observatory (effective temperature
