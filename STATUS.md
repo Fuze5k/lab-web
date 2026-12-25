@@ -1,4 +1,4 @@
-# lab-web: status (2026-12-06)
+# lab-web: status (2026-12-25)
 
 ## v2 (2026-12-24, local branch `v2`, not pushed, not deployed)
 
@@ -10,30 +10,52 @@ The live site is still `main`. v2 answers a strict review; the list of what was 
 | Engine wrong or unclear | one crank angle places crank, rod, piston, both camshafts, valves, springs, spark and gas (`src/models/engine-math.ts`); cut-open model; each step plays its stroke slowly; a bar turns the crank by hand |
 | "Checked by hand against standard references" | gone everywhere; the page has a block "How the six were checked, exactly"; sources with quotes in `FACTCHECK.md` |
 | Found on the way: lock | two of five driver pins did not cross the shear line, and the key ran through the pins; now the pins ride on the key's edge and the plug turns only when all five splits line up |
-| Found on the way: rest | faded parts are pale solids instead of 14 % ghosts; heat pump, dam and greenhouse have drawn shapes; arrowheads show direction; "a few cents per scene" and "works on phones" were not measured and are gone; on a phone the model, the step text and Back/Next share the first screen |
+| Found on the way: rest | faded parts are pale solids instead of 14 % ghosts; heat pump, dam and greenhouse have drawn shapes; arrowheads show direction; "works on phones" was not measured and is gone; on a phone the model, the step text and Back/Next share the first screen |
 
-Checked: `npm test` 90 passed; `npm run verify` 92 passed, 0 failed (headless Chrome, 11 window sizes from 320x568 to 2560x1080, every scene
-turned all the way round).
+### Repairs after two reviewers (2026-12-25)
 
-Speed against `main`, headless Chrome on this Mac, two runs, each a median of 3 (the second on the final build with the Mac under heavy load
-from other work, so read the direction, not the digits):
+All 26 findings were checked first; every one was real. Before and after in one picture: `evidence/v2/before-after.png` (main against v2, not in git).
 
-| | main | v2 |
-|---|---|---|
-| step text on screen, laptop | 148-216 ms | 76-124 ms |
-| step text on screen, processor slowed 4 times | 372-620 ms | 152-264 ms |
-| engine: first picture, laptop | 184-295 ms | 349-563 ms |
-| engine: first picture, slowed 4 times | 618-810 ms | 1110-1240 ms |
-| dam: first picture, laptop / slowed | 220-243 / 556-781 ms | 265-271 / 721-838 ms |
-| all six gallery pictures, laptop / slowed | 840-1060 / 2945-3431 ms | 1367-1433 / 3823-4097 ms |
-| frames per second | 60 | 60 |
-| engine: work per frame, laptop / slowed | 0.7-0.8 / 3.5-3.7 ms | 1.5-2.0 / 6.1-6.4 ms |
-| code to download (gzip) | 160 KB | 193 KB |
+| Finding | Now |
+|---|---|
+| Turned round, lock, engine, heat pump and dam showed a closed grey back | the body turns to glass when it is seen from behind |
+| Dragging the bar contradicted the text | the text and the step follow the bar |
+| Engine steps raced through the other strokes | a step repeats its own stroke, the picture fades over; the whole cycle runs only in step 5 |
+| Phone: the part card covered the part, chips were cut off, Back/Next moved, no hint | the card takes the place of the step's text; chips wrap; the model's height follows from the longest text; "Drag to turn · tap a part" |
+| Heat pump: arrows buried in the pipes, grey pipe, a house like a wardrobe, compressor in the air | arrows ride in front of the pipes with a white edge, the pipe with the arrows is always lit, a house with a room, an open outdoor unit |
+| Neural network: grey balls as heavy as the active ones, a pole nobody explained | pale layers without shadows; an error scale with "high" and "low" that appears in step 3 |
+| Greenhouse: "more gas" showed no more gas; two molecules overlapped; a dashed line in the ground | five more molecules and two more arrows down in step 5; molecules named CO2, H2O, CH4 |
+| The cam cut into the valve | domed valve tip, cam outline worked out from it; tested over the whole turn |
+| Dead "Done" button; play did nothing in lock step 1; step numbers beside the bar | the last button opens the next explainer; play goes on to the next step; numbers moved to the panel |
+| Texts: valve spring, crank weight, "the cylinders overlap", plug not explained, 90 % without a source, cost of a generation | corrected; sources in `FACTCHECK.md`; the 90 % line is gone from the front page |
+| Slow first picture | shapes and studio light are worked out when the site is built; still later than on `main`, see below |
+| Heavy frames, nothing reacts to a slow device | solid parts are drawn front to back, and the page lowers sharpness and shadows by itself when frames take longer than 25 ms (`src/viewer/pace.ts`) |
 
-So the text comes sooner, but the engine's picture and the gallery come later than on `main`. That is the price of the real shapes; it is not solved.
+Checked: `npm test` 120 passed; `npm run verify` 122 passed, 0 failed (headless Chrome). What that covers: every step of every scene
+at 11 window sizes from 320x568 to 2560x1080 is whole; every scene turned all the way round at 1360x860 and 390x844, from step 1; every
+step's text, chips and buttons uncovered on the first screen at 430x932, 390x844 and 360x740. On shorter screens (360x640, 320x568, a phone on
+its side) the longest texts have to be scrolled.
 
-Not checked: Safari, Firefox, a real phone, a real generation with a key; nobody outside has read the texts; the 90% efficiency of
-hydropower was seen only in search summaries.
+Speed, `scripts/speed.mjs`, medians, this Mac under very heavy load from other work (load 350-400 on 16 cores): compare the columns, do not quote the digits.
+
+| | main | v2 before the repairs | v2 now |
+|---|---|---|---|
+| engine, laptop: text / first picture | 381 / 407 ms | 184 / 738 ms | 370 / 634 ms |
+| engine, processor slowed 4 times | 663 / 788 ms | 634 / 1905 ms | 636 / 1451 ms |
+| engine, slowed 4 times, slow network | 1499 / 1572 ms | 705 / 2794 ms | 850 / 2305 ms |
+| heat pump, slowed 4 times | 374 / 451 ms | 314 / 1136 ms | 286 / 760 ms |
+| front page, slowed 4 times | 904 / 715 ms | 335 / 1216 ms | 257 / 744 ms |
+| engine: graphics chip per frame, phone-size window | 0.38 ms | 0.46 ms | 0.51 ms; lowest quality 0.19 ms |
+| heat pump: the same | 0.37 ms | 0.49 ms | 0.43 ms; lowest quality 0.20 ms |
+| engine: processor per frame | 0.5 ms | 0.8 ms | 0.8 ms |
+| all files except the shapes (gzip) | 163 KB | 197 KB | 213 KB, plus 13 to 49 KB of shapes per scene |
+
+So the front page is level with `main`, but **the first picture of the engine and the heat pump still comes about 1.5 to 1.8 times later than on `main`** (it was about 1.8 to 2.5 times).
+The frame rate is 60 on all three, but only on this Mac's strong graphics chip (M3 Max): that says nothing about a weak one. A test
+with the graphics drawn by the processor gave no usable numbers on the overloaded Mac; it only showed that the page does lower its quality by itself.
+
+Not verified: a real phone and any weak graphics chip; Safari and Firefox; a real generation with a key (the cost line is an estimate); nobody
+outside has read the texts or used v2; the sources were read by an automated reader that returned quotes.
 
 To publish (needs the user's yes): merge `v2` into `main` and push; the push deploys by itself. The new page says openly that an AI wrote and checked
 the texts: the user should know that line before it goes live.

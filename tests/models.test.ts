@@ -82,7 +82,7 @@ describe("the ready-made shape files say the same as the drawings", () => {
         expect(!!got.edges, part).toBe(!!want.edges?.getAttribute("position").count);
         if (want.edges && got.edges) expect(got.edges.index!.count, part).toBe(want.edges.getAttribute("position").count);
         expect(got.outline.length, part).toBe(want.outline.length);
-        got.outline.forEach((v, i) => expect(Math.abs(v - want.outline[i])).toBeLessThan(fine));
+        expect(got.outline.reduce((most, v, i) => Math.max(most, Math.abs(v - want.outline[i])), 0), part).toBeLessThan(fine);
       }
     });
   }

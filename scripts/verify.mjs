@@ -476,7 +476,7 @@ try {
   }
   // The 401 from the deliberate bogus-key request is expected; anything else is a real problem.
   const unexpected = errors.filter((e) => !/status of 401/.test(e));
-  check(`no console errors or warnings on desktop (${asked.filter((p) => p !== "phone").join(", ")}; the expected 401 of the bogus-key check left out)`, unexpected.length === 0, unexpected.slice(0, 3).join(" | "));
+  if (asked.some((p) => p !== "phone")) check(`no console errors or warnings on desktop (${asked.filter((p) => p !== "phone").join(", ")}; the expected 401 of the bogus-key check left out)`, unexpected.length === 0, unexpected.slice(0, 3).join(" | "));
   await ctx.close();
 
   if (asked.includes("phone")) {

@@ -15,39 +15,49 @@ export class Pace {
   private gaps: number[] = [];
   /** Frames to leave out: the first ones, and those just after a change, are slow for other reasons. */
   private skip = 6;
-  /** What a frame took before the last change; 0: nothing changed yet. */
-  private last = 0;
+  /** Level before the last change, and what a frame took there. */
+  private before: { level: number; took: number } | null = null;
   private smooth = 0;
   private stopped = false;
 
   constructor(private readonly set: (level: number) => void) {}
 
-  stop() {
+  /** Keep this level from now on. */
+  hold(level: number) {
+    this.level = level;
     this.stopped = true;
+  }
+
+  /** The tab was hidden or shown: the next frames say nothing about speed. */
+  rest() {
+    this.gaps = [];
+    this.skip = Math.max(this.skip, 3);
   }
 
   /** Call with the milliseconds since the frame before. */
   frame(gap: number) {
-    // A tab that was hidden says nothing about speed.
-    if (this.stopped || gap > 2000) return;
+    if (this.stopped) return;
     if (this.skip > 0) {
-      this.skip--;
+      // On a very slow device six frames would take seconds: two are enough there.
+      this.skip -= gap > 200 ? 3 : 1;
       return;
     }
     this.gaps.push(gap);
     const total = this.gaps.reduce((a, b) => a + b, 0);
-    if (this.gaps.length < 4 || (total < 900 && this.gaps.length < 45)) return;
-    const typical = [...this.gaps].sort((a, b) => a - b)[Math.floor(this.gaps.length / 2)];
+    const n = this.gaps.length;
+    if (!(n >= 45 || (n >= 4 && total >= 900) || (n >= 2 && total >= 2500))) return;
+    const typical = [...this.gaps].sort((a, b) => a - b)[Math.floor(n / 2)];
     this.gaps = [];
-    if (this.last && typical > this.last * 0.88) {
+    if (this.before && typical > this.before.took * 0.88) {
       // Drawing less did not help, so the picture is not what is slow (a screen that shows 30 frames a second, for one).
-      this.change(this.level - 1);
+      this.change(this.before.level);
       this.stopped = true;
     } else if (typical > SLOW && this.level < QUALITY.length - 1) {
-      this.last = typical;
-      this.change(this.level + 1);
+      this.before = { level: this.level, took: typical };
+      // Far too slow: straight to the lowest.
+      this.change(typical > 4 * SLOW ? QUALITY.length - 1 : this.level + 1);
     } else {
-      this.last = 0;
+      this.before = null;
       // Fast enough five times in a row: stop watching.
       if (++this.smooth >= 5) this.stopped = true;
     }

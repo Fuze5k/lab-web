@@ -18,6 +18,7 @@ describe("quality follows the speed of the device", () => {
   it("goes down until it is quick enough, and no further", () => {
     expect(run((l) => [40, 22, 12][l])).toEqual({ set: [1], level: 1 });
     expect(run((l) => [90, 50, 24][l])).toEqual({ set: [1, 2], level: 2 });
+    expect(run((l) => [200, 90, 40][l])).toEqual({ set: [2], level: 2 });
   });
   it("on a very slow device it reaches the lowest level within seconds", () => {
     let t = 0;
@@ -27,14 +28,22 @@ describe("quality follows the speed of the device", () => {
       pace.frame(gap);
       t += gap;
     }
-    expect(t).toBeLessThan(9000);
+    expect(t).toBeLessThan(4000);
+  });
+  it("even at one frame in three seconds", () => {
+    const pace = new Pace(() => {});
+    for (let i = 0; i < 5; i++) pace.frame(3000);
+    expect(pace.level).toBe(QUALITY.length - 1);
   });
   it("takes the lower quality back if it does not help, and leaves it there", () => expect(run(() => 33.3)).toEqual({ set: [1, 0], level: 0 }));
-  it("ignores the gap after a hidden tab, and does nothing once stopped", () => {
+  it("ignores the gap after a hidden tab, and keeps a level it is told to hold", () => {
     const set: number[] = [];
     const pace = new Pace((l) => set.push(l));
-    for (let i = 0; i < 200; i++) pace.frame(i % 5 ? 16.7 : 5000);
-    pace.stop();
+    for (let i = 0; i < 200; i++) {
+      if (i % 20 === 0) pace.rest();
+      pace.frame(i % 20 ? 16.7 : 60000);
+    }
+    pace.hold(0);
     for (let i = 0; i < 200; i++) pace.frame(90);
     expect(set).toEqual([]);
   });

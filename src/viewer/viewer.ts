@@ -259,9 +259,11 @@ export class SceneViewer {
     this.calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     this.pace = new Pace((level) => this.setQuality(level));
-    // `?quality=full` keeps the best picture however slow the machine is: for stills and checks.
-    if (opts.pixelRatio || /[?&]quality=full\b/.test(location.search)) this.pace.stop();
-    this.setQuality(0);
+    // `?quality=full` (or medium, low) keeps one level however fast the machine is: for stills, checks and measuring.
+    const fixed = ["full", "medium", "low"].indexOf(new URLSearchParams(location.search).get("quality") ?? "");
+    if (opts.pixelRatio || fixed >= 0) this.pace.hold(opts.pixelRatio ? 0 : fixed);
+    this.setQuality(this.pace.level);
+    document.addEventListener("visibilitychange", this.onVisibility);
     // Solid parts nearest first: what they cover is then never painted.
     this.renderer.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z);
     this.renderer.shadowMap.enabled = true;
@@ -340,6 +342,8 @@ export class SceneViewer {
     this.renderer.compile(this.scene3, this.camera);
     this.scene3.remove(some);
   }
+
+  private readonly onVisibility = () => this.pace.rest();
 
   /** Lower levels draw fewer points and refresh the shadow less often. */
   private setQuality(level: number) {
@@ -1034,6 +1038,7 @@ export class SceneViewer {
     this.controls.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
+    document.removeEventListener("visibilitychange", this.onVisibility);
     this.renderer.domElement.remove();
     this.before?.remove();
   }

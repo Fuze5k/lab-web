@@ -55,6 +55,7 @@ describe("engine: valves and spark follow the crank", () => {
         const dome = E.stemTop - p[which] - E.tipR;
         const plate = E.stemTop - p[which] - E.retainer.down;
         let gap = Infinity;
+        let room = Infinity;
         cam.forEach(([x, y], i) => {
           const [x2, y2] = cam[(i + 1) % cam.length];
           const [ax, ay] = [x * cos - y * sin, CAM_Y + x * sin + y * cos];
@@ -63,9 +64,10 @@ describe("engine: valves and spark follow the crank", () => {
           const t = Math.min(1, Math.max(0, (-ax * (bx - ax) + (dome - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
           gap = Math.min(gap, Math.hypot(ax + t * (bx - ax), ay + t * (by - ay) - dome) - E.tipR);
           // The plate the spring pushes on stays clear of the cam over its whole width.
-          if (Math.abs(ax) < E.retainer.r) expect(ay - plate, `plate at ${deg}`).toBeGreaterThan(0.001);
+          if (Math.abs(ax) < E.retainer.r) room = Math.min(room, ay - plate);
         });
         expect(Math.abs(gap), `${which} at ${deg}`).toBeLessThan(2e-4);
+        expect(room, `plate at ${deg}`).toBeGreaterThan(0.001);
       }
     }
   });

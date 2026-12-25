@@ -9,7 +9,7 @@ Live (after the first deploy): https://fuze5k.github.io/lab-web/ · Problems and
 
 Web port of [Concept Lab](https://github.com/Fuze5k/concept-lab) (a PICO/Android XR app). Same scene format
 (`spec/FORMAT.md`, `conceptlab/1`), same six topics, same validator rules and the same 24 broken-scene fixtures. Five of the six scenes
-have been redrawn here as cut-open models; the engine and the lock are linked machines you can turn by hand.
+have been redrawn here, four of them as cut-open models (engine, lock, dam, heat pump); the engine and the lock are linked machines you can turn by hand.
 MIT, see `LICENSE` (the Concept Lab authors' notice is kept).
 
 ## Run
@@ -17,9 +17,10 @@ MIT, see `LICENSE` (the Concept Lab authors' notice is kept).
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # validator, repair loop, framing, engine and lock kinematics, drawn models
+npm test             # validator, repair loop, framing, engine and lock kinematics, drawn models, shape files
 npm run build        # type-check and build to dist/ (relative paths: works under any sub-path)
-npm run verify       # drives dist/ in headless Chrome, writes evidence/verify-report.json and pictures to evidence/v2/verify/ (not in git)
+npm run verify       # about ten minutes; one part: npm run verify -- --part phone
+                     # drives dist/ in headless Chrome, writes evidence/verify-report.json and pictures to evidence/v2/verify/ (not in git)
 ```
 
 `npm run verify` needs Google Chrome installed (it uses `playwright-core` with `channel: "chrome"`).
@@ -38,14 +39,18 @@ The `og:url` and `og:image` addresses in `index.html` assume `fuze5k.github.io/l
 | `src/core/` | scene types, validator (port of `tools/validate.py`), JSON extraction, step maths, Anthropic client with one repair round |
 | `src/viewer/viewer.ts` | three.js viewer: parts, flows, moves, fading, picking, orbit |
 | `src/viewer/framing.ts` | where the camera stands so the whole model fits any window, from its measured outline |
-| `src/models/` | drawn shapes for five bundled scenes; `engine-math.ts` and `lock-math.ts` turn one number into every part's place |
+| `src/viewer/pace.ts` | lowers the picture's quality on a device that cannot keep up (`?quality=full`, `medium` or `low` in the address holds one level) |
+| `src/viewer/room-light.ts` | the studio light as a formula; blurred for dull surfaces when the site is built |
+| `src/models/` | how the bundled scenes are drawn: `*-shapes.ts` build the shapes; `engine-math.ts` and `lock-math.ts` turn one number into every part's place |
+| `src/models/pack.ts`, `src/viewer/unpack.ts` | the shapes as small files, written when the site is built (`vite.config.ts`) and read in the browser; without them the browser builds the shapes itself |
 | `src/ui/timeline.ts` | the bar that turns the engine and the lock by hand |
 | `src/ui/` | landing page, explorer (step panel, part cards), Ask dialog |
 | `src/scenes/*.json` | the six bundled scenes: texts, parts, steps (written and checked by an AI, no outside expert; exactly how: `FACTCHECK.md`) |
-| `tests/` | validator fixtures, live flow, framing, engine, lock, models |
+| `tests/` | validator fixtures, live flow, framing, engine, lock, models, shape files, light, quality |
 | `scripts/verify.mjs` | end-to-end check in a real browser |
 | `scripts/make-og.mjs` | renders `public/og.png` |
-| `scripts/stills.mjs` | stills of any scene and step at any window size |
+| `scripts/stills.mjs` | stills of any scene and step at any window size, also turned |
+| `scripts/speed.mjs` | time to the text and to the first picture, frames per second, for several builds side by side |
 | `evidence/` | `verify-report.json` from the last run; the PNG files are from the first version (2026-12-06) |
 
 ## Routes
